@@ -67,6 +67,7 @@ body.camera-active { overflow: hidden; }
 @media (max-width: 540px) {
   #zoneTests { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   #zoneTests button { padding: .4rem; font-size: .875rem; min-height: 44px; }
+  #worldLockTest { grid-column: 1 / -1; }
   .experience .viewer { height: clamp(7rem, 38vh, 26rem); height: clamp(7rem, 38svh, 26rem); }
   .camera-active .experience .viewer { height: 100%; }
 }

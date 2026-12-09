@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0d171d">
   <title>高鐵探索館｜WebAR</title>
   <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./visit.css?v=5">
+  <link rel="stylesheet" href="./visit.css?v=6">
 </head>
 <body>
   <main class="experience">
@@ -16,6 +16,7 @@
       <button type="button" data-test-zone="photo" aria-pressed="false" disabled>展區 2 · 拍照</button>
       <button type="button" data-test-zone="face" aria-pressed="false" disabled>展區 3 · 臉部追蹤</button>
       <button type="button" id="loseZone" disabled>模擬失去定位</button>
+      <button type="button" id="worldLockTest" hidden>實際定位固定測試</button>
     </nav>
     <div class="experience-messages">
       <p id="status" role="status">開啟相機後，請對準展區。</p>
@@ -50,6 +51,6 @@
     </div>
   </dialog>
   <script src="./pages-runtime.js"></script>
-  <script type="module" src="./js/visit.js?v=5"></script>
+  <script type="module" src="./js/visit.js?v=6"></script>
 </body>
 </html>

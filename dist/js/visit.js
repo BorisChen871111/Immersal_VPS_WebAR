@@ -1,5 +1,5 @@
 import { drawVisitFrame, loadVisitSequences } from './visit-sequences.js';
-import { setupZonePhotos } from './zone-photos.js?v=5';
+import { setupZonePhotos } from './zone-photos.js?v=6';
 
 const start = document.querySelector('#startAr');
 const status = document.querySelector('#status');
@@ -54,13 +54,23 @@ async function startZoneTests() {
   nav.removeAttribute('aria-busy');
   const buttons = [...nav.querySelectorAll('[data-test-zone]')];
   const lose = document.querySelector('#loseZone');
+  const worldLock = document.querySelector('#worldLockTest');
   let currentZone = null;
+  let worldExperience;
+  let worldSequences;
+  let testVideo;
+  let worldStatusMap;
+  let worldStatusError = false;
   let sequences;
   let sequencesFailed = false;
   let startedAt = performance.now();
   const resetPlayback = () => { startedAt = performance.now(); };
   const zoneNames = { train: '展區 1 · 列車', photo: '展區 2 · 拍照', face: '展區 3 · 臉部追蹤' };
   function changeZone(zone) {
+    worldExperience?.stop();
+    worldExperience = null;
+    worldLock?.setAttribute('aria-pressed', 'false');
+    if (worldLock) worldLock.textContent = '實際定位固定測試';
     currentZone = zone;
     photos.enter(zone);
     resetPlayback();
@@ -80,16 +90,72 @@ async function startZoneTests() {
     };
   });
   lose.onclick = () => changeZone(null);
+  if (worldLock) {
+    worldLock.hidden = false;
+    worldLock.disabled = true;
+    worldLock.onclick = async () => {
+      if (worldExperience) {
+        worldExperience.stop();
+        worldExperience = null;
+        buttons.forEach(button => { button.disabled = false; });
+        lose.disabled = false;
+        worldLock.setAttribute('aria-pressed', 'false');
+        changeZone(null);
+        status.textContent = '已結束實際定位測試 · 可選擇模擬展區';
+        return;
+      }
+      if (!globalThis.WEBAR_VPS_ENDPOINT) {
+        status.textContent = '實際定位尚未設定 VPS 網址；請先完成 GitHub Pages 的 VPS_API_BASE 設定。';
+        return;
+      }
+      if (!testVideo || !worldSequences) {
+        status.textContent = '相機或序列圖尚未準備好，請稍候再試。';
+        return;
+      }
+      buttons.forEach(button => { button.disabled = true; });
+      lose.disabled = true;
+      worldLock.disabled = true;
+      status.textContent = '正在啟動實際定位 · 請對準已掃描的地圖';
+      try {
+        const module = await import('./public-world.js?v=2');
+        if (stopped || !testVideo) return;
+        worldExperience = await module.startPublicWorld(feed, globalThis.WEBAR_VPS_ENDPOINT, worldSequences, { video: testVideo });
+        if (stopped) {
+          worldExperience.stop();
+          worldExperience = null;
+          return;
+        }
+        currentZone = null;
+        photos.enter(null);
+        controls.hidden = false;
+        next.disabled = false;
+        worldLock.disabled = false;
+        worldLock.textContent = '結束實際定位測試';
+        worldLock.setAttribute('aria-pressed', 'true');
+        worldStatusMap = undefined;
+        worldStatusError = false;
+      } catch {
+        worldExperience?.stop();
+        worldExperience = null;
+        worldLock.disabled = false;
+        buttons.forEach(button => { button.disabled = false; });
+        lose.disabled = false;
+        status.textContent = '無法啟動實際定位，請確認定位服務與網路後重試。';
+      }
+    };
+  }
   status.textContent = '開啟後鏡頭後，即可選擇測試展區。';
   start.onclick = async () => {
     start.disabled = true;
     status.textContent = '正在開啟後鏡頭，請允許相機權限。';
     try {
       if (!await photos.openTestCamera() || stopped) return;
+      testVideo = photos.getCameraVideo();
       document.body.classList.add('camera-active');
       start.hidden = true;
       nav.hidden = false;
       buttons.forEach(button => { button.disabled = false; });
+      if (worldLock) worldLock.disabled = false;
       changeZone(null);
     } catch (error) {
       status.textContent = error.message === 'rear_camera_unavailable' ? '找不到後鏡頭，請用有後鏡頭的手機重新開啟。' :
@@ -102,7 +168,12 @@ async function startZoneTests() {
   };
   loadVisitSequences().then(loaded => {
     sequences = loaded;
-    setSequences(sequences, resetPlayback);
+    worldSequences = loaded;
+    if (testVideo && worldLock) worldLock.disabled = false;
+    setSequences(sequences, () => {
+      if (worldExperience) worldExperience.restartSequence();
+      else resetPlayback();
+    });
     if (currentZone === 'train') changeZone('train');
   }).catch(() => {
     sequencesFailed = true;
@@ -110,11 +181,21 @@ async function startZoneTests() {
   });
   function render(time) {
     if (stopped) return;
-    photos.render(time, currentZone === 'train' && Boolean(sequences),
+    if (worldExperience) {
+      const map = worldExperience.render(time, currentPage);
+      const error = Boolean(worldExperience.trackingError);
+      if (map !== worldStatusMap || error !== worldStatusError) {
+        status.textContent = map ? `已定位 · ${map.name} · 序列圖固定在地圖座標` :
+          error ? '定位服務暫未回應 · 正在重試' : '正在定位 · 請對準已掃描的展區';
+      }
+      worldStatusMap = map;
+      worldStatusError = error;
+    } else photos.render(time, currentZone === 'train' && Boolean(sequences),
       ctx => drawVisitFrame(ctx, sequences[currentPage], time - startedAt));
     requestAnimationFrame(render);
   }
   requestAnimationFrame(render);
+  window.addEventListener('pagehide', () => worldExperience?.stop(), { once: true });
 }
 
 async function getSettings() {

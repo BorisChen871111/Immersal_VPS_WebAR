@@ -1,19 +1,21 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js';
 import { drawVisitFrame } from './visit-sequences.js';
 
-export async function startPublicWorld(feed, endpoint, sequences) {
+export async function startPublicWorld(feed, endpoint, sequences, { video: existingVideo } = {}) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, 1, .01, 200);
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-  const video = document.createElement('video');
-  video.autoplay = video.muted = video.playsInline = true;
-  video.srcObject = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' } } });
-  try { await video.play(); } catch (error) {
-    video.srcObject.getTracks().forEach(track => track.stop());
-    renderer.dispose();
-    throw error;
+  const video = existingVideo || document.createElement('video');
+  if (!existingVideo) {
+    video.autoplay = video.muted = video.playsInline = true;
+    video.srcObject = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' } } });
+    try { await video.play(); } catch (error) {
+      video.srcObject.getTracks().forEach(track => track.stop());
+      renderer.dispose();
+      throw error;
+    }
   }
-  feed.append(video, renderer.domElement);
+  feed.append(renderer.domElement);
   const frame = document.createElement('canvas');
   const image = frame.getContext('2d', { alpha: false });
   const artwork = document.createElement('canvas');
@@ -69,8 +71,9 @@ export async function startPublicWorld(feed, endpoint, sequences) {
     restartSequence() { startedAt = undefined; frameIndex = -1; },
     stop() {
       stopped = true;
-      video.srcObject.getTracks().forEach(track => track.stop());
+      if (!existingVideo) video.srcObject.getTracks().forEach(track => track.stop());
       renderer.dispose();
+      renderer.domElement.remove();
       texture.dispose();
       plate.geometry.dispose();
       plate.material.dispose();

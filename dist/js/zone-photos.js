@@ -196,6 +196,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode }) {
 
   return {
     openTestCamera,
+    getCameraVideo() { return testVideo; },
     enter(next, identity = next) {
       if (zone === next && zoneIdentity === identity) return;
       zone = next;
