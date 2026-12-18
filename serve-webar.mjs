@@ -8,6 +8,7 @@ import { handlePublicVps } from './public-vps.mjs';
 const root = fileURLToPath(new URL('./dist', import.meta.url));
 const configFile = new URL('./webar.local.json', import.meta.url);
 const mime = new Map([
+  ['.mind', 'application/octet-stream'], ['.mp4', 'video/mp4'],
   ['.html', 'text/html; charset=utf-8'], ['.css', 'text/css; charset=utf-8'],
   ['.js', 'text/javascript; charset=utf-8'], ['.wasm', 'application/wasm'],
   ['.png', 'image/png'], ['.jpg', 'image/jpeg'], ['.webp', 'image/webp'],

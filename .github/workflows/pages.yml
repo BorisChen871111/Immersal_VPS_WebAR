@@ -28,6 +28,7 @@ jobs:
         run: |
           mkdir pages
           cp -r dist/assets pages/
+          cp -r dist/scan dist/scan.html pages/
           cp dist/visit.html pages/index.html
           cp dist/style.css dist/visit.css pages/
           mkdir pages/js
