@@ -5,7 +5,7 @@
 <title>高鐵探索館｜掃描展圖</title>
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./visit.css">
-<link rel="stylesheet" href="./scan/demo.css">
+<link rel="stylesheet" href="./scan/demo.css?v=2">
 <body>
 <div id="feed"></div>
 <div id="models" hidden></div>
@@ -17,25 +17,19 @@
 <output id="photoCountdown" hidden></output><div id="photoFlash"></div>
 <main>
   <header>
-    <p>高鐵探索館</p>
-    <h1>掃描展圖</h1>
-    <div class="examples">
-      <figure><img src="scan/train.jpg" alt="">列車模型</figure>
-      <figure><img src="scan/ground.jpg" alt="">動土第一鏟</figure>
-      <figure><img src="scan/nose.jpg" alt="">車鼻與隧道壓力波</figure>
-    </div>
+    <img class="museum" src="./scan/groundwork/logo.webp" alt="台灣高鐵探索館">
   </header>
-  <section aria-live="polite"><p id="hint">請用後鏡頭對準其中一張完整展圖</p><output id="faceStatus" hidden></output></section>
+  <section aria-live="polite"><p id="hint">開啟相機，掃描展圖開始體驗</p><output id="faceStatus" hidden></output></section>
   <footer>
     <button class="primary" id="start">開啟相機</button>
     <button id="resume" hidden>播放影片</button>
-    <div id="photoControls" hidden><button id="takePhoto" class="primary">拍照</button><button id="back">繼續掃描</button></div>
+    <div id="photoControls" hidden><button id="takePhoto" aria-label="拍照"><img src="./scan/groundwork/shutter.webp" alt=""></button><button id="back">繼續掃描</button></div>
   </footer>
 </main>
 <dialog id="photoResult">
   <h2>照片預覽</h2><img id="capturedPhoto" alt="合照">
   <div class="choices"><button id="closePhoto">關閉</button><a id="downloadPhoto" class="primary" download>儲存照片</a></div>
 </dialog>
-<script type="module" src="./scan/demo.js"></script>
+<script type="module" src="./scan/demo.js?v=2"></script>
 </body>
 </html>

@@ -15,6 +15,7 @@ export async function startPublicWorld(feed, endpoint, sequences, { video: exist
       throw error;
     }
   }
+  if (!existingVideo) feed.append(video);
   feed.append(renderer.domElement);
   const frame = document.createElement('canvas');
   const image = frame.getContext('2d', { alpha: false });

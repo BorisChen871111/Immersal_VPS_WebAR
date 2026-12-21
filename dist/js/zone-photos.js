@@ -1,4 +1,4 @@
-import { createZoneFace, drawFaceCube } from './zone-face.js';
+import { createZoneFace } from './zone-face.js?v=7';
 
 export function setupZonePhotos({ feed, getLiveVideo, testMode }) {
   const ui = id => document.getElementById(id);
@@ -32,7 +32,8 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode }) {
   const video = () => testMode ? testVideo : getLiveVideo();
   const hasPhoto = () => zone === 'photo' || zone === 'face';
   const updateButton = () => {
-    const disabled = !hasPhoto() || shooting || !(video()?.readyState >= 2);
+    const disabled = !hasPhoto() || shooting || !(video()?.readyState >= 2) ||
+      (zone === 'face' && (!face || faceError));
     if (shoot.disabled !== disabled) shoot.disabled = disabled;
   };
   const showFaceStatus = text => {
@@ -122,13 +123,13 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode }) {
       videoTime = source.currentTime;
       lastDetection = time;
       try {
-        points = face.detectForVideo(source, time).faceLandmarks[0];
+        points = face.detectForVideo(source, time);
       } catch {
         points = undefined;
         faceError = true;
       }
     }
-    if (points) drawFaceCube(paint, points, source);
+    face.draw(paint, points, source);
     showFaceStatus(points ? '' : '請用後鏡頭對準人臉。');
   }
 
@@ -214,8 +215,9 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode }) {
       updateButton();
     },
     render(time, train, drawTrain) {
-      const width = Math.round(feed.clientWidth);
-      const height = Math.round(feed.clientHeight);
+      const density = zone === 'face' ? Math.min(2, devicePixelRatio || 1) : 1;
+      const width = Math.round(feed.clientWidth * density);
+      const height = Math.round(feed.clientHeight * density);
       if (overlay.width !== width || overlay.height !== height) {
         overlay.width = width;
         overlay.height = height;

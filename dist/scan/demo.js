@@ -1,4 +1,4 @@
-import {setupZonePhotos} from '../js/zone-photos.js';
+import {setupZonePhotos} from '../js/zone-photos.js?v=7';
 import {loadVisitSequences, drawVisitFrame} from '../js/visit-sequences.js';
 
 const byId = id => document.getElementById(id);

@@ -1,5 +1,5 @@
 import { drawVisitFrame, loadVisitSequences } from './visit-sequences.js';
-import { setupZonePhotos } from './zone-photos.js?v=6';
+import { setupZonePhotos } from './zone-photos.js?v=7';
 
 const start = document.querySelector('#startAr');
 const status = document.querySelector('#status');
