@@ -37,7 +37,8 @@ function makeGuide(title, folder, count) {
 }
 const guides = [
   makeGuide('列車模型','trains',5),
-  makeGuide('動土第一鏟','groundwork',10)
+  makeGuide('動土第一鏟','groundwork',10),
+  makeGuide('車鼻與隧道壓力波','nose',10)
 ];
 let cards = [];
 function loadCard(i) {
@@ -85,6 +86,7 @@ guide.onclick = () => {
   if (!byId('photoCountdown').hidden || (byId('photoFlash').classList.contains('firing') && byId('takePhoto').disabled)) return;
   showCard(0,false);
   book.showModal();
+  if (active === 2) movie.pause();
 };
 byId('closeBook').onclick = () => book.close();
 book.onclose = () => {
@@ -92,7 +94,8 @@ book.onclose = () => {
   for (const animation of pages.getAnimations({subtree:true})) animation.cancel();
   turning = false;
   pages.replaceChildren();
-  if (active === 0 && tracked === -1) enter(-1);
+  if (active !== 1 && tracked === -1) enter(-1);
+  else if (active === 2 && movie.paused) playMovie();
 };
 book.onkeydown = e => {
   if (e.key === 'ArrowLeft') showCard(current-1);
@@ -241,7 +244,7 @@ function update({type,targetIndex,worldMatrix}) {
 function render(time) {
   if (!ready) return;
   if (active === 1 && !book.open) photos.render(time,false);
-  if (active === 2 && sequence) drawVisitFrame(paint,sequence,time-startedAt);
+  if (active === 2 && sequence && !book.open) drawVisitFrame(paint,sequence,time-startedAt);
   requestAnimationFrame(render);
 }
 

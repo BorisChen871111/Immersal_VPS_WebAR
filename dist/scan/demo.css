@@ -15,7 +15,7 @@ footer button{min-width:110px}
 #start{width:min(80%,320px);min-height:54px}
 .live main{justify-content:flex-start}
 #scanIcon,.live:not(.scanning) header,.scanning section{display:none}
-.scanning #scanIcon{display:block;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(56vmin,300px,36dvh);opacity:.72}
+.scanning #scanIcon{display:block;position:absolute;right:var(--side);bottom:var(--bottom);width:clamp(64px,22vmin,112px)}
 .scanning .museum{max-height:24dvh;width:auto;max-width:min(85vw,520px);border-radius:18px;background:#fffaf3e8}
 .live section{align-self:center;background:#081923dd;border-radius:16px;padding:9px 16px;font-size:14px}
 #hint{margin:0}
