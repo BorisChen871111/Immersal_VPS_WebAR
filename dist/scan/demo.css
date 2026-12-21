@@ -19,7 +19,7 @@ footer button{min-width:110px}
 .scanning .museum{max-height:24dvh;width:auto;max-width:min(85vw,520px);border-radius:18px;background:#fffaf3e8}
 .live section{align-self:center;background:#081923dd;border-radius:16px;padding:9px 16px;font-size:14px}
 #hint{margin:0}
-#models,#media{position:absolute;top:0;left:0;transform-origin:0 0}
+#models{position:absolute;top:0;left:0;transform-origin:0 0}
 /* Center the original 1080 x 580 artwork on the tracked plate. */
 #models{container-type:inline-size}
 #showcase{
@@ -36,10 +36,6 @@ footer button{min-width:110px}
 }
 #showcase button::after{content:'';position:absolute;inset:-2cqw 0}
 #showcase button[aria-pressed=true]{color:#ffbb70;box-shadow:0 0 0 .45cqw #ff872a}
-#media{pointer-events:none}
-#media video,#media canvas{position:absolute;left:50%;transform:translateX(-50%);display:block}
-#media video{width:70%;bottom:100%;border-radius:24px;border:5px solid white}
-#media canvas{height:100%;top:0}
 #photoFlash{pointer-events:none}
 @media(max-height:500px){main{gap:4px}#hint{font-size:13px}footer{bottom:max(8px,env(safe-area-inset-bottom))}#start{min-height:44px}}
 

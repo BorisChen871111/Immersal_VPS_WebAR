@@ -1,5 +1,4 @@
 import {setupZonePhotos} from '../js/zone-photos.js?v=10';
-import {visitSequences, loadVisitSequences, drawVisitFrame} from '../js/visit-sequences.js?v=2';
 
 const byId = id => document.getElementById(id);
 const feed = byId('feed');
@@ -7,13 +6,9 @@ const photos = setupZonePhotos({feed, testMode:true, shutterIcon:byId("takePhoto
 const start = byId('start');
 const models = byId('models');
 const showcase = byId('showcase');
-const media = byId('media');
-const movie = media.querySelector('video');
-const paint = media.querySelector('canvas').getContext('2d');
-const resume = byId('resume');
 const hint = byId('hint');
 const scanHint = '對準完整展圖，讓畫面保持穩定';
-let controller, video, dimensions, sequence, startedAt;
+let controller, video, dimensions;
 let active = -1;
 let ready = false;
 const guide = byId('guide');
@@ -86,7 +81,6 @@ guide.onclick = () => {
   if (!byId('photoCountdown').hidden || (byId('photoFlash').classList.contains('firing') && byId('takePhoto').disabled)) return;
   showCard(0,false);
   book.showModal();
-  if (active === 2) movie.pause();
 };
 byId('closeBook').onclick = () => book.close();
 book.onclose = () => {
@@ -95,7 +89,6 @@ book.onclose = () => {
   turning = false;
   pages.replaceChildren();
   if (active !== 1 && tracked === -1) enter(-1);
-  else if (active === 2 && movie.paused) playMovie();
 };
 book.onkeydown = e => {
   if (e.key === 'ArrowLeft') showCard(current-1);
@@ -162,12 +155,6 @@ window.addEventListener('pagehide', () => {
   for (const task of trainArt) task.then(image => URL.revokeObjectURL(image.src));
 }, {once:true});
 
-function playMovie() {
-  resume.hidden = true;
-  movie.play().catch(() => { resume.hidden = active !== 2; });
-}
-resume.onclick = playMovie;
-
 function enter(index) {
   if (index === active) return;
   if (book.open) book.close();
@@ -184,24 +171,14 @@ function enter(index) {
   document.body.classList.toggle('scanning',index === -1);
   active = index;
   models.hidden = index !== 0;
-  media.hidden = index !== 2;
   photos.enter(index === 1 ? 'face' : null);
   if (index !== 1) byId('zoneOverlay').hidden = true;
   hint.textContent = ['點選車款，看列車介紹','','車鼻與隧道壓力波'][index] ?? scanHint;
   if (index === 0) for (const button of showcase.children) button.setAttribute('aria-pressed','false');
-  if (index === 2) {
-    prepareArrival();
-    startedAt = performance.now();
-    movie.currentTime = 0;
-    playMovie();
-  } else {
-    movie.pause();
-    resume.hidden = true;
-  }
 }
 
 // Project the marker's top-left CSS coordinates through the camera, including object-fit: cover.
-function project(element, m, [width,height], offsetX = 0) {
+function project(element, m, [width,height]) {
   const cx = feed.clientWidth / 2;
   const cy = feed.clientHeight / 2;
   const scale = Math.max(cx * 2 / video.width, cy * 2 / video.height);
@@ -215,9 +192,9 @@ function project(element, m, [width,height], offsetX = 0) {
     ...column(m[0],m[1],m[2]),
     ...column(-m[4],-m[5],-m[6]),
     0,0,1,0,
-    ...column(m[12]+height*m[4]-offsetX*m[0],m[13]+height*m[5]-offsetX*m[1],-depth-offsetX*m[2])
+    ...column(m[12]+height*m[4],m[13]+height*m[5],-depth)
   ];
-  element.style.width = (offsetX ? height*3 : width)+'px';
+  element.style.width = width+'px';
   element.style.height = height+'px';
   element.style.transform = 'matrix3d('+matrix.join(',')+')';
 }
@@ -237,19 +214,17 @@ function update({type,targetIndex,worldMatrix}) {
   }
   tracked = targetIndex;
   enter(stations[targetIndex]);
-  if (active !== 1) project(active === 0 ? models : media, worldMatrix, dimensions[targetIndex],
-    targetIndex === 3 ? 590*480/760 : 0);
+  if (active === 0) project(models, worldMatrix, dimensions[targetIndex]);
 }
 
 function render(time) {
   if (!ready) return;
   if (active === 1 && !book.open) photos.render(time,false);
-  if (active === 2 && sequence && !book.open) drawVisitFrame(paint,sequence,time-startedAt);
   requestAnimationFrame(render);
 }
 
 // Only recognition blocks scanning. Start downloading it before requesting the camera.
-let trackerTask, arrivalTask;
+let trackerTask;
 function prepareTracker() {
   return trackerTask ??= Promise.all([
     import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js'),
@@ -260,19 +235,8 @@ function prepareTracker() {
   });
 }
 
-function prepareArrival() {
-  arrivalTask ??= loadVisitSequences([visitSequences[0]]).then(([arrival]) => {
-    sequence = arrival;
-    if (active === 2) startedAt = performance.now();
-  }).catch(() => {
-    arrivalTask = null;
-    if (active === 2) hint.textContent = '序列圖載入失敗，請重新掃描';
-  });
-}
-
 prepareTracker().then(() => {
   photos.prepareFace();
-  prepareArrival();
 }).catch(() => { /* Retry on camera start. */ });
 photos.prepareForeground();
 
@@ -296,7 +260,6 @@ start.onclick = async () => {
     controller.processVideo(video);
     trackerTask = null;
     photos.prepareFace();
-    prepareArrival();
     ready = true;
     hint.textContent = scanHint;
     requestAnimationFrame(render);
@@ -314,6 +277,5 @@ window.addEventListener('pagehide',()=>{
   ready = false;
   controller?.dispose();
   photos.stop();
-  movie.pause();
 });
 window.addEventListener('pageshow',event=>{if(event.persisted) location.reload();});
