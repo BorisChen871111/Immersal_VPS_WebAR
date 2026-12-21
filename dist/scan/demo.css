@@ -21,7 +21,8 @@ footer button{min-width:110px}
 #hint{margin:0}
 #models,#noseWave{position:absolute;top:0;left:0;transform-origin:0 0}
 #noseWave{pointer-events:none}
-#noseWave img{position:absolute;left:50%;top:0;height:100%;width:auto;max-width:none;transform:translateX(-50%)}
+/* Visible artwork spans x=254..1621 of 1920. At 165% height it fills 90% of the 3:1 plate. */
+#noseWave img{position:absolute;left:50%;top:50%;height:165%;width:auto;max-width:none;transform:translate(-48.83%,-50%)}
 /* Center the original 1080 x 580 artwork on the tracked plate. */
 #models{container-type:inline-size}
 #showcase{
