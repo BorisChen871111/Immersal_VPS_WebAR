@@ -22,27 +22,36 @@ const pages = byId('pages');
 let current = 0;
 let turning = false;
 let drag;
-const cards = Array.from({length:10}, (_,i) => {
-  const card = new Image();
-  card.alt = '動土第一鏟 第 ' + (i+1) + ' 頁';
-  card.draggable = false;
-  const leaf = document.createElement('div');
-  leaf.className = 'leaf';
-  leaf.append(card);
-  return leaf;
-});
+function makeGuide(title, folder, count) {
+  const leaves = Array.from({length:count}, (_,i) => {
+    const card = new Image();
+    card.alt = title + ' 第 ' + (i+1) + ' 頁';
+    card.draggable = false;
+    card.dataset.src = './scan/' + folder + '/cards/' + String(i+1).padStart(2,'0') + '.png';
+    const leaf = document.createElement('div');
+    leaf.className = 'leaf';
+    leaf.append(card);
+    return leaf;
+  });
+  return {label:title + '圖文導覽', leaves};
+}
+const guides = [
+  makeGuide('列車模型','trains',5),
+  makeGuide('動土第一鏟','groundwork',10)
+];
+let cards = [];
 function loadCard(i) {
   const card = cards[i]?.firstChild;
   if (card && !card.src) {
-    card.onload = () => { if (i === current) pages.classList.remove('loading'); };
+    card.onload = () => { if (cards[current]?.firstChild === card) pages.classList.remove('loading'); };
     card.onerror = () => {
       card.removeAttribute('src');
-      if (i === current) {
+      if (cards[current]?.firstChild === card) {
         pages.classList.remove('loading');
         pages.textContent = '字卡載入失敗，請重新開啟導覽';
       }
     };
-    card.src = './scan/groundwork/cards/' + String(i+1).padStart(2,'0') + '.png';
+    card.src = card.dataset.src;
   }
   return cards[i];
 }
@@ -83,6 +92,7 @@ book.onclose = () => {
   for (const animation of pages.getAnimations({subtree:true})) animation.cancel();
   turning = false;
   pages.replaceChildren();
+  if (active === 0 && tracked === -1) enter(-1);
 };
 book.onkeydown = e => {
   if (e.key === 'ArrowLeft') showCard(current-1);
@@ -158,8 +168,15 @@ resume.onclick = playMovie;
 function enter(index) {
   if (index === active) return;
   if (book.open) book.close();
-  guide.hidden = index !== 1;
-  if (index === 1) loadCard(0);
+  const selected = guides[index];
+  guide.hidden = !selected;
+  cards = selected?.leaves ?? [];
+  if (selected) {
+    guide.setAttribute('aria-label',selected.label);
+    book.setAttribute('aria-label',selected.label);
+    current = 0;
+    loadCard(0);
+  }
   document.body.classList.toggle('shooting-zone',index === 1);
   document.body.classList.toggle('scanning',index === -1);
   active = index;
@@ -208,7 +225,11 @@ let tracked = -1;
 function update({type,targetIndex,worldMatrix}) {
   if (type !== 'updateMatrix') return;
   if (!worldMatrix) {
-    if (targetIndex === tracked && active !== 1) enter(-1);
+    if (targetIndex === tracked) {
+      tracked = -1;
+      // Keep the reader open while visitors lower the phone to read.
+      if (active !== 1 && !book.open) enter(-1);
+    }
     return;
   }
   tracked = targetIndex;
