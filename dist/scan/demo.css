@@ -20,9 +20,22 @@ footer button{min-width:110px}
 .live section{align-self:center;background:#081923dd;border-radius:16px;padding:9px 16px;font-size:14px}
 #hint{margin:0}
 #models,#media{position:absolute;top:0;left:0;transform-origin:0 0}
-#models{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:35% 35% 30%;place-items:center}
-#models button{width:78%;height:65%;border:5px solid white;border-radius:45px;font-size:66px;font-weight:750;background:#073259ed;box-shadow:0 8px 22px #00152855}
-#models button[aria-pressed=true]{background:#c34708;color:white}
+/* Center the original 1080 x 580 artwork on the tracked plate. */
+#models{container-type:inline-size}
+#showcase{
+  position:absolute;top:50%;transform:translateY(-50%);width:100%;aspect-ratio:1080/580;
+  background:#081522f2 url('./train-case.png') center/contain no-repeat;
+  display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);
+  /* 419 x 94 buttons with a 68px gap along both axes at native scale. */
+  padding:9.537% 8.056% 5.463%;gap:6.2963cqw;
+}
+#showcase button{
+  position:relative;padding:0 15% 0 4%;border:0;min-height:0;border-radius:0;
+  background:transparent url('./train-button.png') center/100% 100% no-repeat;
+  font-size:3.95cqw;line-height:1.1;font-weight:700;color:white;white-space:nowrap;
+}
+#showcase button::after{content:'';position:absolute;inset:-2cqw 0}
+#showcase button[aria-pressed=true]{color:#ffbb70;box-shadow:0 0 0 .45cqw #ff872a}
 #media{pointer-events:none}
 #media video,#media canvas{position:absolute;left:50%;transform:translateX(-50%);display:block}
 #media video{width:70%;bottom:100%;border-radius:24px;border:5px solid white}

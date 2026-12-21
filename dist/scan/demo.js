@@ -6,6 +6,7 @@ const feed = byId('feed');
 const photos = setupZonePhotos({feed, testMode:true, shutterIcon:byId("takePhoto").querySelector("img")});
 const start = byId('start');
 const models = byId('models');
+const showcase = byId('showcase');
 const media = byId('media');
 const movie = media.querySelector('video');
 const paint = media.querySelector('canvas').getContext('2d');
@@ -117,10 +118,10 @@ for (const [name, detail] of trains) {
   const button = document.createElement('button');
   button.textContent = name;
   button.onclick = () => {
-    for (const item of models.children) item.setAttribute('aria-pressed', String(item === button));
+    for (const item of showcase.children) item.setAttribute('aria-pressed', String(item === button));
     hint.textContent = detail;
   };
-  models.append(button);
+  showcase.append(button);
 }
 
 function playMovie() {
@@ -142,7 +143,7 @@ function enter(index) {
   photos.enter(index === 1 ? 'face' : null);
   if (index !== 1) byId('zoneOverlay').hidden = true;
   hint.textContent = ['點選車款，看列車介紹','','車鼻與隧道壓力波'][index] ?? scanHint;
-  if (index === 0) for (const button of models.children) button.setAttribute('aria-pressed','false');
+  if (index === 0) for (const button of showcase.children) button.setAttribute('aria-pressed','false');
   if (index === 2) {
     prepareArrival();
     startedAt = performance.now();
