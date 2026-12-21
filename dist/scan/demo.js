@@ -106,23 +106,48 @@ pages.onpointerup = e => {
   }
 };
 
-const trains = [
-  ['德國 ICE 3','德國城際特快車，連接德國與鄰近國家的主要城市。'],
-  ['歐洲之星','行經英法海底隧道，連接倫敦、巴黎與布魯塞爾。'],
-  ['法國 TGV','法國高速列車，展板標示最高營運時速 320 公里。'],
-  ['日本 700 系','短鼻車頭設計有助降低列車進入隧道時的噪音。'],
-  ['台灣 700T','以日本 700 系為藍本，依台灣高鐵需求設計。'],
-  ['700T 素胚','觀察未塗裝的 1:20 模型，看看車頭的曲線。']
-];
-for (const [name, detail] of trains) {
-  const button = document.createElement('button');
-  button.textContent = name;
+for (const button of showcase.children) {
   button.onclick = () => {
     for (const item of showcase.children) item.setAttribute('aria-pressed', String(item === button));
-    hint.textContent = detail;
+    hint.textContent = button.dataset.detail;
   };
-  showcase.append(button);
 }
+
+// Keys include the asset revision so updates bypass older copies.
+const localAssets = (async () => {
+  try { return await caches.open('museum-scan-v1'); }
+  catch { return null; }
+})();
+async function readAsset(path) {
+  const cache = await localAssets;
+  const saved = await cache?.match(path).catch(() => null);
+  if (saved) return saved;
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(path);
+  cache?.put(path, response.clone()).catch(() => {});
+  return response;
+}
+
+async function prepareArtwork(property, path) {
+  const image = new Image();
+  try {
+    const response = await readAsset(path);
+    image.src = URL.createObjectURL(await response.blob());
+    await image.decode();
+    showcase.style.setProperty(property, 'url("' + image.src + '")');
+  } catch {
+    showcase.style.setProperty(property, 'url("' + path + '")');
+  }
+  return image;
+}
+
+const trainArt = [
+  prepareArtwork('--case-art','./scan/train-case.png?v=ffe7a0cbb9d4'),
+  prepareArtwork('--button-art','./scan/train-button.png?v=c68201600d9c')
+];
+window.addEventListener('pagehide', () => {
+  for (const task of trainArt) task.then(image => URL.revokeObjectURL(image.src));
+}, {once:true});
 
 function playMovie() {
   resume.hidden = true;
@@ -204,10 +229,7 @@ let trackerTask, arrivalTask;
 function prepareTracker() {
   return trackerTask ??= Promise.all([
     import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js'),
-    fetch('./scan/targets.mind').then(response => {
-      if (!response.ok) throw new Error('targets');
-      return response.arrayBuffer();
-    })
+    readAsset('./scan/targets.mind?v=c7ab95547f15').then(response => response.arrayBuffer())
   ]).catch(error => {
     trackerTask = null;
     throw error;

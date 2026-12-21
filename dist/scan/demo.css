@@ -24,14 +24,14 @@ footer button{min-width:110px}
 #models{container-type:inline-size}
 #showcase{
   position:absolute;top:50%;transform:translateY(-50%);width:100%;aspect-ratio:1080/580;
-  background:#081522f2 url('./train-case.png') center/contain no-repeat;
+  background:#081522f2 var(--case-art,none) center/contain no-repeat;
   display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);
   /* 419 x 94 buttons with a 68px gap along both axes at native scale. */
   padding:9.537% 8.056% 5.463%;gap:6.2963cqw;
 }
 #showcase button{
   position:relative;padding:0 15% 0 4%;border:0;min-height:0;border-radius:0;
-  background:transparent url('./train-button.png') center/100% 100% no-repeat;
+  background:transparent var(--button-art,none) center/100% 100% no-repeat;
   font-size:3.95cqw;line-height:1.1;font-weight:700;color:white;white-space:nowrap;
 }
 #showcase button::after{content:'';position:absolute;inset:-2cqw 0}

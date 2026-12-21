@@ -3,16 +3,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preload" href="./scan/targets.mind" as="fetch" crossorigin>
-<link rel="preload" href="./scan/train-case.png" as="image">
-<link rel="preload" href="./scan/train-button.png" as="image">
 <title>高鐵探索館｜掃描展圖</title>
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./visit.css">
-<link rel="stylesheet" href="./scan/demo.css?v=9">
+<link rel="stylesheet" href="./scan/demo.css?v=10">
 <body>
 <div id="feed"></div>
-<div id="models" hidden><div id="showcase" role="group" aria-label="世界高速列車"></div></div>
+<div id="models" hidden><div id="showcase" role="group" aria-label="世界高速列車">
+    <button aria-pressed="false" data-detail="德國城際特快車，連接德國與鄰近國家的主要城市。">德國 ICE 3</button>
+    <button aria-pressed="false" data-detail="行經英法海底隧道，連接倫敦、巴黎與布魯塞爾。">歐洲之星</button>
+    <button aria-pressed="false" data-detail="法國高速列車，展板標示最高營運時速 320 公里。">法國 TGV</button>
+    <button aria-pressed="false" data-detail="短鼻車頭設計有助降低列車進入隧道時的噪音。">日本 700 系</button>
+    <button aria-pressed="false" data-detail="以日本 700 系為藍本，依台灣高鐵需求設計。">台灣 700T</button>
+    <button aria-pressed="false" data-detail="觀察未塗裝的 1:20 模型，看看車頭的曲線。">700T 素胚</button>
+  </div>
+</div>
 <div id="media" hidden>
   <video muted playsinline loop preload="auto" src="./scan/tunnel.mp4"></video>
   <canvas width="720" height="432"></canvas>
@@ -46,6 +51,6 @@
   <h2>照片預覽</h2><img id="capturedPhoto" alt="合照">
   <div class="choices"><button id="closePhoto">關閉</button><a id="downloadPhoto" class="primary" download>儲存照片</a></div>
 </dialog>
-<script type="module" src="./scan/demo.js?v=9"></script>
+<script type="module" src="./scan/demo.js?v=10"></script>
 </body>
 </html>
