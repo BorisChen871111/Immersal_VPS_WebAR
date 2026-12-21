@@ -133,7 +133,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
       ? (overlay.getBoundingClientRect().bottom - shutterIcon.getBoundingClientRect().top) * overlay.height / feed.clientHeight
       : 0;
     face.draw(paint, points, source, clearance);
-    showFaceStatus(points ? '' : '請用後鏡頭對準人臉。');
+    showFaceStatus('');
   }
 
   function capture(ticket) {

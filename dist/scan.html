@@ -5,7 +5,7 @@
 <title>高鐵探索館｜掃描展圖</title>
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./visit.css">
-<link rel="stylesheet" href="./scan/demo.css?v=6">
+<link rel="stylesheet" href="./scan/demo.css?v=7">
 <body>
 <div id="feed"></div>
 <div id="models" hidden></div>
@@ -19,6 +19,7 @@
   <header>
     <img class="museum" src="./scan/groundwork/logo.webp" alt="台灣高鐵探索館">
   </header>
+  <img id="scanIcon" src="./scan/groundwork/scan.png" alt="請對準展圖辨識">
   <section aria-live="polite"><p id="hint">開啟相機，掃描展圖開始體驗</p><output id="faceStatus" hidden></output></section>
   <button id="guide" hidden aria-label="動土第一鏟圖文導覽" aria-haspopup="dialog"><img src="./scan/groundwork/guide.png" alt=""></button>
   <footer>
@@ -41,6 +42,6 @@
   <h2>照片預覽</h2><img id="capturedPhoto" alt="合照">
   <div class="choices"><button id="closePhoto">關閉</button><a id="downloadPhoto" class="primary" download>儲存照片</a></div>
 </dialog>
-<script type="module" src="./scan/demo.js?v=5"></script>
+<script type="module" src="./scan/demo.js?v=7"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-import {setupZonePhotos} from '../js/zone-photos.js?v=8';
+import {setupZonePhotos} from '../js/zone-photos.js?v=9';
 import {loadVisitSequences, drawVisitFrame} from '../js/visit-sequences.js';
 
 const byId = id => document.getElementById(id);
@@ -135,6 +135,7 @@ function enter(index) {
   guide.hidden = index !== 1;
   if (index === 1) loadCard(0);
   document.body.classList.toggle('shooting-zone',index === 1);
+  document.body.classList.toggle('scanning',index === -1);
   active = index;
   models.hidden = index !== 0;
   media.hidden = index !== 2;
@@ -202,7 +203,8 @@ start.onclick = async () => {
   try {
     if (!await photos.openTestCamera()) return;
     video = photos.getCameraVideo();
-    document.body.classList.add('live');
+    document.body.classList.add('live','scanning');
+    start.hidden = true;
     hint.textContent = '正在載入三張展圖…';
     const [{Controller},buffer,sequences] = await Promise.all([
       import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js'),
@@ -222,13 +224,14 @@ start.onclick = async () => {
     controller.dummyRun(video);
     controller.processVideo(video);
     ready = true;
-    start.hidden = true;
     hint.textContent = scanHint;
     requestAnimationFrame(render);
   } catch (error) {
     controller?.dispose();
     hint.textContent = error.name === 'NotAllowedError' ? '請允許瀏覽器使用相機' :
       video ? '辨識載入失敗，請確認網路及 WebGL 後重試' : '無法開啟後鏡頭，請使用手機瀏覽器';
+    document.body.classList.remove('scanning');
+    start.hidden = false;
     start.disabled = false;
     start.textContent = '重試';
   }
