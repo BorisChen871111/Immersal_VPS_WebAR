@@ -19,16 +19,20 @@ const guide = byId('guide');
 const book = byId('book');
 const pages = byId('pages');
 let current = 0;
+const gesture = book.querySelector(".gesture");
 let turning = false;
 let drag;
 const cards = Array.from({length:10}, (_,i) => {
   const card = new Image();
   card.alt = '動土第一鏟 第 ' + (i+1) + ' 頁';
   card.draggable = false;
-  return card;
+  const leaf = document.createElement('div');
+  leaf.className = 'leaf';
+  leaf.append(card);
+  return leaf;
 });
 function loadCard(i) {
-  const card = cards[i];
+  const card = cards[i]?.firstChild;
   if (card && !card.src) {
     card.onload = () => { if (i === current) pages.classList.remove('loading'); };
     card.onerror = () => {
@@ -40,18 +44,17 @@ function loadCard(i) {
     };
     card.src = './scan/groundwork/cards/' + String(i+1).padStart(2,'0') + '.png';
   }
-  return card;
+  return cards[i];
 }
 function showCard(i, animate = true) {
   if (!cards[i] || turning) return;
   const old = cards[current];
   const card = loadCard(i);
-  pages.classList.toggle('loading', !card.complete);
+  pages.classList.toggle('loading', !card.firstChild.complete);
   const forward = i > current;
   current = i;
-  byId('number').textContent = (i+1) + ' / ' + cards.length;
-  byId('prev').disabled = i === 0;
-  byId('next').disabled = i === cards.length-1;
+  card.scrollTop = 0;
+  gesture.hidden = animate;
   loadCard(i-1);
   loadCard(i+1);
   if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -83,8 +86,6 @@ book.onclose = () => {
   turning = false;
   pages.replaceChildren();
 };
-byId('prev').onclick = () => showCard(current-1);
-byId('next').onclick = () => showCard(current+1);
 book.onkeydown = e => {
   if (e.key === 'ArrowLeft') showCard(current-1);
   if (e.key === 'ArrowRight') showCard(current+1);
@@ -101,6 +102,10 @@ pages.onpointerup = e => {
   const dy = e.clientY - drag.y;
   drag = null;
   if (Math.abs(dx) > Math.max(30,Math.abs(dy))) showCard(current + (dx < 0 ? 1 : -1));
+  else if (Math.hypot(dx,dy) < 8) {
+    if (e.clientX < pages.clientWidth * .24) showCard(current-1);
+    if (e.clientX > pages.clientWidth * .76) showCard(current+1);
+  }
 };
 
 const trains = [
@@ -132,6 +137,7 @@ function enter(index) {
   if (book.open) book.close();
   guide.hidden = index !== 1;
   if (index === 1) loadCard(0);
+  document.body.classList.toggle('shooting-zone',index === 1);
   active = index;
   models.hidden = index !== 0;
   media.hidden = index !== 2;
