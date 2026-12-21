@@ -1,4 +1,4 @@
-import { createZoneFace } from './zone-face.js?v=8';
+import { createZoneFace, createForeground } from './zone-face.js?v=9';
 
 export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
   const ui = id => document.getElementById(id);
@@ -14,7 +14,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
   let zone;
   let zoneIdentity;
   let testVideo;
-  let facePromise;
+  let facePromise, foregroundPromise, foreground;
   let face;
   let faceError = false;
   let previousVideo;
@@ -33,7 +33,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
   const hasPhoto = () => zone === 'photo' || zone === 'face';
   const updateButton = () => {
     const disabled = !hasPhoto() || shooting || !(video()?.readyState >= 2) ||
-      (zone === 'face' && (!face || faceError));
+      (zone === 'face' && (!face || !foreground || faceError));
     if (shoot.disabled !== disabled) shoot.disabled = disabled;
   };
   const showFaceStatus = text => {
@@ -98,6 +98,25 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
       updateButton();
     }
   }
+  function prepareForeground() {
+    if (stopped || foregroundPromise) return;
+    foregroundPromise = createForeground().then(draw => {
+      foreground = draw;
+    }).catch(() => { foregroundPromise = null; if (zone === 'face') faceError = true; });
+  }
+
+  function prepareFace() {
+    if (stopped || faceError) return;
+    prepareForeground();
+    facePromise ??= createZoneFace().then(model => {
+      if (stopped) model.close();
+      else face = model;
+    }).catch(() => {
+      facePromise = null;
+      if (zone === 'face') faceError = true;
+    });
+  }
+
   function drawFace(time) {
     if (zone !== 'face') return;
     const source = video();
@@ -105,13 +124,8 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
       if (faceStatus.hidden) showFaceStatus('開啟相機後，讓一張臉進入畫面。');
       return;
     }
-    if (!facePromise && !faceError) {
-      facePromise = createZoneFace().then(model => {
-        if (stopped) model.close();
-        else face = model;
-      }).catch(() => { faceError = true; });
-    }
-    if (!face || faceError) {
+    prepareFace();
+    if (!face || !foreground || faceError) {
       showFaceStatus(faceError ? '臉部追蹤未能載入，請檢查網路後重新開啟。' : '正在載入臉部追蹤…');
       return;
     }
@@ -129,10 +143,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
         faceError = true;
       }
     }
-    const clearance = shutterIcon
-      ? (overlay.getBoundingClientRect().bottom - shutterIcon.getBoundingClientRect().top) * overlay.height / feed.clientHeight
-      : 0;
-    face.draw(paint, points, source, clearance);
+    face.draw(paint, points, source);
     showFaceStatus('');
   }
 
@@ -199,6 +210,8 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
   ui('closePhoto').onclick = clearPhoto;
 
   return {
+    prepareForeground,
+    prepareFace,
     openTestCamera,
     getCameraVideo() { return testVideo; },
     enter(next, identity = next) {
@@ -228,7 +241,13 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
       overlay.hidden = zone !== 'face' && !train;
       paint.clearRect(0, 0, width, height);
       if (train) drawTrain(paint);
-      else drawFace(time);
+      else if (zone === 'face') {
+        drawFace(time);
+        const clearance = shutterIcon
+          ? (overlay.getBoundingClientRect().bottom - shutterIcon.getBoundingClientRect().top) * overlay.height / feed.clientHeight
+          : 0;
+        foreground?.(paint, clearance);
+      }
       if (hasPhoto()) updateButton();
     },
     stop() {

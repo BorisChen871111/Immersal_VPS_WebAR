@@ -1,5 +1,5 @@
-import {setupZonePhotos} from '../js/zone-photos.js?v=9';
-import {loadVisitSequences, drawVisitFrame} from '../js/visit-sequences.js';
+import {setupZonePhotos} from '../js/zone-photos.js?v=10';
+import {visitSequences, loadVisitSequences, drawVisitFrame} from '../js/visit-sequences.js?v=2';
 
 const byId = id => document.getElementById(id);
 const feed = byId('feed');
@@ -144,6 +144,7 @@ function enter(index) {
   hint.textContent = ['點選車款，看列車介紹','','車鼻與隧道壓力波'][index] ?? scanHint;
   if (index === 0) for (const button of models.children) button.setAttribute('aria-pressed','false');
   if (index === 2) {
+    prepareArrival();
     startedAt = performance.now();
     movie.currentTime = 0;
     playMovie();
@@ -193,9 +194,40 @@ function update({type,targetIndex,worldMatrix}) {
 function render(time) {
   if (!ready) return;
   if (active === 1 && !book.open) photos.render(time,false);
-  if (active === 2) drawVisitFrame(paint,sequence,time-startedAt);
+  if (active === 2 && sequence) drawVisitFrame(paint,sequence,time-startedAt);
   requestAnimationFrame(render);
 }
+
+// Only recognition blocks scanning. Start downloading it before requesting the camera.
+let trackerTask, arrivalTask;
+function prepareTracker() {
+  return trackerTask ??= Promise.all([
+    import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js'),
+    fetch('./scan/targets.mind').then(response => {
+      if (!response.ok) throw new Error('targets');
+      return response.arrayBuffer();
+    })
+  ]).catch(error => {
+    trackerTask = null;
+    throw error;
+  });
+}
+
+function prepareArrival() {
+  arrivalTask ??= loadVisitSequences([visitSequences[0]]).then(([arrival]) => {
+    sequence = arrival;
+    if (active === 2) startedAt = performance.now();
+  }).catch(() => {
+    arrivalTask = null;
+    if (active === 2) hint.textContent = '序列圖載入失敗，請重新掃描';
+  });
+}
+
+prepareTracker().then(() => {
+  photos.prepareFace();
+  prepareArrival();
+}).catch(() => { /* Retry on camera start. */ });
+photos.prepareForeground();
 
 start.onclick = async () => {
   start.disabled = true;
@@ -206,15 +238,7 @@ start.onclick = async () => {
     document.body.classList.add('live','scanning');
     start.hidden = true;
     hint.textContent = '正在載入三張展圖…';
-    const [{Controller},buffer,sequences] = await Promise.all([
-      import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js'),
-      fetch('./scan/targets.mind').then(response => {
-        if (!response.ok) throw new Error('targets');
-        return response.arrayBuffer();
-      }),
-      loadVisitSequences()
-    ]);
-    sequence = sequences[0];
+    const [{Controller},buffer] = await prepareTracker();
     const ratio = Math.min(1,960/Math.max(video.videoWidth,video.videoHeight));
     video.width = Math.round(video.videoWidth*ratio);
     video.height = Math.round(video.videoHeight*ratio);
@@ -223,6 +247,9 @@ start.onclick = async () => {
     dimensions = controller.addImageTargetsFromBuffer(buffer).dimensions;
     controller.dummyRun(video);
     controller.processVideo(video);
+    trackerTask = null;
+    photos.prepareFace();
+    prepareArrival();
     ready = true;
     hint.textContent = scanHint;
     requestAnimationFrame(render);

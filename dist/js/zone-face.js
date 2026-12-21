@@ -9,14 +9,32 @@ async function loadImage(name) {
   return image;
 }
 
+export async function createForeground() {
+  const [shovel,mound] = await Promise.all([loadImage('shovel.webp'),loadImage('mound.webp')]);
+  return (ctx,clearance) => {
+    const {width:w,height:h} = ctx.canvas;
+    const moundWidth = Math.min(w*1.04,h*.58);
+    const moundHeight = moundWidth*mound.height/mound.width;
+    // The lower quarter of the mound artwork is clear of lettering.
+    const bottom = h - Math.max(0,clearance - moundHeight*.25);
+    const shovelHeight = Math.min(h*.41,w*.78);
+    const shovelWidth = shovelHeight*shovel.width/shovel.height;
+    ctx.drawImage(shovel,w*.5-shovelWidth*.77,bottom-moundHeight*.78-shovelHeight,shovelWidth,shovelHeight);
+    ctx.drawImage(mound,(w-moundWidth)/2,bottom-moundHeight,moundWidth,moundHeight);
+  };
+}
+
 export async function createZoneFace() {
-  const [{FaceLandmarker, FilesetResolver}, THREE, {GLTFLoader}, shovel, mound] = await Promise.all([
+  const [{FaceLandmarker, FilesetResolver}, THREE, {GLTFLoader}, helmet] = await Promise.all([
     import(mediaPipe + '/vision_bundle.mjs'),
     import('https://cdn.jsdelivr.net/npm/three@0.180.0/+esm'),
     import('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/GLTFLoader.js/+esm'),
-    loadImage('shovel.webp'), loadImage('mound.webp')
+    fetch(new URL('helmet.glb',assets)).then(response => {
+      if (!response.ok) throw new Error('helmet');
+      return response.arrayBuffer();
+    })
   ]);
-  const glb = await new GLTFLoader().loadAsync(new URL('helmet.glb', assets).href);
+  const glb = await new GLTFLoader().parseAsync(helmet,assets.href);
   // The supplied mesh is Y-up, with its brim pointing toward +X and -Z.
   // Use its local geometry without the presentation rotation of the FBX parent.
   const shell = glb.scene.getObjectByName('Body_1_Mtl1_0');
@@ -73,7 +91,7 @@ export async function createZoneFace() {
       visible = true;
       return points;
     },
-    draw(ctx,points,video,clearance = 0) {
+    draw(ctx,points,video) {
       const {width:w,height:h} = ctx.canvas;
       if (points) {
         const scale = Math.max(w/video.videoWidth,h/video.videoHeight);
@@ -87,14 +105,6 @@ export async function createZoneFace() {
         const radius = faceWidth*1.33;
         ctx.drawImage(renderer.domElement,x-radius,y-radius,radius*2,radius*2);
       }
-      const moundWidth = Math.min(w*1.04,h*.58);
-      const moundHeight = moundWidth*mound.height/mound.width;
-      // The lower quarter of the mound artwork is clear of lettering.
-      const bottom = h - Math.max(0,clearance - moundHeight*.25);
-      const shovelHeight = Math.min(h*.41,w*.78);
-      const shovelWidth = shovelHeight*shovel.width/shovel.height;
-      ctx.drawImage(shovel,w*.5-shovelWidth*.77,bottom-moundHeight*.78-shovelHeight,shovelWidth,shovelHeight);
-      ctx.drawImage(mound,(w-moundWidth)/2,bottom-moundHeight,moundWidth,moundHeight);
     },
     close() {
       detector.close();

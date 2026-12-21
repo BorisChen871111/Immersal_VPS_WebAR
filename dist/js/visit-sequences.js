@@ -11,8 +11,8 @@ export const visitSequences = [
   },
 ];
 
-export async function loadVisitSequences() {
-  return Promise.all(visitSequences.map(async sequence => ({
+export async function loadVisitSequences(sequences = visitSequences) {
+  return Promise.all(sequences.map(async sequence => ({
     ...sequence,
     images: await Promise.all(sequence.frames.map(async url => {
       const image = new Image();
