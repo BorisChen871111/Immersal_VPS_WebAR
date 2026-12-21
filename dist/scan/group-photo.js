@@ -1,5 +1,5 @@
-// Coordinates are measured on the supplied 1086 x 1448 group photograph.
-const center = 537, ground = 1068, crown = 565;
+// Coordinates are measured on the supplied 1086 x 1448 groundbreaking backdrop.
+const center = 543, ground = 1054;
 function surface(width,height) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -72,26 +72,22 @@ export function groupPhoto(frame,background,landmarks,geometry,foreground) {
   const box=isolate(frame,head);
   if(!box) throw new Error('No visitor in photo');
   const closeUp=box.cropped || (head && box.height < head.width*6);
-  const scale=Math.min((ground-crown)/box.height,(closeUp?158:171)/box.width,
-    head && closeUp ? 66/head.width : Infinity);
+  // Leave the title (y=225..330) clear and tuck cropped torsos behind the mound.
+  const base=closeUp ? 1130 : ground;
+  const scale=Math.min((closeUp ? 644 : 660)/box.height,(closeUp ? 585 : 540)/box.width,
+    head && closeUp ? 245/head.width : Infinity);
   const height=box.height*scale;
   const cx=head ? .65*head.x*frame.width+.35*box.cx : box.cx;
   const ctx=surface(1440,1920);
   ctx.scale(ctx.canvas.width/1086,ctx.canvas.height/1448);
   ctx.imageSmoothingQuality='high';
-  // For cropped portraits, bring the group closer and hide the cut edge
-  // behind the gold foreground rather than stretching a torso to full height.
-  const zoom=closeUp ? Math.min(4.5,Math.max(1,585/height)) : 1;
-  const feet=closeUp ? 1140 : ground;
-  const top=feet-height*zoom;
-  const originX=Math.min(0,543-center*zoom);
-  const originY=closeUp ? Math.min(0,top-crown*zoom) : 0;
-  ctx.drawImage(background,originX,originY,1086*zoom,1448*zoom);
+  const top=base-height;
+  ctx.drawImage(background,0,0,1086,1448);
   if(!closeUp) {
     ctx.save();
-    ctx.translate(554,ground-9);
+    ctx.translate(center+15,ground-9);
     ctx.rotate(-.1);
-    ctx.scale(1,.19);
+    ctx.scale(1.38,.23);
     const shade=ctx.createRadialGradient(0,0,2,0,0,96);
     shade.addColorStop(0,'rgba(48,22,12,.56)');
     shade.addColorStop(1,'rgba(48,22,12,0)');
@@ -99,8 +95,7 @@ export function groupPhoto(frame,background,landmarks,geometry,foreground) {
     ctx.fillRect(-96,-96,192,192);
     ctx.restore();
   }
-  const factor=scale*zoom;
-  ctx.drawImage(frame,543-cx*factor,top-box.top*factor,frame.width*factor,frame.height*factor);
-  foreground.group(ctx,zoom,top);
+  ctx.drawImage(frame,center-cx*scale,top-box.top*scale,frame.width*scale,frame.height*scale);
+  foreground.group(ctx,height,top,closeUp);
   return ctx.canvas;
 }

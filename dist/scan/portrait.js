@@ -1,5 +1,5 @@
 import {createSegmenter} from './segment.js?v=1';
-import {groupPhoto} from './group-photo.js?v=1';
+import {groupPhoto} from './group-photo.js?v=2';
 
 function surface(size) {
   const canvas = document.createElement('canvas');
@@ -39,7 +39,7 @@ async function workerDetector() {
 
 export async function createPortrait() {
   const background = new Image();
-  background.src = new URL('./groundwork/background.png',import.meta.url);
+  background.src = new URL('./groundwork/background.png?v=2',import.meta.url);
   await background.decode();
   const input = surface(256), mask = surface(256);
   const pixels = mask.createImageData(256,256);

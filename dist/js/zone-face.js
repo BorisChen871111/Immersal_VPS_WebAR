@@ -22,10 +22,10 @@ export async function createForeground() {
     ctx.drawImage(shovel,w*.5-shovelWidth*.77,bottom-moundHeight*.78-shovelHeight,shovelWidth,shovelHeight);
     ctx.drawImage(mound,(w-moundWidth)/2,bottom-moundHeight,moundWidth,moundHeight);
   };
-  draw.group = (ctx,zoom,top) => {
-    const h = Math.min(265*zoom,430);
+  draw.group = (ctx,height,top,closeUp) => {
+    const h = closeUp ? 435 : height*.54;
     const w = h*shovel.width/shovel.height;
-    const y = Math.min(top+175*zoom,1090-h*.56);
+    const y = closeUp ? 868 : top+height*.37;
     ctx.drawImage(shovel,543-w*.47,y,w,h);
     const mw=1160, mh=mw*mound.height/mound.width;
     ctx.drawImage(mound,(1086-mw)/2,1448-mh+22,mw,mh);
