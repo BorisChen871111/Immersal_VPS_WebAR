@@ -5,7 +5,7 @@
 <title>高鐵探索館｜掃描展圖</title>
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./visit.css">
-<link rel="stylesheet" href="./scan/demo.css?v=2">
+<link rel="stylesheet" href="./scan/demo.css?v=3">
 <body>
 <div id="feed"></div>
 <div id="models" hidden></div>
@@ -20,16 +20,28 @@
     <img class="museum" src="./scan/groundwork/logo.webp" alt="台灣高鐵探索館">
   </header>
   <section aria-live="polite"><p id="hint">開啟相機，掃描展圖開始體驗</p><output id="faceStatus" hidden></output></section>
+  <button id="guide" hidden aria-label="動土第一鏟圖文導覽" aria-haspopup="dialog"><img src="./scan/groundwork/guide.png" alt=""></button>
   <footer>
     <button class="primary" id="start">開啟相機</button>
     <button id="resume" hidden>播放影片</button>
-    <div id="photoControls" hidden><button id="takePhoto" aria-label="拍照"><img src="./scan/groundwork/shutter.webp" alt=""></button><button id="back">繼續掃描</button></div>
+    <div id="photoControls" hidden><button id="takePhoto" aria-label="拍照"><img src="./scan/groundwork/shutter.webp" alt=""></button></div>
   </footer>
 </main>
+<dialog id="book" aria-label="動土第一鏟圖文導覽">
+  <button id="closeBook" aria-label="關閉導覽" autofocus>×</button>
+  <div id="pages"></div>
+  <nav aria-label="字卡翻頁">
+    <button id="prev" aria-label="上一頁">‹</button>
+    <div><output id="number" aria-live="polite"></output>
+      <div class="swipe"><span aria-hidden="true">↔</span> 左右滑動翻頁</div>
+    </div>
+    <button id="next" aria-label="下一頁">›</button>
+  </nav>
+</dialog>
 <dialog id="photoResult">
   <h2>照片預覽</h2><img id="capturedPhoto" alt="合照">
   <div class="choices"><button id="closePhoto">關閉</button><a id="downloadPhoto" class="primary" download>儲存照片</a></div>
 </dialog>
-<script type="module" src="./scan/demo.js?v=2"></script>
+<script type="module" src="./scan/demo.js?v=3"></script>
 </body>
 </html>

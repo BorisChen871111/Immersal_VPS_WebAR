@@ -15,7 +15,93 @@ const scanHint = '對準完整展圖，讓畫面保持穩定';
 let controller, video, dimensions, sequence, startedAt;
 let active = -1;
 let ready = false;
-let ignoreFace = false;
+const guide = byId('guide');
+const book = byId('book');
+const pages = byId('pages');
+let current = 0;
+let turning = false;
+let drag;
+const cards = Array.from({length:10}, (_,i) => {
+  const card = new Image();
+  card.alt = '動土第一鏟 第 ' + (i+1) + ' 頁';
+  card.draggable = false;
+  return card;
+});
+function loadCard(i) {
+  const card = cards[i];
+  if (card && !card.src) {
+    card.onload = () => { if (i === current) pages.classList.remove('loading'); };
+    card.onerror = () => {
+      card.removeAttribute('src');
+      if (i === current) {
+        pages.classList.remove('loading');
+        pages.textContent = '字卡載入失敗，請重新開啟導覽';
+      }
+    };
+    card.src = './scan/groundwork/cards/' + String(i+1).padStart(2,'0') + '.png';
+  }
+  return card;
+}
+function showCard(i, animate = true) {
+  if (!cards[i] || turning) return;
+  const old = cards[current];
+  const card = loadCard(i);
+  pages.classList.toggle('loading', !card.complete);
+  const forward = i > current;
+  current = i;
+  byId('number').textContent = (i+1) + ' / ' + cards.length;
+  byId('prev').disabled = i === 0;
+  byId('next').disabled = i === cards.length-1;
+  loadCard(i-1);
+  loadCard(i+1);
+  if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    pages.replaceChildren(card);
+    return;
+  }
+  turning = true;
+  const leaf = forward ? old : card;
+  pages.replaceChildren(forward ? card : old, leaf);
+  const turn = leaf.animate([
+    {transform:'rotateY(0)',filter:'brightness(1)',opacity:1},
+    {transform:'rotateY(-65deg)',filter:'brightness(.72)',opacity:1,offset:.75},
+    {transform:'rotateY(-98deg)',filter:'brightness(.55)',opacity:0}
+  ], {duration:460,easing:'ease-in-out',direction:forward?'normal':'reverse'});
+  turn.onfinish = () => {
+    pages.replaceChildren(card);
+    turning = false;
+  };
+}
+guide.onclick = () => {
+  if (!byId('photoCountdown').hidden || (byId('photoFlash').classList.contains('firing') && byId('takePhoto').disabled)) return;
+  showCard(0,false);
+  book.showModal();
+};
+byId('closeBook').onclick = () => book.close();
+book.onclose = () => {
+  drag = null;
+  for (const animation of pages.getAnimations({subtree:true})) animation.cancel();
+  turning = false;
+  pages.replaceChildren();
+};
+byId('prev').onclick = () => showCard(current-1);
+byId('next').onclick = () => showCard(current+1);
+book.onkeydown = e => {
+  if (e.key === 'ArrowLeft') showCard(current-1);
+  if (e.key === 'ArrowRight') showCard(current+1);
+};
+pages.onpointerdown = e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  pages.setPointerCapture(e.pointerId);
+  drag = {id:e.pointerId,x:e.clientX,y:e.clientY};
+};
+pages.onpointercancel = () => { drag = null; };
+pages.onpointerup = e => {
+  if (drag?.id !== e.pointerId) return;
+  const dx = e.clientX - drag.x;
+  const dy = e.clientY - drag.y;
+  drag = null;
+  if (Math.abs(dx) > Math.max(30,Math.abs(dy))) showCard(current + (dx < 0 ? 1 : -1));
+};
 
 const trains = [
   ['德國 ICE 3','德國城際特快車，連接德國與鄰近國家的主要城市。'],
@@ -43,6 +129,9 @@ resume.onclick = playMovie;
 
 function enter(index) {
   if (index === active) return;
+  if (book.open) book.close();
+  guide.hidden = index !== 1;
+  if (index === 1) loadCard(0);
   active = index;
   models.hidden = index !== 0;
   media.hidden = index !== 2;
@@ -59,13 +148,6 @@ function enter(index) {
     resume.hidden = true;
   }
 }
-
-byId('back').onclick = () => {
-  ignoreFace = true;
-  enter(-1);
-  hint.textContent = '請移開鏡頭，再對準展圖';
-  setTimeout(() => { ignoreFace = false; }, 1800);
-};
 
 // Project the marker's top-left CSS coordinates through the camera, including object-fit: cover.
 function project(element, m, [width,height], offsetX = 0) {
@@ -93,13 +175,11 @@ function project(element, m, [width,height], offsetX = 0) {
 const stations = [0,1,2,2,1,2];
 let tracked = -1;
 function update({type,targetIndex,worldMatrix}) {
-  if (type !== 'updateMatrix' || active === 1) return;
+  if (type !== 'updateMatrix') return;
   if (!worldMatrix) {
-    if (targetIndex === tracked) enter(-1);
-    if (stations[targetIndex] === 1) ignoreFace = false;
+    if (targetIndex === tracked && active !== 1) enter(-1);
     return;
   }
-  if (stations[targetIndex] === 1 && ignoreFace) return;
   tracked = targetIndex;
   enter(stations[targetIndex]);
   if (active !== 1) project(active === 0 ? models : media, worldMatrix, dimensions[targetIndex],
@@ -108,7 +188,7 @@ function update({type,targetIndex,worldMatrix}) {
 
 function render(time) {
   if (!ready) return;
-  if (active === 1) photos.render(time,false);
+  if (active === 1 && !book.open) photos.render(time,false);
   if (active === 2) drawVisitFrame(paint,sequence,time-startedAt);
   requestAnimationFrame(render);
 }
