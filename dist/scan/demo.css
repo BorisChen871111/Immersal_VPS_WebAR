@@ -19,7 +19,9 @@ footer button{min-width:110px}
 .scanning .museum{max-height:24dvh;width:auto;max-width:min(85vw,520px);border-radius:18px;background:#fffaf3e8}
 .live section{align-self:center;background:#081923dd;border-radius:16px;padding:9px 16px;font-size:14px}
 #hint{margin:0}
-#models{position:absolute;top:0;left:0;transform-origin:0 0}
+#models,#noseWave{position:absolute;top:0;left:0;transform-origin:0 0}
+#noseWave{pointer-events:none}
+#noseWave img{position:absolute;left:50%;top:0;height:100%;width:auto;max-width:none;transform:translateX(-50%)}
 /* Center the original 1080 x 580 artwork on the tracked plate. */
 #models{container-type:inline-size}
 #showcase{

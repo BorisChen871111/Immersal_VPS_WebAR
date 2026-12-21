@@ -5,6 +5,9 @@ const feed = byId('feed');
 const photos = setupZonePhotos({feed, testMode:true, shutterIcon:byId("takePhoto").querySelector("img")});
 const start = byId('start');
 const models = byId('models');
+const noseWave = byId('noseWave');
+const wave = noseWave.querySelector('img');
+const waveURL = './scan/nose/wave.webp?v=1';
 const showcase = byId('showcase');
 const hint = byId('hint');
 const scanHint = '對準完整展圖，讓畫面保持穩定';
@@ -155,6 +158,10 @@ window.addEventListener('pagehide', () => {
   for (const task of trainArt) task.then(image => URL.revokeObjectURL(image.src));
 }, {once:true});
 
+wave.onerror = () => {
+  if (active === 2 && wave.hasAttribute('src')) hint.textContent = '壓縮波載入失敗，請重新掃描';
+};
+
 function enter(index) {
   if (index === active) return;
   if (book.open) book.close();
@@ -171,6 +178,9 @@ function enter(index) {
   document.body.classList.toggle('scanning',index === -1);
   active = index;
   models.hidden = index !== 0;
+  noseWave.hidden = index !== 2;
+  if (index === 2) wave.src = waveURL;
+  else wave.removeAttribute('src');
   photos.enter(index === 1 ? 'face' : null);
   if (index !== 1) byId('zoneOverlay').hidden = true;
   hint.textContent = ['點選車款，看列車介紹','','車鼻與隧道壓力波'][index] ?? scanHint;
@@ -208,6 +218,7 @@ function update({type,targetIndex,worldMatrix}) {
     if (targetIndex === tracked) {
       tracked = -1;
       // Keep the reader open while visitors lower the phone to read.
+      if (active === 2) noseWave.hidden = true;
       if (active !== 1 && !book.open) enter(-1);
     }
     return;
@@ -215,6 +226,14 @@ function update({type,targetIndex,worldMatrix}) {
   tracked = targetIndex;
   enter(stations[targetIndex]);
   if (active === 0) project(models, worldMatrix, dimensions[targetIndex]);
+  if (active === 2) {
+    noseWave.hidden = false;
+    const [width, height] = dimensions[targetIndex];
+    // Target 3 is a 760-wide crop starting at x=590 on the 1500-wide plate.
+    // Anchor the animation to the full plate center even when only the door is seen.
+    const center = targetIndex === 3 ? (750 - 590) * width / 760 : width / 2;
+    project(noseWave, worldMatrix, [2 * center, height]);
+  }
 }
 
 function render(time) {
@@ -237,6 +256,13 @@ function prepareTracker() {
 
 prepareTracker().then(() => {
   photos.prepareFace();
+  // Warm the browser cache only after the tracking data is ready.
+  const preload = document.createElement('link');
+  preload.rel = 'preload';
+  preload.as = 'image';
+  preload.fetchPriority = 'low';
+  preload.href = waveURL;
+  document.head.append(preload);
 }).catch(() => { /* Retry on camera start. */ });
 photos.prepareForeground();
 
