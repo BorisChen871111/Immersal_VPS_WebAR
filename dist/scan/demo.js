@@ -1,12 +1,12 @@
-import {setupZonePhotos} from '../js/zone-photos.js?v=13';
+import {setupZonePhotos} from '../js/zone-photos.js?v=14';
 
-import {prepareMatte} from './photo-matte.js?v=1';
+import {prepareMatte} from './photo-matte.js?v=2';
 
 const byId = id => document.getElementById(id);
 const feed = byId('feed');
 const photos = setupZonePhotos({
   feed, testMode:true,
-  createPortrait:async () => (await import('./portrait.js?v=3')).createPortrait(),
+  createPortrait:async () => (await import('./portrait.js?v=4')).createPortrait(),
   prepareMatte:new URLSearchParams(location.search).get('photo') === 'standard' ? null : prepareMatte,
   shutterIcon:byId('takePhoto').querySelector('img')
 });

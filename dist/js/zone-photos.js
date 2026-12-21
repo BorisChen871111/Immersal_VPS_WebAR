@@ -1,4 +1,4 @@
-import { createZoneFace, createForeground } from './zone-face.js?v=9';
+import { createZoneFace, createForeground } from './zone-face.js?v=10';
 
 export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, createPortrait, prepareMatte }) {
   const ui = id => document.getElementById(id);
@@ -194,7 +194,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
     let enhanced = false;
     if (matte?.available) {
       try {
-        enhanced = await matte.apply(ctx,portrait.background,reference);
+        enhanced = await matte.apply(ctx,reference);
       } catch (error) {
         console.warn('Using MediaPipe for this photo',error);
       }
@@ -206,9 +206,8 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
       portrait.applyMask(ctx,alpha);
     }
     face.draw(ctx,landmarks,geometry);
-    drawForeground(ctx);
     preview.dataset.method = enhanced ? 'modnet' : 'mediapipe';
-    return frame;
+    return portrait.groupPhoto(frame,landmarks,geometry,foreground);
   }
 
   async function capture(ticket) {

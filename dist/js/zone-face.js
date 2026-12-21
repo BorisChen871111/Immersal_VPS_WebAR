@@ -11,7 +11,7 @@ async function loadImage(name) {
 
 export async function createForeground() {
   const [shovel,mound] = await Promise.all([loadImage('shovel.webp'),loadImage('mound.webp')]);
-  return (ctx,clearance) => {
+  const draw = (ctx,clearance) => {
     const {width:w,height:h} = ctx.canvas;
     const moundWidth = Math.min(w*1.04,h*.58);
     const moundHeight = moundWidth*mound.height/mound.width;
@@ -22,6 +22,15 @@ export async function createForeground() {
     ctx.drawImage(shovel,w*.5-shovelWidth*.77,bottom-moundHeight*.78-shovelHeight,shovelWidth,shovelHeight);
     ctx.drawImage(mound,(w-moundWidth)/2,bottom-moundHeight,moundWidth,moundHeight);
   };
+  draw.group = (ctx,zoom,top) => {
+    const h = Math.min(265*zoom,430);
+    const w = h*shovel.width/shovel.height;
+    const y = Math.min(top+175*zoom,1090-h*.56);
+    ctx.drawImage(shovel,543-w*.47,y,w,h);
+    const mw=1160, mh=mw*mound.height/mound.width;
+    ctx.drawImage(mound,(1086-mw)/2,1448-mh+22,mw,mh);
+  };
+  return draw;
 }
 
 export async function createZoneFace() {

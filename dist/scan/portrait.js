@@ -1,17 +1,12 @@
 import {createSegmenter} from './segment.js?v=1';
+import {groupPhoto} from './group-photo.js?v=1';
 
 function surface(size) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   return canvas.getContext('2d');
 }
-function cover(ctx, source) {
-  const {width:w,height:h} = ctx.canvas;
-  const sw = source.videoWidth || source.naturalWidth;
-  const sh = source.videoHeight || source.naturalHeight;
-  const scale = Math.max(w/sw,h/sh);
-  ctx.drawImage(source,(w-sw*scale)/2,(h-sh*scale)/2,sw*scale,sh*scale);
-}
+
 
 async function workerDetector() {
   const worker = new Worker(new URL('./portrait-worker.js?v=1',import.meta.url));
@@ -74,7 +69,8 @@ export async function createPortrait() {
     return task;
   }
   return {
-    background, getMask,
+    getMask,
+    groupPhoto:(frame,landmarks,geometry,foreground)=>groupPhoto(frame,background,landmarks,geometry,foreground),
     applyMask(frame,alpha) {
       const {width:w,height:h} = frame.canvas;
       for (let i=0;i<alpha.length;i++) pixels.data[4*i+3]=alpha[i];
@@ -82,8 +78,6 @@ export async function createPortrait() {
       frame.save();
       frame.globalCompositeOperation='destination-in';
       frame.drawImage(mask.canvas,0,0,w,h);
-      frame.globalCompositeOperation='destination-over';
-      cover(frame,background);
       frame.restore();
     },
     close() { closed=true; detector.close(); }

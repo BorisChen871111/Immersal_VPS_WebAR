@@ -25,7 +25,7 @@ export function prepareMatte() {
   return {
     close,
     get available() { return !stopped; },
-    async apply(frame,background,reference) {
+    async apply(frame,reference) {
       // Keep aspect ratio and multiples of 32. Bound activation memory on phones.
       const {width:w,height:h} = frame.canvas;
       const scale = Math.min(512/Math.min(w,h),896/Math.max(w,h));
@@ -79,10 +79,6 @@ export function prepareMatte() {
         frame.save();
         frame.globalCompositeOperation='destination-in';
         frame.drawImage(mask.canvas,0,0,w,h);
-        frame.globalCompositeOperation='destination-over';
-        const ratio=Math.max(w/background.naturalWidth,h/background.naturalHeight);
-        const bw=background.naturalWidth*ratio,bh=background.naturalHeight*ratio;
-        frame.drawImage(background,(w-bw)/2,(h-bh)/2,bw,bh);
         frame.restore();
         return true;
       } finally { clearTimeout(deadline); }
