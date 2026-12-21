@@ -6,7 +6,7 @@ const byId = id => document.getElementById(id);
 const feed = byId('feed');
 const photos = setupZonePhotos({
   feed, testMode:true,
-  createPortrait:async () => (await import('./portrait.js?v=5')).createPortrait(),
+  createPortrait:async () => (await import('./portrait.js?v=6')).createPortrait(),
   prepareMatte:new URLSearchParams(location.search).get('photo') === 'standard' ? null : prepareMatte,
   shutterIcon:byId('takePhoto').querySelector('img')
 });

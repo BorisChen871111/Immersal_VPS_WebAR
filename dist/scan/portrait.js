@@ -40,7 +40,7 @@ async function workerDetector() {
 export async function createPortrait() {
   const background = new Image();
   background.src = new URL('./groundwork/background.png?v=2',import.meta.url);
-  await background.decode();
+
   const input = surface(256), mask = surface(256);
   const pixels = mask.createImageData(256,256);
   let detector, light = false, closed = false;
@@ -52,7 +52,14 @@ export async function createPortrait() {
     detector = await createSegmenter(true);
     if (closed) detector.close();
   }
-  try { detector = await workerDetector(); } catch (e) { await fallback(e); }
+  const startDetector = workerDetector().then(value=>{ detector=value; }).catch(fallback);
+  try {
+    await Promise.all([background.decode(),startDetector]);
+  } catch (error) {
+    closed=true;
+    startDetector.then(()=>detector?.close(),()=>{});
+    throw error;
+  }
   // Serialize any shutter requests that overlap an exhibit change.
   let pending = Promise.resolve();
   function getMask(source,time) {
