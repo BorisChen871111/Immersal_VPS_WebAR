@@ -58,7 +58,24 @@ export async function createPortrait() {
     if (closed) detector.close();
   }
   try { detector = await workerDetector(); } catch (e) { await fallback(e); }
+  // The detector worker accepts one request at a time. A shutter request may
+  // follow an unfinished preview, but uses its own frozen source pixels.
+  let pending = Promise.resolve();
+  function getMask(source,time) {
+    const task = pending.then(async()=>{
+      if (closed) return;
+      input.drawImage(source,0,0,256,256);
+      try { return await detector.mask(input.canvas,time); }
+      catch (e) {
+        await fallback(e);
+        if (!closed) return detector.mask(input.canvas,time);
+      }
+    });
+    pending = task.catch(()=>{});
+    return task;
+  }
   return {
+    background, getMask,
     async compose(video,w,h,time) {
       // Hold one snapshot until its own mask arrives. Never queue older frames.
       if (frame.canvas.width !== w || frame.canvas.height !== h) {
@@ -66,14 +83,7 @@ export async function createPortrait() {
         frame.canvas.height=h;
       }
       cover(frame,video);
-      input.drawImage(frame.canvas,0,0,256,256);
-      let alpha;
-      try { alpha = await detector.mask(input.canvas,time); }
-      catch (e) {
-        await fallback(e);
-        if (closed) return;
-        alpha = detector.mask(input.canvas,time);
-      }
+      const alpha = await getMask(frame.canvas,time);
       if (closed) return;
       for (let i=0;i<alpha.length;i++) pixels.data[4*i+3]=alpha[i];
       mask.putImageData(pixels,0,0);

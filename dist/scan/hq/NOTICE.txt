@@ -1,0 +1,10 @@
+MODNet portrait matting
+https://github.com/ZHKKKe/MODNet
+ONNX weights from https://huggingface.co/Xenova/modnet/tree/fa2fa546052fba4c08921230a26cc69a333fca12/onnx
+model_quantized.onnx redistributed as modnet.onnx, unmodified. Apache-2.0, see MODNet-LICENSE.txt.
+SHA-256 92e49898c3e05a6d7a944fc67a8cb87c4aad754ffb6ebd949528c7d1105fee3a
+
+ONNX Runtime Web 1.22.0 from npm onnxruntime-web
+https://github.com/microsoft/onnxruntime/tree/v1.22.0
+See ORT-LICENSE.txt and ThirdPartyNotices.txt.
+Serve .mjs as text/javascript, .wasm as application/wasm and .onnx as application/octet-stream.

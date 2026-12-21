@@ -11,7 +11,7 @@ const mime = new Map([
   ['.glb', 'model/gltf-binary'],
   ['.mind', 'application/octet-stream'], ['.mp4', 'video/mp4'],
   ['.html', 'text/html; charset=utf-8'], ['.css', 'text/css; charset=utf-8'],
-  ['.js', 'text/javascript; charset=utf-8'], ['.wasm', 'application/wasm'],
+  ['.mjs', 'text/javascript; charset=utf-8'], ['.js', 'text/javascript; charset=utf-8'], ['.wasm', 'application/wasm'],
   ['.png', 'image/png'], ['.jpg', 'image/jpeg'], ['.webp', 'image/webp'],
 ]);
 const hasAnchor = value => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);

@@ -1,6 +1,6 @@
 import { createZoneFace, createForeground } from './zone-face.js?v=9';
 
-export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, createPortrait }) {
+export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, createPortrait, prepareMatte }) {
   const ui = id => document.getElementById(id);
   const overlay = ui('zoneOverlay');
   const paint = overlay.getContext('2d');
@@ -11,6 +11,8 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
   const result = ui('photoResult');
   const download = ui('downloadPhoto');
   const preview = ui('capturedPhoto');
+  const finishing = ui('finishing');
+  let matte, processing = false;
   let zone;
   let zoneIdentity;
   let testVideo;
@@ -21,6 +23,12 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
   let previousVideo;
   let videoTime = -1;
   let lastDetection = -Infinity;
+  let lastSample = -1;
+  // Animation-frame timestamps may precede a shutter event in the same frame.
+  function sampleTime() {
+    lastSample = Math.max(lastSample + 1, performance.now());
+    return lastSample;
+  }
   let points;
   let timer;
   let generation = 0;
@@ -60,7 +68,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('camera_unsupported');
       const opening = (async () => {
-        const opened = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { exact: 'environment' } } });
+        const opened = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { exact: 'environment' }, ...(prepareMatte ? {width:{ideal:1920},height:{ideal:1080}} : {}) } });
         if (attempt !== cameraAttempt || stopped) {
           opened.getTracks().forEach(track => track.stop());
           return false;
@@ -127,15 +135,15 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
     });
   }
 
-  function drawForeground() {
+  function drawForeground(ctx = paint) {
     const clearance = shutterIcon
-      ? (overlay.getBoundingClientRect().bottom - shutterIcon.getBoundingClientRect().top) * overlay.height / feed.clientHeight
+      ? (overlay.getBoundingClientRect().bottom - shutterIcon.getBoundingClientRect().top) * ctx.canvas.height / feed.clientHeight
       : 0;
-    foreground?.(paint, clearance);
+    foreground?.(ctx, clearance);
   }
 
   async function renderPortrait(time,width,height) {
-    if (composing || result.open || portraitError || faceError) return;
+    if (processing || composing || result.open || portraitError || faceError) return;
     const source = video();
     if (!portrait || !face || !foreground || !(source?.readyState >= 2)) return;
     if (time-lastDetection < 50 || videoTime === source.currentTime) return;
@@ -144,12 +152,14 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
     videoTime = source.currentTime;
     lastDetection = time;
     try {
+      const timestamp = sampleTime();
       const [frame,landmarks] = await Promise.all([
-        portrait.compose(source,width,height,time),
-        Promise.resolve().then(()=>face.detectForVideo(source,time))
+        portrait.compose(source,width,height,timestamp),
+        Promise.resolve().then(()=>face.detectForVideo(source,timestamp))
       ]);
-      if (ticket !== generation || stopped || width!==overlay.width || height!==overlay.height) return;
+      if (processing || ticket !== generation || stopped || width!==overlay.width || height!==overlay.height) return;
       paint.drawImage(frame,0,0);
+      points = landmarks;
       face.draw(paint,landmarks,source);
       drawForeground();
       composed = true;
@@ -193,7 +203,28 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
     showFaceStatus('');
   }
 
-  function capture(ticket) {
+  async function finishPortrait(source,width,height,ticket) {
+    const frame = document.createElement('canvas');
+    const scale = Math.min(source.videoWidth/width,source.videoHeight/height,1920/Math.max(width,height));
+    frame.width = Math.round(width*scale);
+    frame.height = Math.round(height*scale);
+    const ctx = frame.getContext('2d');
+    const fit = Math.max(frame.width/source.videoWidth,frame.height/source.videoHeight);
+    const w = source.videoWidth*fit, h=source.videoHeight*fit;
+    // Snapshot and landmarks come from the same camera frame, before any await.
+    ctx.drawImage(source,(frame.width-w)/2,(frame.height-h)/2,w,h);
+    const timestamp = sampleTime();
+    const landmarks = face.detectForVideo(source,timestamp);
+    if (points && !landmarks) return null;
+    const geometry = {videoWidth:source.videoWidth,videoHeight:source.videoHeight};
+    const reference = portrait.getMask(frame,timestamp);
+    if (!await matte.apply(ctx,portrait.background,reference) || ticket !== generation) return null;
+    face.draw(ctx,landmarks,geometry);
+    drawForeground(ctx);
+    return frame;
+  }
+
+  async function capture(ticket) {
     const source = video();
     if (!(source?.readyState >= 2) || (zone === 'face' && createPortrait && !composed)) {
       shooting = false;
@@ -215,7 +246,21 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
     flash.classList.remove('firing');
     void flash.offsetWidth;
     flash.classList.add('firing');
-    canvas.toBlob(blob => {
+    let output = canvas;
+    if (zone === 'face' && matte?.available && portrait) {
+      processing = true;
+      finishing.hidden = false;
+      try {
+        output = await finishPortrait(source,width,height,ticket) || canvas;
+      } catch (error) {
+        console.warn('Using the saved preview',error);
+      }
+      if (ticket !== generation || stopped) return;
+      processing = false;
+      finishing.hidden = true;
+    }
+    preview.dataset.method = output === canvas ? 'preview' : 'modnet';
+    output.toBlob(blob => {
       if (generation !== ticket || stopped) return;
       timer = setTimeout(() => {
         if (generation !== ticket || stopped) return;
@@ -262,6 +307,14 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
     getCameraVideo() { return testVideo; },
     enter(next, identity = next) {
       if (zone === next && zoneIdentity === identity) return;
+      matte?.close();
+      matte = null;
+      processing = false;
+      if (finishing) finishing.hidden=true;
+      if (next === 'face' && prepareMatte) {
+        try { matte = prepareMatte(); }
+        catch (error) { console.warn('Photo enhancement unavailable',error); }
+      }
       zone = next;
       zoneIdentity = identity;
       generation++;

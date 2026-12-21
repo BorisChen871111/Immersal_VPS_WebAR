@@ -93,3 +93,4 @@ main{width:100%;padding-inline:var(--side)}
 @media(max-width:360px){.live section{font-size:12px;padding:6px}}
 @media(max-height:400px){.museum{max-height:32dvh}#photoResult h2{font-size:18px}}
 #pages.loading::before{content:"載入字卡中…";position:absolute;inset:0;display:grid;place-items:center}
+#finishing{position:fixed;left:50%;bottom:calc(var(--bottom) + 62px);transform:translateX(-50%);background:#081923df;color:white;border-radius:18px;padding:8px 16px;pointer-events:none;z-index:2}

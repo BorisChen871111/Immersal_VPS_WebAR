@@ -1,8 +1,15 @@
-import {setupZonePhotos} from '../js/zone-photos.js?v=11';
+import {setupZonePhotos} from '../js/zone-photos.js?v=12';
+
+import {prepareMatte} from './photo-matte.js?v=1';
 
 const byId = id => document.getElementById(id);
 const feed = byId('feed');
-const photos = setupZonePhotos({feed, testMode:true, createPortrait:async () => (await import('./portrait.js?v=1')).createPortrait(), shutterIcon:byId("takePhoto").querySelector("img")});
+const photos = setupZonePhotos({
+  feed, testMode:true,
+  createPortrait:async () => (await import('./portrait.js?v=2')).createPortrait(),
+  prepareMatte:new URLSearchParams(location.search).get('photo') === 'standard' ? null : prepareMatte,
+  shutterIcon:byId('takePhoto').querySelector('img')
+});
 const start = byId('start');
 const models = byId('models');
 const noseWave = byId('noseWave');
