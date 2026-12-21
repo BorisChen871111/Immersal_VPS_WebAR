@@ -1,6 +1,6 @@
 import { createZoneFace, createForeground } from './zone-face.js?v=9';
 
-export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
+export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, createPortrait }) {
   const ui = id => document.getElementById(id);
   const overlay = ui('zoneOverlay');
   const paint = overlay.getContext('2d');
@@ -16,6 +16,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
   let testVideo;
   let facePromise, foregroundPromise, foreground;
   let face;
+  let portraitTask, portrait, composing = false, composed = false, portraitError = false;
   let faceError = false;
   let previousVideo;
   let videoTime = -1;
@@ -33,7 +34,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
   const hasPhoto = () => zone === 'photo' || zone === 'face';
   const updateButton = () => {
     const disabled = !hasPhoto() || shooting || !(video()?.readyState >= 2) ||
-      (zone === 'face' && (!face || !foreground || faceError));
+      (zone === 'face' && (!face || !foreground || faceError || (createPortrait && !composed)));
     if (shoot.disabled !== disabled) shoot.disabled = disabled;
   };
   const showFaceStatus = text => {
@@ -108,6 +109,15 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
   function prepareFace() {
     if (stopped || faceError) return;
     prepareForeground();
+    if (createPortrait && !portraitTask) {
+      portraitTask = createPortrait().then(value=>{
+        if (stopped) value.close();
+        else portrait = value;
+      }).catch(error=>{
+        console.error(error);
+        portraitError = true;
+      });
+    }
     facePromise ??= createZoneFace().then(model => {
       if (stopped) model.close();
       else face = model;
@@ -115,6 +125,42 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
       facePromise = null;
       if (zone === 'face') faceError = true;
     });
+  }
+
+  function drawForeground() {
+    const clearance = shutterIcon
+      ? (overlay.getBoundingClientRect().bottom - shutterIcon.getBoundingClientRect().top) * overlay.height / feed.clientHeight
+      : 0;
+    foreground?.(paint, clearance);
+  }
+
+  async function renderPortrait(time,width,height) {
+    if (composing || result.open || portraitError || faceError) return;
+    const source = video();
+    if (!portrait || !face || !foreground || !(source?.readyState >= 2)) return;
+    if (time-lastDetection < 50 || videoTime === source.currentTime) return;
+    const ticket = generation;
+    composing = true;
+    videoTime = source.currentTime;
+    lastDetection = time;
+    try {
+      const [frame,landmarks] = await Promise.all([
+        portrait.compose(source,width,height,time),
+        Promise.resolve().then(()=>face.detectForVideo(source,time))
+      ]);
+      if (ticket !== generation || stopped || width!==overlay.width || height!==overlay.height) return;
+      paint.drawImage(frame,0,0);
+      face.draw(paint,landmarks,source);
+      drawForeground();
+      composed = true;
+      showFaceStatus('');
+    } catch (error) {
+      console.error(error);
+      portraitError = true;
+      composed = false;
+    } finally {
+      composing = false;
+    }
   }
 
   function drawFace(time) {
@@ -149,7 +195,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
 
   function capture(ticket) {
     const source = video();
-    if (!(source?.readyState >= 2)) {
+    if (!(source?.readyState >= 2) || (zone === 'face' && createPortrait && !composed)) {
       shooting = false;
       updateButton();
       return;
@@ -164,7 +210,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
     const scale = Math.max(canvas.width / source.videoWidth, canvas.height / source.videoHeight);
     const w = source.videoWidth * scale;
     const h = source.videoHeight * scale;
-    ctx.drawImage(source, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+    if (!createPortrait || zone !== 'face') ctx.drawImage(source, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
     if (zone === 'face') ctx.drawImage(overlay, 0, 0, canvas.width, canvas.height);
     flash.classList.remove('firing');
     void flash.offsetWidth;
@@ -187,7 +233,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
   }
 
   shoot.onclick = () => {
-    if (!hasPhoto() || shooting || !(video()?.readyState >= 2)) return;
+    if (shoot.disabled || !hasPhoto() || shooting || !(video()?.readyState >= 2)) return;
     shooting = true;
     updateButton();
     const ticket = ++generation;
@@ -219,6 +265,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
       zone = next;
       zoneIdentity = identity;
       generation++;
+      composed = false;
       clearTimeout(timer);
       countdown.hidden = true;
       flash.classList.remove('firing');
@@ -235,18 +282,31 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
       const width = Math.round(feed.clientWidth * density);
       const height = Math.round(feed.clientHeight * density);
       if (overlay.width !== width || overlay.height !== height) {
+        composed = false;
         overlay.width = width;
         overlay.height = height;
       }
       overlay.hidden = zone !== 'face' && !train;
+      if (zone === 'face' && createPortrait) {
+        prepareFace();
+        if (portraitError || faceError) {
+          paint.clearRect(0,0,width,height);
+          showFaceStatus('合照載入失敗，請重新整理網頁');
+        } else {
+          if (!composed) {
+            paint.clearRect(0,0,width,height);
+            drawForeground();
+          }
+          renderPortrait(time,width,height);
+        }
+        updateButton();
+        return;
+      }
       paint.clearRect(0, 0, width, height);
       if (train) drawTrain(paint);
       else if (zone === 'face') {
         drawFace(time);
-        const clearance = shutterIcon
-          ? (overlay.getBoundingClientRect().bottom - shutterIcon.getBoundingClientRect().top) * overlay.height / feed.clientHeight
-          : 0;
-        foreground?.(paint, clearance);
+        drawForeground();
       }
       if (hasPhoto()) updateButton();
     },
@@ -254,6 +314,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
       stopped = true;
       this.enter(null);
       testVideo?.srcObject.getTracks().forEach(track => track.stop());
+      portrait?.close();
       face?.close();
     },
   };

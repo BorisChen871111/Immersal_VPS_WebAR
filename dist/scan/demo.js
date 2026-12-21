@@ -1,8 +1,8 @@
-import {setupZonePhotos} from '../js/zone-photos.js?v=10';
+import {setupZonePhotos} from '../js/zone-photos.js?v=11';
 
 const byId = id => document.getElementById(id);
 const feed = byId('feed');
-const photos = setupZonePhotos({feed, testMode:true, shutterIcon:byId("takePhoto").querySelector("img")});
+const photos = setupZonePhotos({feed, testMode:true, createPortrait:async () => (await import('./portrait.js?v=1')).createPortrait(), shutterIcon:byId("takePhoto").querySelector("img")});
 const start = byId('start');
 const models = byId('models');
 const noseWave = byId('noseWave');
@@ -183,7 +183,7 @@ function enter(index) {
   else wave.removeAttribute('src');
   photos.enter(index === 1 ? 'face' : null);
   if (index !== 1) byId('zoneOverlay').hidden = true;
-  hint.textContent = ['點選車款，看列車介紹','','車鼻與隧道壓力波'][index] ?? scanHint;
+  hint.textContent = index < 0 ? scanHint : '';
   if (index === 0) for (const button of showcase.children) button.setAttribute('aria-pressed','false');
 }
 

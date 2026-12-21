@@ -56,7 +56,9 @@ main{width:100%;padding-inline:var(--side)}
 #photoResult{max-height:calc(100dvh - var(--top) - var(--bottom));padding:12px}
 #photoResult img{max-height:calc(100dvh - var(--top) - var(--bottom) - 150px);display:block}
 :root{--shutter:clamp(31px,4.9dvh,40px)}
-.shooting-zone #hint,.shooting-zone section:has(#faceStatus[hidden]){display:none}
+.live section:has(#hint:empty):has(#faceStatus[hidden]){display:none}
+.live:not(.scanning) section{position:absolute;bottom:calc(var(--bottom) + 6px)}
+.shooting-zone section{bottom:calc(var(--bottom) + 56px)!important}
 .shooting-zone footer{bottom:max(2px,env(safe-area-inset-bottom))}
 #takePhoto{width:48px;min-height:44px;display:flex;justify-content:center;align-items:flex-end}
 #photoControls{margin:auto;width:max-content}
