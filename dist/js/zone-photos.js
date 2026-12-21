@@ -18,7 +18,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
   let testVideo;
   let facePromise, foregroundPromise, foreground;
   let face;
-  let portraitTask, portrait, composing = false, composed = false, portraitError = false;
+  let portraitTask, portrait, portraitError = false, captureError = false;
   let faceError = false;
   let previousVideo;
   let videoTime = -1;
@@ -42,7 +42,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
   const hasPhoto = () => zone === 'photo' || zone === 'face';
   const updateButton = () => {
     const disabled = !hasPhoto() || shooting || !(video()?.readyState >= 2) ||
-      (zone === 'face' && (!face || !foreground || faceError || (createPortrait && !composed)));
+      (zone === 'face' && (!face || !foreground || faceError || (createPortrait && !portrait)));
     if (shoot.disabled !== disabled) shoot.disabled = disabled;
   };
   const showFaceStatus = text => {
@@ -142,37 +142,6 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
     foreground?.(ctx, clearance);
   }
 
-  async function renderPortrait(time,width,height) {
-    if (processing || composing || result.open || portraitError || faceError) return;
-    const source = video();
-    if (!portrait || !face || !foreground || !(source?.readyState >= 2)) return;
-    if (time-lastDetection < 50 || videoTime === source.currentTime) return;
-    const ticket = generation;
-    composing = true;
-    videoTime = source.currentTime;
-    lastDetection = time;
-    try {
-      const timestamp = sampleTime();
-      const [frame,landmarks] = await Promise.all([
-        portrait.compose(source,width,height,timestamp),
-        Promise.resolve().then(()=>face.detectForVideo(source,timestamp))
-      ]);
-      if (processing || ticket !== generation || stopped || width!==overlay.width || height!==overlay.height) return;
-      paint.drawImage(frame,0,0);
-      points = landmarks;
-      face.draw(paint,landmarks,source);
-      drawForeground();
-      composed = true;
-      showFaceStatus('');
-    } catch (error) {
-      console.error(error);
-      portraitError = true;
-      composed = false;
-    } finally {
-      composing = false;
-    }
-  }
-
   function drawFace(time) {
     if (zone !== 'face') return;
     const source = video();
@@ -193,14 +162,14 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
       videoTime = source.currentTime;
       lastDetection = time;
       try {
-        points = face.detectForVideo(source, time);
+        points = face.detectForVideo(source, sampleTime());
       } catch {
         points = undefined;
         faceError = true;
       }
     }
     face.draw(paint, points, source);
-    showFaceStatus('');
+    showFaceStatus(portraitError ? '合照載入失敗，請重新整理網頁' : captureError ? '照片合成失敗，請再拍一次' : '');
   }
 
   async function finishPortrait(source,width,height,ticket) {
@@ -215,51 +184,76 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
     ctx.drawImage(source,(frame.width-w)/2,(frame.height-h)/2,w,h);
     const timestamp = sampleTime();
     const landmarks = face.detectForVideo(source,timestamp);
-    if (points && !landmarks) return null;
+
     const geometry = {videoWidth:source.videoWidth,videoHeight:source.videoHeight};
+    // Hold the real scene during processing. Only the exported canvas gets the background.
+    paint.drawImage(frame,0,0,overlay.width,overlay.height);
+    face.draw(paint,landmarks,source);
+    drawForeground();
     const reference = portrait.getMask(frame,timestamp);
-    if (!await matte.apply(ctx,portrait.background,reference) || ticket !== generation) return null;
+    let enhanced = false;
+    if (matte?.available) {
+      try {
+        enhanced = await matte.apply(ctx,portrait.background,reference);
+      } catch (error) {
+        console.warn('Using MediaPipe for this photo',error);
+      }
+    }
+    if (ticket !== generation) return;
+    if (!enhanced) {
+      const alpha = await reference;
+      if (!alpha || ticket !== generation) return;
+      portrait.applyMask(ctx,alpha);
+    }
     face.draw(ctx,landmarks,geometry);
     drawForeground(ctx);
+    preview.dataset.method = enhanced ? 'modnet' : 'mediapipe';
     return frame;
   }
 
   async function capture(ticket) {
     const source = video();
-    if (!(source?.readyState >= 2) || (zone === 'face' && createPortrait && !composed)) {
+    if (!(source?.readyState >= 2) || (zone === 'face' && createPortrait && !portrait)) {
       shooting = false;
       updateButton();
       return;
     }
     const width = Math.round(feed.clientWidth);
     const height = Math.round(feed.clientHeight);
-    const canvas = document.createElement('canvas');
-    const density = Math.min(2, devicePixelRatio || 1);
-    canvas.width = Math.round(width * density);
-    canvas.height = Math.round(height * density);
-    const ctx = canvas.getContext('2d', { alpha: false });
-    const scale = Math.max(canvas.width / source.videoWidth, canvas.height / source.videoHeight);
-    const w = source.videoWidth * scale;
-    const h = source.videoHeight * scale;
-    if (!createPortrait || zone !== 'face') ctx.drawImage(source, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
-    if (zone === 'face') ctx.drawImage(overlay, 0, 0, canvas.width, canvas.height);
     flash.classList.remove('firing');
     void flash.offsetWidth;
     flash.classList.add('firing');
-    let output = canvas;
-    if (zone === 'face' && matte?.available && portrait) {
+    let output;
+    if (zone === 'face' && portrait) {
       processing = true;
       finishing.hidden = false;
       try {
-        output = await finishPortrait(source,width,height,ticket) || canvas;
+        output = await finishPortrait(source,width,height,ticket);
       } catch (error) {
-        console.warn('Using the saved preview',error);
+        console.warn('Portrait processing failed',error);
       }
       if (ticket !== generation || stopped) return;
       processing = false;
       finishing.hidden = true;
+      if (!output) {
+        // Never download an unmasked camera frame on failure.
+        shooting = false;
+        captureError = true;
+        updateButton();
+        return;
+      }
+    } else {
+      output = document.createElement('canvas');
+      const density = Math.min(2, devicePixelRatio || 1);
+      output.width = Math.round(width * density);
+      output.height = Math.round(height * density);
+      const ctx = output.getContext('2d', { alpha: false });
+      const scale = Math.max(output.width / source.videoWidth, output.height / source.videoHeight);
+      const w = source.videoWidth * scale;
+      const h = source.videoHeight * scale;
+      ctx.drawImage(source, (output.width-w)/2, (output.height-h)/2, w,h);
+      if (zone === 'face') ctx.drawImage(overlay,0,0,output.width,output.height);
     }
-    preview.dataset.method = output === canvas ? 'preview' : 'modnet';
     output.toBlob(blob => {
       if (generation !== ticket || stopped) return;
       timer = setTimeout(() => {
@@ -279,6 +273,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
 
   shoot.onclick = () => {
     if (shoot.disabled || !hasPhoto() || shooting || !(video()?.readyState >= 2)) return;
+    captureError = false;
     shooting = true;
     updateButton();
     const ticket = ++generation;
@@ -318,7 +313,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
       zone = next;
       zoneIdentity = identity;
       generation++;
-      composed = false;
+      captureError = false;
       clearTimeout(timer);
       countdown.hidden = true;
       flash.classList.remove('firing');
@@ -335,26 +330,11 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
       const width = Math.round(feed.clientWidth * density);
       const height = Math.round(feed.clientHeight * density);
       if (overlay.width !== width || overlay.height !== height) {
-        composed = false;
         overlay.width = width;
         overlay.height = height;
       }
       overlay.hidden = zone !== 'face' && !train;
-      if (zone === 'face' && createPortrait) {
-        prepareFace();
-        if (portraitError || faceError) {
-          paint.clearRect(0,0,width,height);
-          showFaceStatus('合照載入失敗，請重新整理網頁');
-        } else {
-          if (!composed) {
-            paint.clearRect(0,0,width,height);
-            drawForeground();
-          }
-          renderPortrait(time,width,height);
-        }
-        updateButton();
-        return;
-      }
+      if (processing || result.open) return;
       paint.clearRect(0, 0, width, height);
       if (train) drawTrain(paint);
       else if (zone === 'face') {

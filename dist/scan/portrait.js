@@ -46,7 +46,7 @@ export async function createPortrait() {
   const background = new Image();
   background.src = new URL('./groundwork/background.png',import.meta.url);
   await background.decode();
-  const frame = surface(1), input = surface(256), mask = surface(256);
+  const input = surface(256), mask = surface(256);
   const pixels = mask.createImageData(256,256);
   let detector, light = false, closed = false;
   async function fallback(error) {
@@ -58,8 +58,7 @@ export async function createPortrait() {
     if (closed) detector.close();
   }
   try { detector = await workerDetector(); } catch (e) { await fallback(e); }
-  // The detector worker accepts one request at a time. A shutter request may
-  // follow an unfinished preview, but uses its own frozen source pixels.
+  // Serialize any shutter requests that overlap an exhibit change.
   let pending = Promise.resolve();
   function getMask(source,time) {
     const task = pending.then(async()=>{
@@ -76,15 +75,8 @@ export async function createPortrait() {
   }
   return {
     background, getMask,
-    async compose(video,w,h,time) {
-      // Hold one snapshot until its own mask arrives. Never queue older frames.
-      if (frame.canvas.width !== w || frame.canvas.height !== h) {
-        frame.canvas.width=w;
-        frame.canvas.height=h;
-      }
-      cover(frame,video);
-      const alpha = await getMask(frame.canvas,time);
-      if (closed) return;
+    applyMask(frame,alpha) {
+      const {width:w,height:h} = frame.canvas;
       for (let i=0;i<alpha.length;i++) pixels.data[4*i+3]=alpha[i];
       mask.putImageData(pixels,0,0);
       frame.save();
@@ -93,7 +85,6 @@ export async function createPortrait() {
       frame.globalCompositeOperation='destination-over';
       cover(frame,background);
       frame.restore();
-      return frame.canvas;
     },
     close() { closed=true; detector.close(); }
   };
