@@ -1,9 +1,9 @@
-import {setupZonePhotos} from '../js/zone-photos.js?v=7';
+import {setupZonePhotos} from '../js/zone-photos.js?v=8';
 import {loadVisitSequences, drawVisitFrame} from '../js/visit-sequences.js';
 
 const byId = id => document.getElementById(id);
 const feed = byId('feed');
-const photos = setupZonePhotos({feed, testMode:true});
+const photos = setupZonePhotos({feed, testMode:true, shutterIcon:byId("takePhoto").querySelector("img")});
 const start = byId('start');
 const models = byId('models');
 const media = byId('media');
@@ -19,7 +19,6 @@ const guide = byId('guide');
 const book = byId('book');
 const pages = byId('pages');
 let current = 0;
-const gesture = book.querySelector(".gesture");
 let turning = false;
 let drag;
 const cards = Array.from({length:10}, (_,i) => {
@@ -53,8 +52,6 @@ function showCard(i, animate = true) {
   pages.classList.toggle('loading', !card.firstChild.complete);
   const forward = i > current;
   current = i;
-  card.scrollTop = 0;
-  gesture.hidden = animate;
   loadCard(i-1);
   loadCard(i+1);
   if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -143,7 +140,7 @@ function enter(index) {
   media.hidden = index !== 2;
   photos.enter(index === 1 ? 'face' : null);
   if (index !== 1) byId('zoneOverlay').hidden = true;
-  hint.textContent = ['點選車款，看列車介紹','動土第一鏟 · 後鏡頭合照','車鼻與隧道壓力波'][index] || scanHint;
+  hint.textContent = ['點選車款，看列車介紹','','車鼻與隧道壓力波'][index] ?? scanHint;
   if (index === 0) for (const button of models.children) button.setAttribute('aria-pressed','false');
   if (index === 2) {
     startedAt = performance.now();

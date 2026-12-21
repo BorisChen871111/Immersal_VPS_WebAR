@@ -73,7 +73,7 @@ export async function createZoneFace() {
       visible = true;
       return points;
     },
-    draw(ctx,points,video) {
+    draw(ctx,points,video,clearance = 0) {
       const {width:w,height:h} = ctx.canvas;
       if (points) {
         const scale = Math.max(w/video.videoWidth,h/video.videoHeight);
@@ -89,10 +89,12 @@ export async function createZoneFace() {
       }
       const moundWidth = Math.min(w*1.04,h*.58);
       const moundHeight = moundWidth*mound.height/mound.width;
+      // The lower quarter of the mound artwork is clear of lettering.
+      const bottom = h - Math.max(0,clearance - moundHeight*.25);
       const shovelHeight = Math.min(h*.41,w*.78);
       const shovelWidth = shovelHeight*shovel.width/shovel.height;
-      ctx.drawImage(shovel,w*.5-shovelWidth*.77,h-moundHeight*.78-shovelHeight,shovelWidth,shovelHeight);
-      ctx.drawImage(mound,(w-moundWidth)/2,h-moundHeight,moundWidth,moundHeight);
+      ctx.drawImage(shovel,w*.5-shovelWidth*.77,bottom-moundHeight*.78-shovelHeight,shovelWidth,shovelHeight);
+      ctx.drawImage(mound,(w-moundWidth)/2,bottom-moundHeight,moundWidth,moundHeight);
     },
     close() {
       detector.close();

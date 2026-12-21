@@ -1,6 +1,6 @@
-import { createZoneFace } from './zone-face.js?v=7';
+import { createZoneFace } from './zone-face.js?v=8';
 
-export function setupZonePhotos({ feed, getLiveVideo, testMode }) {
+export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon }) {
   const ui = id => document.getElementById(id);
   const overlay = ui('zoneOverlay');
   const paint = overlay.getContext('2d');
@@ -129,7 +129,10 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode }) {
         faceError = true;
       }
     }
-    face.draw(paint, points, source);
+    const clearance = shutterIcon
+      ? (overlay.getBoundingClientRect().bottom - shutterIcon.getBoundingClientRect().top) * overlay.height / feed.clientHeight
+      : 0;
+    face.draw(paint, points, source, clearance);
     showFaceStatus(points ? '' : '請用後鏡頭對準人臉。');
   }
 
