@@ -344,7 +344,7 @@ async function revealCamera() {
   document.body.classList.add('live','scanning');
   start.hidden = true;
   hint.textContent = '正在載入三張展圖…';
-  // Avoid blocking the transition with synchronous WebGL setup.
+  // Resume continuous detection once the camera has faded in.
   await Promise.all(document.getElementById('feed').getAnimations().map(a => a.finished.catch(() => {})));
 }
 
@@ -354,20 +354,25 @@ start.onclick = async () => {
   try {
     if (!await photos.openTestCamera()) return;
     video = photos.getCameraVideo();
+    hint.textContent = '正在準備展圖辨識…';
     const ratio = Math.min(1,960/Math.max(video.videoWidth,video.videoHeight));
     video.width = Math.round(video.videoWidth*ratio);
     video.height = Math.round(video.videoHeight*ratio);
-    await revealCamera();
+    await nextPaint();
     const [{Controller},buffer] = await prepareTracker();
     controller = new Controller({inputWidth:video.width,inputHeight:video.height,maxTrack:1,
       warmupTolerance:1,missTolerance:5,onUpdate:update});
     await nextPaint();
     dimensions = controller.addImageTargetsFromBuffer(buffer).dimensions;
     await nextPaint();
+    // Compile the first detection shaders before exposing the preview.
+    await controller.detect(video);
+    await revealCamera();
     controller.processVideo(video);
     trackerTask = null;
     ready = true;
-    setTimeout(() => { if (ready) photos.prepareFace(); }, 800);
+    // Keep photo assets warm without competing with the first scan frames.
+    setTimeout(() => { if (ready) photos.prepareFace(); }, 2000);
     hint.textContent = scanHint;
     requestAnimationFrame(render);
   } catch (error) {

@@ -4,7 +4,9 @@ body{overflow:hidden;background:#fffaf3;text-align:center}
 .live #feed{opacity:1}
 @media(prefers-reduced-motion:no-preference){
   .live #feed,.live.scanning header,.live.scanning #scanIcon{animation:scanIn 200ms ease-out}
+  #start:disabled::before{content:"";display:inline-block;width:.9em;height:.9em;vertical-align:-.1em;margin-right:.6em;border:2px solid #fff6;border-top-color:white;border-radius:50%;animation:spin .8s linear infinite}
 }
+@keyframes spin{to{transform:rotate(360deg)}}
 @keyframes scanIn{from{opacity:0}to{opacity:1}}
 main{position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:3vh;pointer-events:none;padding:max(14px,env(safe-area-inset-top)) 12px max(20px,env(safe-area-inset-bottom))}
 button,footer{pointer-events:auto;touch-action:manipulation}
@@ -20,6 +22,8 @@ footer{pointer-events:none;position:absolute;bottom:max(22px,env(safe-area-inset
 footer button{min-width:110px}
 #start{width:min(80%,320px);min-height:54px}
 .live main{justify-content:flex-start}
+.live.scanning main{padding-top:0}
+.scanning header{position:absolute;inset:0 0 auto;background:#fffaf3e8;padding-top:env(safe-area-inset-top)}
 #scanIcon,.live:not(.scanning) header,.scanning section{display:none}
 .scanning #scanIcon{display:block;position:absolute;right:var(--side);bottom:var(--bottom);width:clamp(64px,22vmin,112px)}
 .scanning .museum{max-height:24dvh;width:auto;max-width:min(85vw,520px)}
