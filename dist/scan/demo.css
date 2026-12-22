@@ -121,7 +121,7 @@ main{width:100%;padding-inline:var(--side)}
   border:0;border-radius:0;background:transparent;color:white;overflow:hidden;user-select:none;
 }
 #trainView::backdrop{background:transparent}
-body.viewing-train main,body.viewing-train #models{visibility:hidden}
+body.viewing-train main{visibility:hidden}
 #showcase{touch-action:none;-webkit-user-select:none;user-select:none}
 #trainView[aria-busy="true"]::before{
   content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-16px;

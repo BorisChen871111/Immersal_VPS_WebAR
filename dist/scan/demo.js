@@ -172,8 +172,8 @@ const trainView = byId('trainView');
 const retryTrain = byId('retryTrain');
 let viewer, viewerTask, selection;
 function prepareViewer() {
-  return viewerTask ??= import('./train-view.js?v=2').then(({createTrainView})=>{
-    viewer = createTrainView(byId('trainCanvas'));
+  return viewerTask ??= import('./train-view.js?v=3').then(({createTrainView})=>{
+    viewer = createTrainView(byId('trainCanvas'),()=>!!trainPress);
     return viewer;
   }).catch(error=>{viewerTask=null;throw error;});
 }
@@ -201,10 +201,13 @@ async function showTrain(button,origin) {
 }
 
 function openTrain(button,origin) {
-  if (trainView.open || book.open || active !== 0) return;
+  if (book.open || active !== 0 || selection?.button === button) return;
+  selection?.button.setAttribute('aria-pressed','false');
+  viewer?.clear();
+  trainView.classList.remove('displaying');
   button.setAttribute('aria-pressed','true');
   trainView.setAttribute('aria-label',button.textContent);
-  trainView.showModal();
+  if (!trainView.open) trainView.showModal();
   document.body.classList.add('viewing-train');
   showTrain(button,origin);
 }
@@ -214,7 +217,8 @@ function openTrain(button,origin) {
 function trainAt(event) {
   const direct = event.target.closest('#showcase button');
   if (direct) return direct;
-  if (!trainPose || event.target.closest('button,dialog')) return null;
+  // The transparent viewer takes pointer events above the still-tracked cabinet.
+  if (!trainPose || event.target.closest('button,dialog:not(#trainView)')) return null;
   const m = trainPose.matrix, x = event.clientX, y = event.clientY;
   const a=m[0]-x*m[3], b=m[4]-x*m[7], c=x*m[15]-m[12];
   const d=m[1]-y*m[3], e=m[5]-y*m[7], f=y*m[15]-m[13];
@@ -231,16 +235,23 @@ function trainAt(event) {
 let trainPress;
 document.addEventListener('pointerdown',event=>{
   trainPress = null;
-  if (!event.isPrimary || event.button !== 0 || active !== 0 || models.hidden || trainView.open || book.open) return;
+  if (!event.isPrimary || event.button !== 0 || active !== 0 || models.hidden || book.open) return;
   const button = trainAt(event);
   if (!button) return;
   trainPress = {button,origin:button.getBoundingClientRect(),id:event.pointerId,x:event.clientX,y:event.clientY};
+},true);
+function movedFromButton(press,event) {
+  return Math.hypot(event.clientX-press.x,event.clientY-press.y)>9;
+}
+document.addEventListener('pointermove',event=>{
+  // Once a tap becomes a drag, returning to the start must not switch models.
+  if (trainPress?.id === event.pointerId && movedFromButton(trainPress,event)) trainPress=null;
 },true);
 document.addEventListener('pointercancel',()=>{trainPress=null;},true);
 document.addEventListener('pointerup',event=>{
   const press = trainPress;
   trainPress = null;
-  if (!press || press.id !== event.pointerId || Math.hypot(event.clientX-press.x,event.clientY-press.y)>18) return;
+  if (!press || press.id !== event.pointerId || movedFromButton(press,event)) return;
   openTrain(press.button,press.origin);
 },true);
 for (const button of showcase.children) {
@@ -328,7 +339,11 @@ function enter(index) {
   photos.enter(index === 1 ? 'face' : null);
   if (index !== 1) byId('zoneOverlay').hidden = true;
   hint.textContent = index < 0 ? scanHint : '';
-  if (index === 0) for (const button of showcase.children) button.setAttribute('aria-pressed','false');
+  if (index === 0) {
+    for (const button of showcase.children) {
+      button.setAttribute('aria-pressed',String(selection?.button === button));
+    }
+  }
 }
 
 let trainPose, trainJump, trainLossTimer;
@@ -443,7 +458,7 @@ function update({type,targetIndex,worldMatrix}) {
   tracked = targetIndex;
   if (targetIndex === 0) clearTimeout(trainLossTimer);
   enter(stations[targetIndex]);
-  if (active === 0 && !trainView.open) project(models, worldMatrix, dimensions[targetIndex]);
+  if (active === 0) project(models, worldMatrix, dimensions[targetIndex]);
   if (active === 2) {
     noseWave.hidden = false;
     const [width, height] = dimensions[targetIndex];

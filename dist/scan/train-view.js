@@ -17,7 +17,7 @@ function release(model) {
   }
 }
 
-export function createTrainView(canvas) {
+export function createTrainView(canvas, isButtonTap) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const renderer = new WebGLRenderer({canvas,alpha:true,antialias:true});
   renderer.setPixelRatio(Math.min(1.75,devicePixelRatio || 1));
@@ -121,7 +121,7 @@ export function createTrainView(canvas) {
   };
   canvas.onpointermove=e=>{
     const prev=touches.get(e.pointerId);
-    if (!prev) return;
+    if (!prev || isButtonTap()) return;
     const before=touches.size===2 && span();
     touches.set(e.pointerId,e);
     if (before) magnify(span()/before);
