@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0d171d">
   <title>高鐵探索館 | AR體驗</title>
   <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./visit.css?v=6">
+  <link rel="stylesheet" href="./visit.css?v=7">
 </head>
 <body>
   <main class="experience">
@@ -42,12 +42,11 @@
       <div id="photoFlash" aria-hidden="true"></div>
     </section>
   </main>
-  <dialog id="photoResult" aria-labelledby="photoHeading">
-    <h2 id="photoHeading">照片預覽</h2>
+  <dialog id="photoResult" aria-label="照片預覽">
+    <button type="button" id="closePhoto" aria-label="關閉照片預覽">×</button>
     <img id="capturedPhoto" alt="剛拍下的 WebAR 照片">
     <div class="choices">
-      <button type="button" id="closePhoto">關閉</button>
-      <a class="primary" id="downloadPhoto" download>儲存照片</a>
+      <a class="primary" id="downloadPhoto" download>下載</a>
     </div>
   </dialog>
   <script src="./pages-runtime.js"></script>

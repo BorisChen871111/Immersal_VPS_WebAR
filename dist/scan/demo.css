@@ -63,7 +63,7 @@ main{width:100%;padding-inline:var(--side)}
 #guide img{display:block;width:100%;filter:drop-shadow(0 2px 5px #0005)}
 .live section{max-width:min(560px,calc(100% - 2 * var(--icon) - 16px));padding:8px 10px}
 #photoResult{max-height:calc(100dvh - var(--top) - var(--bottom));padding:12px}
-#photoResult img{max-height:calc(100dvh - var(--top) - var(--bottom) - 150px);display:block}
+#photoResult img{max-height:calc(100dvh - var(--top) - var(--bottom) - 90px);display:block}
 :root{--shutter:clamp(31px,4.9dvh,40px)}
 .live section:has(#hint:empty):has(#faceStatus[hidden]){display:none}
 .live:not(.scanning) section{position:absolute;bottom:calc(var(--bottom) + 6px)}
@@ -100,7 +100,7 @@ main{width:100%;padding-inline:var(--side)}
 @media(min-aspect-ratio:1/1) and (min-width:480px){.leaf{padding-block:max(env(safe-area-inset-top),env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.gesture svg{animation:none}}
 @media(max-width:360px){.live section{font-size:12px;padding:6px}}
-@media(max-height:400px){.museum{max-height:32dvh}#photoResult h2{font-size:18px}}
+@media(max-height:400px){.museum{max-height:32dvh}}
 #pages.loading::before{content:"載入字卡中…";position:absolute;inset:0;display:grid;place-items:center}
 #finishing{position:fixed;left:50%;bottom:calc(var(--bottom) + 62px);transform:translateX(-50%);background:#081923df;color:white;border-radius:18px;padding:8px 16px;pointer-events:none;z-index:2}
 

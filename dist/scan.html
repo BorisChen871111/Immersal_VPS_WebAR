@@ -6,8 +6,8 @@
 <link rel="preload" as="image" href="./scan/groundwork/background.png?v=2" fetchpriority="high">
 <title>高鐵探索館 | AR體驗</title>
 <link rel="stylesheet" href="./style.css">
-<link rel="stylesheet" href="./visit.css">
-<link rel="stylesheet" href="./scan/demo.css?v=28">
+<link rel="stylesheet" href="./visit.css?v=7">
+<link rel="stylesheet" href="./scan/demo.css?v=29">
 <body>
 <div id="feed"><canvas id="preview" aria-hidden="true"></canvas></div>
 <div id="models" hidden><div id="showcase" role="group" aria-label="世界高速列車">
@@ -47,9 +47,10 @@
     </svg>
   </div>
 </dialog>
-<dialog id="photoResult">
-  <h2>照片預覽</h2><img id="capturedPhoto" alt="合照">
-  <div class="choices"><button id="closePhoto">關閉</button><a id="downloadPhoto" class="primary" download>儲存照片</a></div>
+<dialog id="photoResult" aria-label="照片預覽">
+  <button type="button" id="closePhoto" aria-label="關閉照片預覽">×</button>
+  <img id="capturedPhoto" alt="合照">
+  <div class="choices"><a id="downloadPhoto" class="primary" download>下載</a></div>
 </dialog>
 <script type="module" src="./scan/demo.js?v=29"></script>
 </body>
