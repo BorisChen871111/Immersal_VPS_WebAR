@@ -15,42 +15,26 @@ const models = byId('models');
 const noseWave = byId('noseWave');
 const wave = noseWave.querySelector('img');
 const waveURL = './scan/nose/wave.webp?v=1';
-const player = byId('nosePlayer');
-const movie = byId('noseMovie');
-const nextNose = byId('nextNose');
 const playNose = byId('playNose');
 const clips = [
   ['進入隧道','entry'], ['波向前傳','travel'], ['隧道出口','exit']
 ];
-let clipIndex = 0;
-let playRequest = 0;
+let playing = null;
 function pauseClip() {
-  playRequest++;
-  movie.pause();
+  playing?.pause();
+  playing = null;
   playNose.hidden = true;
 }
 function playClip() {
-  if (active !== 2 || book.open || noseWave.hidden || document.hidden) return;
-  const request = ++playRequest;
+  const movie = cards[current]?.querySelector('video');
+  if (!movie || !book.open || turning || document.hidden) return;
+  playing = movie;
   playNose.hidden = true;
-  movie.muted = true;
   if (movie.error) movie.load();
   movie.play().catch(()=>{
-    if (request === playRequest) playNose.hidden = false;
+    if (playing === movie) playNose.hidden = false;
   });
 }
-function selectClip(index) {
-  clipIndex = index;
-  const [name,file] = clips[index];
-  movie.setAttribute('aria-label',name);
-  const src = './scan/nose/'+file+'.mp4';
-  if (movie.getAttribute('src') !== src) movie.src = src;
-  else movie.currentTime = 0;
-  nextNose.querySelector('span').textContent = (index+1)+'/'+clips.length;
-  nextNose.setAttribute('aria-label',name+'，下一支影片 '+clips[(index+1)%clips.length][0]);
-  playClip();
-}
-nextNose.onclick = ()=>selectClip((clipIndex+1)%clips.length);
 playNose.onclick = playClip;
 document.addEventListener('visibilitychange',()=>document.hidden ? pauseClip() : playClip());
 const showcase = byId('showcase');
@@ -65,7 +49,7 @@ const pages = byId('pages');
 let current = 0;
 let turning = false;
 let drag;
-function makeGuide(title, folder, count) {
+function makeGuide(title, folder, count, videos = []) {
   const leaves = Array.from({length:count}, (_,i) => {
     const card = new Image();
     card.alt = title + ' 第 ' + (i+1) + ' 頁';
@@ -76,16 +60,34 @@ function makeGuide(title, folder, count) {
     leaf.append(card);
     return leaf;
   });
-  return {label:title + '圖文導覽', leaves};
+  const intro = videos.map(([name,file])=>{
+    const leaf = document.createElement('div');
+    leaf.className = 'leaf';
+    const movie = document.createElement('video');
+    movie.setAttribute('aria-label',name);
+    movie.muted = movie.defaultMuted = movie.playsInline = true;
+    movie.preload = 'auto';
+    movie.dataset.src = './scan/nose/'+file+'.mp4';
+    movie.onended = ()=>{
+      if (playing === movie && book.open) showCard(current+1);
+    };
+    leaf.append(movie);
+    return leaf;
+  });
+  return {label:title + '圖文導覽', leaves:intro.concat(leaves)};
 }
 const guides = [
   makeGuide('列車模型','trains',5),
   makeGuide('動土第一鏟','groundwork',10),
-  makeGuide('車鼻與隧道壓力波','nose',10)
+  makeGuide('車鼻與隧道壓力波','nose',10,clips)
 ];
 let cards = [];
 function loadCard(i) {
   const card = cards[i]?.firstChild;
+  if (card?.tagName === 'VIDEO') {
+    if (!card.src) card.src = card.dataset.src;
+    return cards[i];
+  }
   if (card && !card.src) {
     card.onload = () => { if (cards[current]?.firstChild === card) pages.classList.remove('loading'); };
     card.onerror = () => {
@@ -101,15 +103,19 @@ function loadCard(i) {
 }
 function showCard(i, animate = true) {
   if (!cards[i] || turning) return;
+  pauseClip();
   const old = cards[current];
   const card = loadCard(i);
-  pages.classList.toggle('loading', !card.firstChild.complete);
+  const movie = card.querySelector('video');
+  if (movie) movie.currentTime = 0;
+  pages.classList.toggle('loading', !movie && !card.firstChild.complete);
   const forward = i > current;
   current = i;
   loadCard(i-1);
   loadCard(i+1);
   if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     pages.replaceChildren(card);
+    playClip();
     return;
   }
   turning = true;
@@ -123,22 +129,22 @@ function showCard(i, animate = true) {
   turn.onfinish = () => {
     pages.replaceChildren(card);
     turning = false;
+    playClip();
   };
 }
 guide.onclick = () => {
   if (!byId('photoCountdown').hidden || (byId('photoFlash').classList.contains('firing') && byId('takePhoto').disabled)) return;
-  showCard(0,false);
   book.showModal();
-  if (active === 2) pauseClip();
+  showCard(0,false);
 };
 byId('closeBook').onclick = () => book.close();
 book.onclose = () => {
+  pauseClip();
   drag = null;
   for (const animation of pages.getAnimations({subtree:true})) animation.cancel();
   turning = false;
   pages.replaceChildren();
   if (active !== 1 && tracked === -1) enter(-1);
-  else if (active === 2) playClip();
 };
 book.onkeydown = e => {
   if (e.key === 'ArrowLeft') showCard(current-1);
@@ -211,7 +217,7 @@ wave.onerror = () => {
 
 function enter(index) {
   if (index === active) return;
-  if (book.open) book.close();
+  if (book.open) { pauseClip(); book.close(); }
   const selected = guides[index];
   guide.hidden = !selected;
   cards = selected?.leaves ?? [];
@@ -228,7 +234,6 @@ function enter(index) {
   noseWave.hidden = index !== 2;
   if (index === 2) {
     wave.src = waveURL;
-    selectClip(0);
   } else {
     pauseClip();
     wave.removeAttribute('src');
@@ -259,16 +264,6 @@ function project(element, m, [width,height]) {
   element.style.width = width+'px';
   element.style.height = height+'px';
   element.style.transform = 'matrix3d('+matrix.join(',')+')';
-  if (element === noseWave) {
-    // Keep the video on the same tracked plane. Fit its top above the wave
-    // within the viewport when the user moves closer to the target.
-    const slope = focal*m[5]+(cy-12)*m[6];
-    const space = slope>0 ? (-(cy-12)*m[14]-focal*m[13])/slope - 1.86*height : height*2.45;
-    const size = Math.min(height*2.45,Math.max(height*.6,space));
-    player.style.height = size+'px';
-    player.style.width = (size*9/16)+'px';
-    player.style.fontSize = Math.min(size*.093,Math.max(size*.053,13*depth/focal))+'px';
-  }
 }
 
 // Full plates first, then a door detail, the construction site and a smaller train nose.
