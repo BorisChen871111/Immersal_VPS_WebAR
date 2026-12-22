@@ -9,7 +9,6 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
   const flash = ui('photoFlash');
   const faceStatus = ui('faceStatus');
   const result = ui('photoResult');
-  const download = ui('downloadPhoto');
   const preview = ui('capturedPhoto');
   const finishing = ui('finishing');
   let matte, processing = false;
@@ -49,12 +48,37 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
     if (faceStatus.textContent !== text) faceStatus.textContent = text;
     faceStatus.hidden = !text;
   };
+  // Keep the native image menu when available. Otherwise use the release
+  // gesture to start a download without requiring a separate button.
+  let hold;
+  function cancelHold() { hold = null; }
+  preview.onpointerdown = event => {
+    cancelHold();
+    if (event.isPrimary && event.button === 0 && photoUrl) {
+      hold = { id:event.pointerId, x:event.clientX, y:event.clientY, start:event.timeStamp };
+    }
+  };
+  preview.onpointermove = event => {
+    if (hold && Math.hypot(event.clientX-hold.x,event.clientY-hold.y)>12) cancelHold();
+  };
+  preview.oncontextmenu = preview.onpointercancel = preview.onpointerleave = cancelHold;
+  preview.onpointerup = event => {
+    const press = hold;
+    cancelHold();
+    if (!press || press.id !== event.pointerId || event.timeStamp-press.start < 550 ||
+        !result.open || !photoUrl) return;
+    const link = document.createElement('a');
+    link.href = photoUrl;
+    link.download = `高鐵探索館-${Date.now()}.jpg`;
+    link.click();
+  };
+
   function clearPhoto() {
+    cancelHold();
     if (result.open) result.close();
     if (photoUrl) URL.revokeObjectURL(photoUrl);
     photoUrl = undefined;
     preview.removeAttribute('src');
-    download.removeAttribute('href');
   }
 
   async function openTestCamera() {
@@ -235,7 +259,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
       processing = false;
       finishing.hidden = true;
       if (!output) {
-        // Never download an unmasked camera frame on failure.
+        // Never show an unmasked camera frame on failure.
         shooting = false;
         captureError = true;
         updateButton();
@@ -262,10 +286,8 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
         if (!blob) return;
         clearPhoto();
         photoUrl = URL.createObjectURL(blob);
-        preview.src = download.href = photoUrl;
-        download.download = `高鐵探索館-${new Date().toISOString().replace(/[:.]/g, '-')}.jpg`;
+        preview.src = photoUrl;
         result.showModal();
-        download.click();
       }, 390);
     }, 'image/jpeg', .92);
   }
