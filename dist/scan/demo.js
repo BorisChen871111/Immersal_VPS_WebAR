@@ -325,6 +325,10 @@ photos.prepareForeground();
 const nextPaint = () => new Promise(resolve => requestAnimationFrame(resolve));
 
 async function revealCamera() {
+  document.body.classList.add('revealing');
+  const fadeOut = document.querySelector('main section').getAnimations()
+    .filter(animation => animation.animationName === 'hintOut')
+    .map(animation => animation.finished.catch(() => {}));
   // Let WebKit present the resized stream before removing the home screen.
   await nextPaint();
   if (video.requestVideoFrameCallback) {
@@ -341,6 +345,8 @@ async function revealCamera() {
     });
   }
   await nextPaint();
+  await Promise.all(fadeOut);
+  document.body.classList.remove('opening','revealing');
   document.body.classList.add('live','scanning');
   start.hidden = true;
   hint.textContent = '正在載入三張展圖…';
@@ -350,9 +356,10 @@ async function revealCamera() {
 
 start.onclick = async () => {
   start.disabled = true;
+  document.body.classList.add('opening');
   hint.textContent = '正在開啟後鏡頭…';
   try {
-    if (!await photos.openTestCamera()) return;
+    if (!await photos.openTestCamera()) throw new Error('camera_unavailable');
     video = photos.getCameraVideo();
     hint.textContent = '正在準備展圖辨識…';
     const ratio = Math.min(1,960/Math.max(video.videoWidth,video.videoHeight));
@@ -379,7 +386,7 @@ start.onclick = async () => {
     controller?.dispose();
     hint.textContent = error.name === 'NotAllowedError' ? '請允許瀏覽器使用相機' :
       video ? '辨識載入失敗，請確認網路及 WebGL 後重試' : '無法開啟後鏡頭，請使用手機瀏覽器';
-    document.body.classList.remove('live','scanning');
+    document.body.classList.remove('opening','revealing','live','scanning');
     start.hidden = false;
     start.disabled = false;
     start.textContent = '重試';
