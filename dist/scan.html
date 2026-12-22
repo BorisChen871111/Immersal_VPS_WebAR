@@ -7,7 +7,7 @@
 <title>高鐵探索館｜掃描展圖</title>
 <link rel="stylesheet" href="./style.css">
 <link rel="stylesheet" href="./visit.css">
-<link rel="stylesheet" href="./scan/demo.css?v=17">
+<link rel="stylesheet" href="./scan/demo.css?v=22">
 <body>
 <div id="feed"></div>
 <div id="models" hidden><div id="showcase" role="group" aria-label="世界高速列車">
@@ -19,7 +19,13 @@
     <button aria-pressed="false" data-detail="觀察未塗裝的 1:20 模型，看看車頭的曲線。">700T 素胚</button>
   </div>
 </div>
-<div id="noseWave" hidden><img alt="車鼻與隧道壓縮波動畫" fetchpriority="low"></div>
+<div id="noseWave" hidden><img alt="車鼻與隧道壓縮波動畫" fetchpriority="low">
+  <div id="nosePlayer">
+    <video id="noseMovie" muted playsinline loop preload="none"></video>
+    <button id="playNose" hidden>播放</button>
+    <button id="nextNose" aria-label="下一支影片"><span>1/3</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14l11-7zM17 5h3v14h-3z"/></svg></button>
+  </div>
+</div>
 <canvas id="zoneOverlay" hidden></canvas>
 <output id="finishing" hidden>合成照片中…</output>
 <output id="photoCountdown" hidden></output><div id="photoFlash"></div>
@@ -49,6 +55,6 @@
   <h2>照片預覽</h2><img id="capturedPhoto" alt="合照">
   <div class="choices"><button id="closePhoto">關閉</button><a id="downloadPhoto" class="primary" download>儲存照片</a></div>
 </dialog>
-<script type="module" src="./scan/demo.js?v=21"></script>
+<script type="module" src="./scan/demo.js?v=22"></script>
 </body>
 </html>

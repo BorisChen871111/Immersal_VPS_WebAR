@@ -94,3 +94,12 @@ main{width:100%;padding-inline:var(--side)}
 @media(max-height:400px){.museum{max-height:32dvh}#photoResult h2{font-size:18px}}
 #pages.loading::before{content:"載入字卡中…";position:absolute;inset:0;display:grid;place-items:center}
 #finishing{position:fixed;left:50%;bottom:calc(var(--bottom) + 62px);transform:translateX(-50%);background:#081923df;color:white;border-radius:18px;padding:8px 16px;pointer-events:none;z-index:2}
+
+#nosePlayer{position:absolute;bottom:136%;left:50%;transform:translateX(-50%);height:205%;aspect-ratio:9/16;background:#081923;box-shadow:0 5px 20px #0004}
+#noseMovie{width:100%;height:100%;display:block;object-fit:contain}
+#nosePlayer button{position:absolute;display:flex;align-items:center;justify-content:center;min-height:0;border:0;background:#081923e0;color:white;font-weight:700;line-height:1}
+#nextNose{bottom:0;right:0;transform:translate(45%,45%);padding:.45em .52em;gap:.25em;border-radius:2em}
+#nextNose svg{width:1.1em;height:1.1em;fill:#ff9f56}
+#nextNose::after{content:"";position:absolute;inset:-.7em -.3em}
+#nextNose:active{background:#bd440e}
+#playNose{top:50%;left:50%;transform:translate(-50%,-50%);padding:.8em;border-radius:1.6em;white-space:nowrap}

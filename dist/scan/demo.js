@@ -15,6 +15,44 @@ const models = byId('models');
 const noseWave = byId('noseWave');
 const wave = noseWave.querySelector('img');
 const waveURL = './scan/nose/wave.webp?v=1';
+const player = byId('nosePlayer');
+const movie = byId('noseMovie');
+const nextNose = byId('nextNose');
+const playNose = byId('playNose');
+const clips = [
+  ['進入隧道','entry'], ['波向前傳','travel'], ['隧道出口','exit']
+];
+let clipIndex = 0;
+let playRequest = 0;
+function pauseClip() {
+  playRequest++;
+  movie.pause();
+  playNose.hidden = true;
+}
+function playClip() {
+  if (active !== 2 || book.open || noseWave.hidden || document.hidden) return;
+  const request = ++playRequest;
+  playNose.hidden = true;
+  movie.muted = true;
+  if (movie.error) movie.load();
+  movie.play().catch(()=>{
+    if (request === playRequest) playNose.hidden = false;
+  });
+}
+function selectClip(index) {
+  clipIndex = index;
+  const [name,file] = clips[index];
+  movie.setAttribute('aria-label',name);
+  const src = './scan/nose/'+file+'.mp4';
+  if (movie.getAttribute('src') !== src) movie.src = src;
+  else movie.currentTime = 0;
+  nextNose.querySelector('span').textContent = (index+1)+'/'+clips.length;
+  nextNose.setAttribute('aria-label',name+'，下一支影片 '+clips[(index+1)%clips.length][0]);
+  playClip();
+}
+nextNose.onclick = ()=>selectClip((clipIndex+1)%clips.length);
+playNose.onclick = playClip;
+document.addEventListener('visibilitychange',()=>document.hidden ? pauseClip() : playClip());
 const showcase = byId('showcase');
 const hint = byId('hint');
 const scanHint = '對準完整展圖，讓畫面保持穩定';
@@ -91,6 +129,7 @@ guide.onclick = () => {
   if (!byId('photoCountdown').hidden || (byId('photoFlash').classList.contains('firing') && byId('takePhoto').disabled)) return;
   showCard(0,false);
   book.showModal();
+  if (active === 2) pauseClip();
 };
 byId('closeBook').onclick = () => book.close();
 book.onclose = () => {
@@ -99,6 +138,7 @@ book.onclose = () => {
   turning = false;
   pages.replaceChildren();
   if (active !== 1 && tracked === -1) enter(-1);
+  else if (active === 2) playClip();
 };
 book.onkeydown = e => {
   if (e.key === 'ArrowLeft') showCard(current-1);
@@ -186,8 +226,13 @@ function enter(index) {
   active = index;
   models.hidden = index !== 0;
   noseWave.hidden = index !== 2;
-  if (index === 2) wave.src = waveURL;
-  else wave.removeAttribute('src');
+  if (index === 2) {
+    wave.src = waveURL;
+    selectClip(0);
+  } else {
+    pauseClip();
+    wave.removeAttribute('src');
+  }
   photos.enter(index === 1 ? 'face' : null);
   if (index !== 1) byId('zoneOverlay').hidden = true;
   hint.textContent = index < 0 ? scanHint : '';
@@ -214,6 +259,16 @@ function project(element, m, [width,height]) {
   element.style.width = width+'px';
   element.style.height = height+'px';
   element.style.transform = 'matrix3d('+matrix.join(',')+')';
+  if (element === noseWave) {
+    // Keep the video on the same tracked plane. Fit its top above the wave
+    // within the viewport when the user moves closer to the target.
+    const slope = focal*m[5]+(cy-12)*m[6];
+    const space = slope>0 ? (-(cy-12)*m[14]-focal*m[13])/slope - 1.86*height : height*2.45;
+    const size = Math.min(height*2.45,Math.max(height*.6,space));
+    player.style.height = size+'px';
+    player.style.width = (size*9/16)+'px';
+    player.style.fontSize = Math.min(size*.093,Math.max(size*.053,13*depth/focal))+'px';
+  }
 }
 
 // Full plates first, then a door detail, the construction site and a smaller train nose.
@@ -309,6 +364,7 @@ start.onclick = async () => {
 window.addEventListener('pagehide',()=>{
   ready = false;
   controller?.dispose();
+  pauseClip();
   photos.stop();
 });
 window.addEventListener('pageshow',event=>{if(event.persisted) location.reload();});
