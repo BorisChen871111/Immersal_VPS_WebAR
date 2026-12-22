@@ -5,19 +5,19 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="image" href="./scan/groundwork/background.png?v=2" fetchpriority="high">
 <title>高鐵探索館 | AR體驗</title>
-<link rel="preload" as="font" type="font/woff2" href="./assets/fonts/huninn-ui.woff2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=huninn2">
+<link rel="preload" as="font" type="font/woff2" href="./assets/fonts/huninn-ui.woff2?v=2" crossorigin>
+<link rel="stylesheet" href="./style.css?v=huninn3">
 <link rel="stylesheet" href="./visit.css?v=9">
-<link rel="stylesheet" href="./scan/demo.css?v=31">
+<link rel="stylesheet" href="./scan/demo.css?v=32">
 <body>
 <div id="feed"><canvas id="preview" aria-hidden="true"></canvas></div>
 <div id="models" hidden><div id="showcase" role="group" aria-label="世界高速列車">
-    <button aria-pressed="false" data-detail="德國城際特快車，連接德國與鄰近國家的主要城市。">德國 ICE 3</button>
-    <button aria-pressed="false" data-detail="行經英法海底隧道，連接倫敦、巴黎與布魯塞爾。">歐洲之星</button>
-    <button aria-pressed="false" data-detail="法國高速列車，展板標示最高營運時速 320 公里。">法國 TGV</button>
-    <button aria-pressed="false" data-detail="短鼻車頭設計有助降低列車進入隧道時的噪音。">日本 700 系</button>
-    <button aria-pressed="false" data-detail="以日本 700 系為藍本，依台灣高鐵需求設計。">台灣 700T</button>
-    <button aria-pressed="false" data-detail="觀察未塗裝的 1:20 模型，看看車頭的曲線。">700T 素胚</button>
+    <button data-model="ice3" aria-haspopup="dialog" aria-pressed="false" data-detail="德國城際特快車，連接德國與鄰近國家的主要城市。">德國 ICE 3</button>
+    <button data-model="eurostar" aria-haspopup="dialog" aria-pressed="false" data-detail="行經英法海底隧道，連接倫敦、巴黎與布魯塞爾。">歐洲之星</button>
+    <button data-model="tgv" aria-haspopup="dialog" aria-pressed="false" data-detail="法國高速列車，展板標示最高營運時速 320 公里。">法國 TGV</button>
+    <button data-model="japan700" aria-haspopup="dialog" aria-pressed="false" data-detail="短鼻車頭設計有助降低列車進入隧道時的噪音。">日本 700 系</button>
+    <button data-model="thsr700" aria-haspopup="dialog" aria-pressed="false" data-detail="以日本 700 系為藍本，依台灣高鐵需求設計。">台灣 700T</button>
+    <button data-model="shell" aria-haspopup="dialog" aria-pressed="false" data-detail="觀察未塗裝的 1:20 模型，看看車頭的曲線。">700T 素胚</button>
   </div>
 </div>
 <div id="noseWave" hidden><img alt="車鼻與隧道壓縮波動畫" fetchpriority="low">
@@ -37,6 +37,13 @@
     <div id="photoControls" hidden><button id="takePhoto" aria-label="拍照"><img src="./scan/groundwork/shutter.webp" alt=""></button></div>
   </footer>
 </main>
+<dialog id="trainView" aria-labelledby="trainName">
+  <canvas id="trainCanvas" aria-label="列車模型，拖曳旋轉，雙指縮放" tabindex="0"></canvas>
+  <button id="closeTrain" aria-label="關閉模型" autofocus>×</button>
+  <div class="trainInfo"><h2 id="trainName"></h2><p id="trainDetail"></p></div>
+  <output id="trainState" aria-live="polite"></output>
+  <button id="retryTrain" hidden>重新載入</button>
+</dialog>
 <dialog id="book" aria-label="文物圖文導覽">
   <button id="closeBook" aria-label="關閉導覽" autofocus>×</button>
   <div id="pages"></div>
@@ -53,6 +60,6 @@
   <img id="capturedPhoto" alt="合照">
   <p class="saveHint">長按圖片可下載</p>
 </dialog>
-<script type="module" src="./scan/demo.js?v=32"></script>
+<script type="module" src="./scan/demo.js?v=33"></script>
 </body>
 </html>

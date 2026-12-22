@@ -1,4 +1,4 @@
-import {setupZonePhotos} from '../js/zone-photos.js?v=17';
+import {setupZonePhotos} from '../js/zone-photos.js?v=18';
 
 import {prepareMatte} from './photo-matte.js?v=2';
 
@@ -168,12 +168,57 @@ pages.onpointerup = e => {
   }
 };
 
+const trainView = byId('trainView');
+const trainState = byId('trainState');
+const retryTrain = byId('retryTrain');
+let viewer, viewerTask, selection;
+function prepareViewer() {
+  return viewerTask ??= import('./train-view.js?v=1').then(({createTrainView})=>{
+    viewer = createTrainView(byId('trainCanvas'));
+    return viewer;
+  }).catch(error=>{viewerTask=null;throw error;});
+}
+
+async function showTrain(button,origin) {
+  const request = selection = {button,origin};
+  retryTrain.hidden = true;
+  trainState.textContent = '模型載入中…';
+  try {
+    const [view,bytes] = await Promise.all([
+      prepareViewer(),
+      readAsset('./scan/trains/'+button.dataset.model+'.glb?v=1').then(r=>r.arrayBuffer())
+    ]);
+    if (selection !== request) return;
+    await view.show(bytes,origin,()=>selection === request && trainView.open);
+    if (selection !== request) return;
+    trainState.textContent = '拖曳旋轉　雙指縮放';
+    trainView.classList.add('displaying');
+  } catch (error) {
+    if (selection !== request) return;
+    console.warn('Train preview failed',error);
+    trainState.textContent = '模型載入失敗，請再試一次';
+    retryTrain.hidden = false;
+  }
+}
+
 for (const button of showcase.children) {
   button.onclick = () => {
-    for (const item of showcase.children) item.setAttribute('aria-pressed', String(item === button));
-    hint.textContent = button.dataset.detail;
+    const origin = button.getBoundingClientRect();
+    button.setAttribute('aria-pressed','true');
+    byId('trainName').textContent = button.textContent;
+    byId('trainDetail').textContent = button.dataset.detail;
+    trainView.showModal();
+    showTrain(button,origin);
   };
 }
+byId('closeTrain').onclick = ()=>trainView.close();
+retryTrain.onclick = ()=>showTrain(selection.button,selection.origin);
+trainView.onclose = ()=>{
+  selection?.button.setAttribute('aria-pressed','false');
+  selection = null;
+  viewer?.clear();
+  trainView.classList.remove('displaying');
+};
 
 // Keys include the asset revision so updates bypass older copies.
 const localAssets = (async () => {
@@ -218,6 +263,7 @@ wave.onerror = () => {
 function enter(index) {
   if (index === active) return;
   if (active === 0) resetTrain();
+  if (index === 0) prepareViewer().catch(()=>{});
   if (book.open) { pauseClip(); book.close(); }
   const selected = guides[index];
   guide.hidden = !selected;
@@ -334,6 +380,7 @@ const stations = [0,1,2,2,1,2];
 let tracked = -1;
 function update({type,targetIndex,worldMatrix}) {
   if (type !== 'updateMatrix') return;
+  if (trainView.open && targetIndex !== 0) return;
   if (!worldMatrix) {
     if (targetIndex === tracked) {
       tracked = -1;
@@ -356,7 +403,7 @@ function update({type,targetIndex,worldMatrix}) {
   tracked = targetIndex;
   if (targetIndex === 0) clearTimeout(trainLossTimer);
   enter(stations[targetIndex]);
-  if (active === 0) project(models, worldMatrix, dimensions[targetIndex]);
+  if (active === 0 && !trainView.open) project(models, worldMatrix, dimensions[targetIndex]);
   if (active === 2) {
     noseWave.hidden = false;
     const [width, height] = dimensions[targetIndex];

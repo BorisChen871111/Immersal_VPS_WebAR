@@ -1,7 +1,7 @@
 /* Huninn by justfont, subset for this UI. License in assets/fonts/OFL.txt. */
 @font-face {
   font-family: Huninn;
-  src: url("./assets/fonts/huninn-ui.woff2") format("woff2");
+  src: url("./assets/fonts/huninn-ui.woff2?v=2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }

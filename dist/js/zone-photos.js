@@ -1,4 +1,4 @@
-import { createZoneFace, createForeground } from './zone-face.js?v=12';
+import { createZoneFace, createForeground } from './zone-face.js?v=13';
 
 export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, createPortrait, prepareMatte }) {
   const ui = id => document.getElementById(id);

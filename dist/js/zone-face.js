@@ -34,16 +34,15 @@ export async function createForeground() {
 }
 
 export async function createZoneFace() {
-  const [{FaceLandmarker, FilesetResolver}, THREE, {GLTFLoader}, helmet] = await Promise.all([
+  const [{FaceLandmarker, FilesetResolver}, THREE, helmet] = await Promise.all([
     import(mediaPipe + '/vision_bundle.mjs'),
-    import('https://cdn.jsdelivr.net/npm/three@0.180.0/+esm'),
-    import('https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/loaders/GLTFLoader.js/+esm'),
+    import('../scan/trains/viewlib.js'),
     fetch(new URL('helmet.glb',assets)).then(response => {
       if (!response.ok) throw new Error('helmet');
       return response.arrayBuffer();
     })
   ]);
-  const glb = await new GLTFLoader().parseAsync(helmet,assets.href);
+  const glb = await new THREE.GLTFLoader().parseAsync(helmet,assets.href);
   // The supplied mesh is Y-up, with its brim pointing toward +X and -Z.
   // Use its local geometry without the presentation rotation of the FBX parent.
   const shell = glb.scene.getObjectByName('Body_1_Mtl1_0');
