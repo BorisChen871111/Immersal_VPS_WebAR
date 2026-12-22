@@ -169,11 +169,10 @@ pages.onpointerup = e => {
 };
 
 const trainView = byId('trainView');
-const trainState = byId('trainState');
 const retryTrain = byId('retryTrain');
 let viewer, viewerTask, selection;
 function prepareViewer() {
-  return viewerTask ??= import('./train-view.js?v=1').then(({createTrainView})=>{
+  return viewerTask ??= import('./train-view.js?v=2').then(({createTrainView})=>{
     viewer = createTrainView(byId('trainCanvas'));
     return viewer;
   }).catch(error=>{viewerTask=null;throw error;});
@@ -182,7 +181,7 @@ function prepareViewer() {
 async function showTrain(button,origin) {
   const request = selection = {button,origin};
   retryTrain.hidden = true;
-  trainState.textContent = '模型載入中…';
+  trainView.setAttribute('aria-busy','true');
   try {
     const [view,bytes] = await Promise.all([
       prepareViewer(),
@@ -191,24 +190,63 @@ async function showTrain(button,origin) {
     if (selection !== request) return;
     await view.show(bytes,origin,()=>selection === request && trainView.open);
     if (selection !== request) return;
-    trainState.textContent = '拖曳旋轉　雙指縮放';
     trainView.classList.add('displaying');
   } catch (error) {
     if (selection !== request) return;
     console.warn('Train preview failed',error);
-    trainState.textContent = '模型載入失敗，請再試一次';
     retryTrain.hidden = false;
+  } finally {
+    if (selection === request) trainView.removeAttribute('aria-busy');
   }
 }
 
+function openTrain(button,origin) {
+  if (trainView.open || book.open || active !== 0) return;
+  button.setAttribute('aria-pressed','true');
+  trainView.setAttribute('aria-label',button.textContent);
+  trainView.showModal();
+  document.body.classList.add('viewing-train');
+  showTrain(button,origin);
+}
+
+// Resolve the touch against the displayed marker plane, before tracking moves
+// the cabinet. This also handles browsers missing a hit on a CSS 3D transform.
+function trainAt(event) {
+  const direct = event.target.closest('#showcase button');
+  if (direct) return direct;
+  if (!trainPose || event.target.closest('button,dialog')) return null;
+  const m = trainPose.matrix, x = event.clientX, y = event.clientY;
+  const a=m[0]-x*m[3], b=m[4]-x*m[7], c=x*m[15]-m[12];
+  const d=m[1]-y*m[3], e=m[5]-y*m[7], f=y*m[15]-m[13];
+  const det=a*e-b*d;
+  if (Math.abs(det)<1e-9) return null;
+  const u=(c*e-b*f)/det;
+  const v=(a*f-c*d)/det - (models.offsetHeight-showcase.offsetHeight)/2;
+  const pad=showcase.offsetWidth*.024;
+  return [...showcase.children].find(button=>
+    Math.abs(u-button.offsetLeft-button.offsetWidth/2)<=button.offsetWidth/2+pad &&
+    Math.abs(v-button.offsetTop-button.offsetHeight/2)<=button.offsetHeight/2+pad);
+}
+
+let trainPress;
+document.addEventListener('pointerdown',event=>{
+  trainPress = null;
+  if (!event.isPrimary || event.button !== 0 || active !== 0 || models.hidden || trainView.open || book.open) return;
+  const button = trainAt(event);
+  if (!button) return;
+  trainPress = {button,origin:button.getBoundingClientRect(),id:event.pointerId,x:event.clientX,y:event.clientY};
+},true);
+document.addEventListener('pointercancel',()=>{trainPress=null;},true);
+document.addEventListener('pointerup',event=>{
+  const press = trainPress;
+  trainPress = null;
+  if (!press || press.id !== event.pointerId || Math.hypot(event.clientX-press.x,event.clientY-press.y)>18) return;
+  openTrain(press.button,press.origin);
+},true);
 for (const button of showcase.children) {
-  button.onclick = () => {
-    const origin = button.getBoundingClientRect();
-    button.setAttribute('aria-pressed','true');
-    byId('trainName').textContent = button.textContent;
-    byId('trainDetail').textContent = button.dataset.detail;
-    trainView.showModal();
-    showTrain(button,origin);
+  // Keyboard and assistive activation have no preceding pointer event.
+  button.onclick = event=>{
+    if (event.detail===0) openTrain(button,button.getBoundingClientRect());
   };
 }
 byId('closeTrain').onclick = ()=>trainView.close();
@@ -216,6 +254,8 @@ retryTrain.onclick = ()=>showTrain(selection.button,selection.origin);
 trainView.onclose = ()=>{
   selection?.button.setAttribute('aria-pressed','false');
   selection = null;
+  document.body.classList.remove('viewing-train');
+  trainView.removeAttribute('aria-busy');
   viewer?.clear();
   trainView.classList.remove('displaying');
 };

@@ -20,7 +20,7 @@ function release(model) {
 export function createTrainView(canvas) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const renderer = new WebGLRenderer({canvas,alpha:true,antialias:true});
-  renderer.setPixelRatio(Math.min(2,devicePixelRatio || 1));
+  renderer.setPixelRatio(Math.min(1.75,devicePixelRatio || 1));
   const scene = new Scene(), pivot = new Group();
   const camera = new OrthographicCamera(-1,1,1,-1,.1,30);
   camera.position.z = 10;
@@ -35,11 +35,11 @@ export function createTrainView(canvas) {
   function render() {
     pending = null;
     if (!model) return;
-    // Leave room for the title and controls when the train turns upright.
+    // Keep the train inside the viewport when turned upright.
     pivot.updateMatrix();
     rotatedBox.copy(localBox).applyMatrix4(pivot.matrix);
     const extent = Math.max(rotatedBox.max.y,-rotatedBox.min.y);
-    camera.zoom = zoom * Math.min(1,camera.top*(landscape ? .57 : .70)/extent);
+    camera.zoom = zoom * Math.min(1,camera.top*.88/extent);
     camera.updateProjectionMatrix();
     renderer.render(scene,camera);
   }
@@ -59,6 +59,8 @@ export function createTrainView(canvas) {
     render();
   }
   new ResizeObserver(resize).observe(canvas);
+  canvas.addEventListener('webglcontextrestored',invalidate);
+  document.addEventListener('visibilitychange',()=>{if (!document.hidden) invalidate();});
   function clear() {
     touches.clear();
     animation?.cancel();
