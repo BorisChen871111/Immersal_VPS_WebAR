@@ -1,5 +1,5 @@
 import {createSegmenter} from './segment.js?v=1';
-import {groupPhoto} from './group-photo.js?v=2';
+import {groupPhoto} from './group-photo.js?v=3';
 
 function surface(size) {
   const canvas = document.createElement('canvas');

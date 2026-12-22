@@ -70,7 +70,15 @@ export function groupPhoto(frame,background,landmarks,geometry,foreground) {
     width:Math.abs(landmarks[234].x-landmarks[454].x)*geometry.videoWidth*fit
   };
   const box=isolate(frame,head);
-  if(!box) throw new Error('No visitor in photo');
+  const ctx=surface(1440,1920);
+  ctx.scale(ctx.canvas.width/1086,ctx.canvas.height/1448);
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(background,0,0,1086,1448);
+  if(!box) {
+    // Empty scene: keep the fixed shovel and mound, with no camera layer or shadow.
+    foreground.group(ctx,0,0,true);
+    return ctx.canvas;
+  }
   const closeUp=box.cropped || (head && box.height < head.width*6);
   // Leave the title (y=225..330) clear and tuck cropped torsos behind the mound.
   const base=closeUp ? 1130 : ground;
@@ -78,11 +86,7 @@ export function groupPhoto(frame,background,landmarks,geometry,foreground) {
     head && closeUp ? 245/head.width : Infinity);
   const height=box.height*scale;
   const cx=head ? .65*head.x*frame.width+.35*box.cx : box.cx;
-  const ctx=surface(1440,1920);
-  ctx.scale(ctx.canvas.width/1086,ctx.canvas.height/1448);
-  ctx.imageSmoothingQuality='high';
   const top=base-height;
-  ctx.drawImage(background,0,0,1086,1448);
   if(!closeUp) {
     ctx.save();
     ctx.translate(center+15,ground-9);
