@@ -217,6 +217,7 @@ wave.onerror = () => {
 
 function enter(index) {
   if (index === active) return;
+  if (active === 0) resetTrain();
   if (book.open) { pauseClip(); book.close(); }
   const selected = guides[index];
   guide.hidden = !selected;
@@ -230,7 +231,7 @@ function enter(index) {
   document.body.classList.toggle('shooting-zone',index === 1);
   document.body.classList.toggle('scanning',index === -1);
   active = index;
-  models.hidden = index !== 0;
+  models.hidden = true; // Show only after the first valid projection.
   noseWave.hidden = index !== 2;
   if (index === 2) {
     wave.src = waveURL;
@@ -244,6 +245,63 @@ function enter(index) {
   if (index === 0) for (const button of showcase.children) button.setAttribute('aria-pressed','false');
 }
 
+let trainPose, trainJump, trainLossTimer;
+function resetTrain() {
+  clearTimeout(trainLossTimer);
+  trainPose = trainJump = null;
+}
+
+// Compare screen corners so the threshold covers rotation and scale as well as translation.
+function trainCorners(m,w,h) {
+  const points = [];
+  for (const x of [0,w]) for (const y of [0,h]) {
+    const depth = m[3]*x + m[7]*y + m[15];
+    if (!(depth > 0)) return null;
+    const u = (m[0]*x + m[4]*y + m[12])/depth;
+    const v = (m[1]*x + m[5]*y + m[13])/depth;
+    if (!Number.isFinite(u) || !Number.isFinite(v)) return null;
+    points.push([u,v]);
+  }
+  return points;
+}
+
+function cornerShift(a,b) {
+  return Math.max(...a.map(([x,y],i)=>Math.hypot(x-b[i][0],y-b[i][1])));
+}
+
+function smoothTrain(matrix,w,h,cx,cy) {
+  const now = performance.now();
+  // Normalize by center depth before blending projective transforms.
+  const depth = matrix[15] + (matrix[3]*w + matrix[7]*h)/2;
+  if (!(depth > 0)) return;
+  const next = matrix.map((v,i)=>i === 10 ? 1 : v/depth);
+  const corners = trainCorners(next,w,h);
+  if (!corners) return;
+  const old = trainPose;
+  if (!old || old.cx !== cx || old.cy !== cy || now-old.time > 400) {
+    trainJump = null;
+    trainPose = {matrix:next,corners,cx,cy,time:now};
+    return next;
+  }
+  const dt = Math.min(80,now-old.time);
+  old.time = now;
+  const shift = cornerShift(corners,old.corners);
+  const unit = Math.max(1,Math.min(cx,cy)/195);
+  // Require a second consistent observation before accepting a large jump.
+  if (shift > 55*unit && (!trainJump || cornerShift(corners,trainJump) > shift*.55)) {
+    trainJump = corners;
+    return;
+  }
+  trainJump = null;
+  if (shift < 1.4*unit) return;
+  // Dampen tiny movements but catch up quickly during intentional pans.
+  const motion = Math.min(1,Math.max(0,(shift/unit-3)/15));
+  const alpha = 1-Math.exp(-dt/(115-105*motion));
+  const filtered = next.map((v,i)=>old.matrix[i]+alpha*(v-old.matrix[i]));
+  trainPose = {matrix:filtered,corners:trainCorners(filtered,w,h),cx,cy,time:now};
+  return filtered;
+}
+
 // Project the marker's top-left CSS coordinates through the camera, including object-fit: cover.
 function project(element, m, [width,height]) {
   const cx = feed.clientWidth / 2;
@@ -255,12 +313,17 @@ function project(element, m, [width,height]) {
   function column(x,y,z) {
     return [(focal*x-cx*z)/depth,(-focal*y-cy*z)/depth,0,-z/depth];
   }
-  const matrix = [
+  let matrix = [
     ...column(m[0],m[1],m[2]),
     ...column(-m[4],-m[5],-m[6]),
     0,0,1,0,
     ...column(m[12]+height*m[4],m[13]+height*m[5],-depth)
   ];
+  if (element === models) {
+    matrix = smoothTrain(matrix,width,height,cx,cy);
+    if (!matrix) return;
+    models.hidden = false;
+  }
   element.style.width = width+'px';
   element.style.height = height+'px';
   element.style.transform = 'matrix3d('+matrix.join(',')+')';
@@ -274,6 +337,16 @@ function update({type,targetIndex,worldMatrix}) {
   if (!worldMatrix) {
     if (targetIndex === tracked) {
       tracked = -1;
+      if (active === 0) {
+        // MindAR has already tolerated five misses. Bridge only a brief reacquisition.
+        trainLossTimer = setTimeout(()=>{
+          if (tracked !== -1 || active !== 0) return;
+          resetTrain();
+          models.hidden = true;
+          if (!book.open) enter(-1);
+        },160);
+        return;
+      }
       // Keep the reader open while visitors lower the phone to read.
       if (active === 2) noseWave.hidden = true;
       if (active !== 1 && !book.open) enter(-1);
@@ -281,6 +354,7 @@ function update({type,targetIndex,worldMatrix}) {
     return;
   }
   tracked = targetIndex;
+  if (targetIndex === 0) clearTimeout(trainLossTimer);
   enter(stations[targetIndex]);
   if (active === 0) project(models, worldMatrix, dimensions[targetIndex]);
   if (active === 2) {
@@ -393,6 +467,7 @@ start.onclick = async () => {
 };
 window.addEventListener('pagehide',()=>{
   ready = false;
+  resetTrain();
   controller?.dispose();
   pauseClip();
   photos.stop();
