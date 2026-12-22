@@ -295,6 +295,7 @@ function update({type,targetIndex,worldMatrix}) {
 
 function render(time) {
   if (!ready) return;
+  paintPreview();
   if (active === 1 && !book.open) photos.render(time,false);
   requestAnimationFrame(render);
 }
@@ -324,49 +325,37 @@ photos.prepareForeground();
 
 const nextPaint = () => new Promise(resolve => requestAnimationFrame(resolve));
 
-// MindAR reads video.width/height. Size only the preview, leaving its input intact.
-function fitPreview() {
-  if (!video?.videoWidth || !video.videoHeight) return;
-  const scale = Math.max(feed.clientWidth / video.videoWidth, feed.clientHeight / video.videoHeight);
-  video.style.setProperty('--preview-width', Math.ceil(video.videoWidth * scale) + 'px');
-  video.style.setProperty('--preview-height', Math.ceil(video.videoHeight * scale) + 'px');
+// Never expose the native camera layer. Paint the whole frame first and let
+// object-fit crop it around the same center used for AR projection and capture.
+const preview = byId('preview');
+const previewContext = preview.getContext('2d', {alpha:false});
+let previewTime = -1;
+function paintPreview() {
+  const {videoWidth:w,videoHeight:h,currentTime} = video;
+  if (!w || !h || video.readyState < 2) return false;
+  const scale = Math.min(1,1440 / Math.max(w,h));
+  const width = Math.round(w * scale), height = Math.round(h * scale);
+  if (preview.width !== width || preview.height !== height) {
+    preview.width = width;
+    preview.height = height;
+  } else if (previewTime === currentTime) return true;
+  previewContext.drawImage(video,0,0,width,height);
+  previewTime = currentTime;
+  return true;
 }
-const previewObserver = new ResizeObserver(fitPreview);
 
 async function revealCamera() {
-  document.body.classList.add('revealing');
-  const fadeOut = document.querySelector('main section').getAnimations()
-    .filter(animation => animation.animationName === 'hintOut')
-    .map(animation => animation.finished.catch(() => {}));
-  // Let WebKit present the resized stream before removing the home screen.
-  await nextPaint();
-  if (video.requestVideoFrameCallback) {
-    await new Promise(resolve => {
-      const id = video.requestVideoFrameCallback(() => {
-        clearTimeout(timeout);
-        resolve();
-      });
-      // Some browsers throttle frames behind an opaque cover.
-      const timeout = setTimeout(() => {
-        video.cancelVideoFrameCallback(id);
-        resolve();
-      }, 150);
-    });
+  const deadline = performance.now() + 5000;
+  while (!paintPreview()) {
+    if (performance.now() > deadline) throw new Error('preview_timeout');
+    await nextPaint();
   }
-  await nextPaint();
-  await Promise.all(fadeOut);
-  fitPreview();
-  document.body.classList.remove('opening','revealing');
-  document.body.classList.add('live','scanning');
   start.hidden = true;
-  hint.textContent = '正在載入三張展圖…';
-  // Resume continuous detection once the camera has faded in.
-  await Promise.all(feed.getAnimations({subtree:true}).map(a => a.finished.catch(() => {})));
+  document.body.classList.add('live','scanning');
 }
 
 start.onclick = async () => {
   start.disabled = true;
-  document.body.classList.add('opening');
   hint.textContent = '正在開啟後鏡頭…';
   try {
     if (!await photos.openTestCamera()) throw new Error('camera_unavailable');
@@ -375,9 +364,6 @@ start.onclick = async () => {
     const ratio = Math.min(1,960/Math.max(video.videoWidth,video.videoHeight));
     video.width = Math.round(video.videoWidth*ratio);
     video.height = Math.round(video.videoHeight*ratio);
-    fitPreview();
-    video.addEventListener('resize',fitPreview);
-    previewObserver.observe(feed);
     await nextPaint();
     const [{Controller},buffer] = await prepareTracker();
     controller = new Controller({inputWidth:video.width,inputHeight:video.height,maxTrack:1,
@@ -399,7 +385,7 @@ start.onclick = async () => {
     controller?.dispose();
     hint.textContent = error.name === 'NotAllowedError' ? '請允許瀏覽器使用相機' :
       video ? '辨識載入失敗，請確認網路及 WebGL 後重試' : '無法開啟後鏡頭，請使用手機瀏覽器';
-    document.body.classList.remove('opening','revealing','live','scanning');
+    document.body.classList.remove('live','scanning');
     start.hidden = false;
     start.disabled = false;
     start.textContent = '重試';
@@ -407,8 +393,6 @@ start.onclick = async () => {
 };
 window.addEventListener('pagehide',()=>{
   ready = false;
-  previewObserver.disconnect();
-  video?.removeEventListener('resize',fitPreview);
   controller?.dispose();
   pauseClip();
   photos.stop();
