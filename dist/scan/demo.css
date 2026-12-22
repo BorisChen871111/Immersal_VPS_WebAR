@@ -1,7 +1,12 @@
 [hidden]{display:none!important}
 body{overflow:hidden;background:#fffaf3;text-align:center}
-#feed{opacity:0;overflow:hidden}
-.live #feed{opacity:1}
+#feed{position:fixed;overflow:hidden;height:100dvh!important;pointer-events:none}
+#feed>video{
+  width:var(--preview-width,100%)!important;height:var(--preview-height,100%)!important;
+  inset:50% auto auto 50%;transform:translate(-50%,-50%);max-width:none;max-height:none;object-fit:cover
+}
+#feed::after{content:"";position:absolute;inset:0;background:#fffaf3}
+.live #feed::after{opacity:0}
 @media(prefers-reduced-motion:no-preference){
   .opening header,.opening footer{animation:scanIn 240ms ease-in reverse both}
   .opening main::after{content:"";height:1.5em;order:1}
@@ -9,7 +14,7 @@ body{overflow:hidden;background:#fffaf3;text-align:center}
   .opening section{position:absolute;inset:50% 0 auto;transform:translateY(-50%);animation:scanIn 200ms ease-out 200ms both}
   .opening section::before{content:"";display:block;width:24px;height:24px;margin:0 auto 12px;border:3px solid #c6460d33;border-top-color:#c6460d;border-radius:50%;animation:spin .8s linear infinite}
   .opening.revealing section{animation:hintOut 160ms ease-in both}
-  .live #feed{animation:scanIn 450ms ease-in-out}
+  .live #feed::after{animation:scanIn 450ms ease-in-out reverse both}
   .live.scanning header,.live.scanning #scanIcon{animation:scanIn 320ms ease-out 100ms both}
 }
 @keyframes spin{to{transform:rotate(360deg)}}

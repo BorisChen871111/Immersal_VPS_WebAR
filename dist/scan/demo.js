@@ -324,6 +324,15 @@ photos.prepareForeground();
 
 const nextPaint = () => new Promise(resolve => requestAnimationFrame(resolve));
 
+// MindAR reads video.width/height. Size only the preview, leaving its input intact.
+function fitPreview() {
+  if (!video?.videoWidth || !video.videoHeight) return;
+  const scale = Math.max(feed.clientWidth / video.videoWidth, feed.clientHeight / video.videoHeight);
+  video.style.setProperty('--preview-width', Math.ceil(video.videoWidth * scale) + 'px');
+  video.style.setProperty('--preview-height', Math.ceil(video.videoHeight * scale) + 'px');
+}
+const previewObserver = new ResizeObserver(fitPreview);
+
 async function revealCamera() {
   document.body.classList.add('revealing');
   const fadeOut = document.querySelector('main section').getAnimations()
@@ -337,7 +346,7 @@ async function revealCamera() {
         clearTimeout(timeout);
         resolve();
       });
-      // Some browsers throttle frames while the feed is transparent.
+      // Some browsers throttle frames behind an opaque cover.
       const timeout = setTimeout(() => {
         video.cancelVideoFrameCallback(id);
         resolve();
@@ -346,12 +355,13 @@ async function revealCamera() {
   }
   await nextPaint();
   await Promise.all(fadeOut);
+  fitPreview();
   document.body.classList.remove('opening','revealing');
   document.body.classList.add('live','scanning');
   start.hidden = true;
   hint.textContent = '正在載入三張展圖…';
   // Resume continuous detection once the camera has faded in.
-  await Promise.all(document.getElementById('feed').getAnimations().map(a => a.finished.catch(() => {})));
+  await Promise.all(feed.getAnimations({subtree:true}).map(a => a.finished.catch(() => {})));
 }
 
 start.onclick = async () => {
@@ -365,6 +375,9 @@ start.onclick = async () => {
     const ratio = Math.min(1,960/Math.max(video.videoWidth,video.videoHeight));
     video.width = Math.round(video.videoWidth*ratio);
     video.height = Math.round(video.videoHeight*ratio);
+    fitPreview();
+    video.addEventListener('resize',fitPreview);
+    previewObserver.observe(feed);
     await nextPaint();
     const [{Controller},buffer] = await prepareTracker();
     controller = new Controller({inputWidth:video.width,inputHeight:video.height,maxTrack:1,
@@ -394,6 +407,8 @@ start.onclick = async () => {
 };
 window.addEventListener('pagehide',()=>{
   ready = false;
+  previewObserver.disconnect();
+  video?.removeEventListener('resize',fitPreview);
   controller?.dispose();
   pauseClip();
   photos.stop();
