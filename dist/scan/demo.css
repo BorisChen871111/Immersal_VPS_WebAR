@@ -15,7 +15,10 @@ body:not(.live){color:#362f29}
 body:not(.live) main{padding-block:max(var(--top),var(--bottom));gap:clamp(12px,3dvh,28px)}
 body:not(.live) footer{position:static}
 .museum{display:block;margin:auto;width:min(85vw,520px);max-height:42dvh;object-fit:contain}
-#start{background:#c6460d;border:0;color:white;border-radius:32px}
+#start{background:#c6460d;border:0;color:white;border-radius:32px;font-size:18px;font-weight:400;letter-spacing:.06em}
+@media(min-height:501px){
+  body:not(.live) #hint{font-size:clamp(17px,5.4vw,21px);letter-spacing:.03em}
+}
 #takePhoto{min-width:0;background:transparent;border:0;padding:0}
 #takePhoto img{display:block;width:100%}
 
@@ -44,7 +47,7 @@ footer button{min-width:110px}
 #showcase button{
   position:relative;padding:0 15% 0 4%;border:0;min-height:0;border-radius:0;
   background:transparent var(--button-art,none) center/100% 100% no-repeat;
-  font-size:3.95cqw;line-height:1.1;font-weight:700;color:white;white-space:nowrap;
+  font-size:3.95cqw;line-height:1.1;font-weight:400;color:white;white-space:nowrap;
 }
 #showcase button::after{content:'';position:absolute;inset:-2cqw 0}
 #showcase button[aria-pressed=true]{color:#ffbb70;box-shadow:0 0 0 .45cqw #ff872a}

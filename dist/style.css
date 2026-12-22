@@ -1,4 +1,11 @@
-:root { color-scheme: dark; font-family: system-ui, sans-serif; color: #f6f6f0; background: #0d171d; }
+/* Huninn by justfont, subset for this UI. License in fonts/OFL.txt. */
+@font-face {
+  font-family: Huninn;
+  src: url("./fonts/huninn-ui.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+:root { color-scheme: dark; font-family: Huninn, system-ui, sans-serif; color: #f6f6f0; background: #0d171d; }
 * { box-sizing: border-box; }
 body { margin: 0; }
 main { width: min(65rem, 100%); margin: auto; padding: clamp(1rem, 4vw, 3rem); }
@@ -7,7 +14,7 @@ h1 { margin: 0 0 1.35rem; font-size: clamp(2rem, 6vw, 3.6rem); letter-spacing: -
 nav, .choices, .controls { display: flex; flex-wrap: wrap; gap: .6rem; }
 nav { margin-bottom: .85rem; }
 .controls { margin-top: 1rem; justify-content: space-between; }
-button, a, input { font: inherit; }
+button, a, input, select, textarea { font: inherit; }
 button, nav a, #download { border: 1px solid #53616a; border-radius: .65rem; padding: .65rem .85rem; color: inherit; background: #182730; cursor: pointer; text-decoration: none; min-height: 44px; }
 button:disabled { opacity: .5; cursor: default; }
 [aria-current], [aria-pressed="true"] { border-color: #ffac79; color: #ffbc94; }
