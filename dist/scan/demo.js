@@ -312,7 +312,6 @@ function prepareTracker() {
 }
 
 prepareTracker().then(() => {
-  photos.prepareFace();
   // Warm the browser cache only after the tracking data is ready.
   const preload = document.createElement('link');
   preload.rel = 'preload';
@@ -323,34 +322,59 @@ prepareTracker().then(() => {
 }).catch(() => { /* Retry on camera start. */ });
 photos.prepareForeground();
 
+const nextPaint = () => new Promise(resolve => requestAnimationFrame(resolve));
+
+async function revealCamera() {
+  // Let WebKit present the resized stream before removing the home screen.
+  await nextPaint();
+  if (video.requestVideoFrameCallback) {
+    await new Promise(resolve => {
+      const id = video.requestVideoFrameCallback(() => {
+        clearTimeout(timeout);
+        resolve();
+      });
+      // Some browsers throttle frames while the feed is transparent.
+      const timeout = setTimeout(() => {
+        video.cancelVideoFrameCallback(id);
+        resolve();
+      }, 150);
+    });
+  }
+  await nextPaint();
+  document.body.classList.add('live','scanning');
+  start.hidden = true;
+  hint.textContent = '正在載入三張展圖…';
+  // Avoid blocking the transition with synchronous WebGL setup.
+  await Promise.all(document.getElementById('feed').getAnimations().map(a => a.finished.catch(() => {})));
+}
+
 start.onclick = async () => {
   start.disabled = true;
   hint.textContent = '正在開啟後鏡頭…';
   try {
     if (!await photos.openTestCamera()) return;
     video = photos.getCameraVideo();
-    document.body.classList.add('live','scanning');
-    start.hidden = true;
-    hint.textContent = '正在載入三張展圖…';
-    const [{Controller},buffer] = await prepareTracker();
     const ratio = Math.min(1,960/Math.max(video.videoWidth,video.videoHeight));
     video.width = Math.round(video.videoWidth*ratio);
     video.height = Math.round(video.videoHeight*ratio);
+    await revealCamera();
+    const [{Controller},buffer] = await prepareTracker();
     controller = new Controller({inputWidth:video.width,inputHeight:video.height,maxTrack:1,
       warmupTolerance:1,missTolerance:5,onUpdate:update});
+    await nextPaint();
     dimensions = controller.addImageTargetsFromBuffer(buffer).dimensions;
-    controller.dummyRun(video);
+    await nextPaint();
     controller.processVideo(video);
     trackerTask = null;
-    photos.prepareFace();
     ready = true;
+    setTimeout(() => { if (ready) photos.prepareFace(); }, 800);
     hint.textContent = scanHint;
     requestAnimationFrame(render);
   } catch (error) {
     controller?.dispose();
     hint.textContent = error.name === 'NotAllowedError' ? '請允許瀏覽器使用相機' :
       video ? '辨識載入失敗，請確認網路及 WebGL 後重試' : '無法開啟後鏡頭，請使用手機瀏覽器';
-    document.body.classList.remove('scanning');
+    document.body.classList.remove('live','scanning');
     start.hidden = false;
     start.disabled = false;
     start.textContent = '重試';
