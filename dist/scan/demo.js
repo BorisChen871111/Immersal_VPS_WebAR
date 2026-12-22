@@ -1,4 +1,4 @@
-import {setupZonePhotos} from '../js/zone-photos.js?v=16';
+import {setupZonePhotos} from '../js/zone-photos.js?v=17';
 
 import {prepareMatte} from './photo-matte.js?v=2';
 

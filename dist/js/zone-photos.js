@@ -1,4 +1,4 @@
-import { createZoneFace, createForeground } from './zone-face.js?v=11';
+import { createZoneFace, createForeground } from './zone-face.js?v=12';
 
 export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, createPortrait, prepareMatte }) {
   const ui = id => document.getElementById(id);
@@ -160,10 +160,12 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
   }
 
   function drawForeground(ctx = paint) {
-    const clearance = shutterIcon
-      ? (overlay.getBoundingClientRect().bottom - shutterIcon.getBoundingClientRect().top) * ctx.canvas.height / feed.clientHeight
+    const showPrompt = finishing && !finishing.hidden;
+    const control = showPrompt ? finishing : shutterIcon;
+    const clearance = control
+      ? (overlay.getBoundingClientRect().bottom - control.getBoundingClientRect().top + (showPrompt ? 5 : 0)) * ctx.canvas.height / feed.clientHeight
       : 0;
-    foreground?.(ctx, clearance);
+    foreground?.(ctx, clearance, showPrompt);
   }
 
   function drawFace(time) {

@@ -11,12 +11,12 @@ async function loadImage(name) {
 
 export async function createForeground() {
   const [shovel,mound] = await Promise.all([loadImage('shovel.webp'),loadImage('mound.webp')]);
-  const draw = (ctx,clearance) => {
+  const draw = (ctx,clearance,reserveFullGap = false) => {
     const {width:w,height:h} = ctx.canvas;
     const moundWidth = Math.min(w*1.04,h*.58);
     const moundHeight = moundWidth*mound.height/mound.width;
     // The lower quarter of the mound artwork is clear of lettering.
-    const bottom = h - Math.max(0,clearance - moundHeight*.25);
+    const bottom = h - (reserveFullGap ? clearance : Math.max(0,clearance - moundHeight*.25));
     const shovelHeight = Math.min(h*.41,w*.78);
     const shovelWidth = shovelHeight*shovel.width/shovel.height;
     ctx.drawImage(shovel,w*.5-shovelWidth*.77,bottom-moundHeight*.78-shovelHeight,shovelWidth,shovelHeight);
