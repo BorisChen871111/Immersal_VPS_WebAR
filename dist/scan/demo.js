@@ -172,7 +172,7 @@ const trainView = byId('trainView');
 const retryTrain = byId('retryTrain');
 let viewer, viewerTask, selection;
 function prepareViewer() {
-  return viewerTask ??= import('./train-view.js?v=3').then(({createTrainView})=>{
+  return viewerTask ??= import('./train-view.js?v=4').then(({createTrainView})=>{
     viewer = createTrainView(byId('trainCanvas'),()=>!!trainPress);
     return viewer;
   }).catch(error=>{viewerTask=null;throw error;});
@@ -226,7 +226,8 @@ function trainAt(event) {
   if (Math.abs(det)<1e-9) return null;
   const u=(c*e-b*f)/det;
   const v=(a*f-c*d)/det - (models.offsetHeight-showcase.offsetHeight)/2;
-  const pad=showcase.offsetWidth*.024;
+  // Extend the touch target into the gap, stopping short of the next button.
+  const pad=showcase.offsetWidth*(event.pointerType==='touch' ? .030 : .024);
   return [...showcase.children].find(button=>
     Math.abs(u-button.offsetLeft-button.offsetWidth/2)<=button.offsetWidth/2+pad &&
     Math.abs(v-button.offsetTop-button.offsetHeight/2)<=button.offsetHeight/2+pad);
@@ -238,20 +239,27 @@ document.addEventListener('pointerdown',event=>{
   if (!event.isPrimary || event.button !== 0 || active !== 0 || models.hidden || book.open) return;
   const button = trainAt(event);
   if (!button) return;
-  trainPress = {button,origin:button.getBoundingClientRect(),id:event.pointerId,x:event.clientX,y:event.clientY};
+  trainPress = {button,origin:button.getBoundingClientRect(),id:event.pointerId,
+    x:event.clientX,y:event.clientY,slop:event.pointerType==='touch' ? 16 : 9};
 },true);
 function movedFromButton(press,event) {
-  return Math.hypot(event.clientX-press.x,event.clientY-press.y)>9;
+  return Math.hypot(event.clientX-press.x,event.clientY-press.y)>press.slop;
 }
 document.addEventListener('pointermove',event=>{
   // Once a tap becomes a drag, returning to the start must not switch models.
   if (trainPress?.id === event.pointerId && movedFromButton(trainPress,event)) trainPress=null;
 },true);
-document.addEventListener('pointercancel',()=>{trainPress=null;},true);
+function cancelTrainPress(event) {
+  if (event.pointerId === trainPress?.id) trainPress=null;
+}
+document.addEventListener('pointercancel',cancelTrainPress,true);
+document.addEventListener('lostpointercapture',cancelTrainPress,true);
+window.addEventListener('blur',()=>{trainPress=null;});
 document.addEventListener('pointerup',event=>{
   const press = trainPress;
+  if (!press || press.id !== event.pointerId) return;
   trainPress = null;
-  if (!press || press.id !== event.pointerId || movedFromButton(press,event)) return;
+  if (movedFromButton(press,event)) return;
   openTrain(press.button,press.origin);
 },true);
 for (const button of showcase.children) {
@@ -263,6 +271,7 @@ for (const button of showcase.children) {
 byId('closeTrain').onclick = ()=>trainView.close();
 retryTrain.onclick = ()=>showTrain(selection.button,selection.origin);
 trainView.onclose = ()=>{
+  trainPress = null;
   selection?.button.setAttribute('aria-pressed','false');
   selection = null;
   document.body.classList.remove('viewing-train');

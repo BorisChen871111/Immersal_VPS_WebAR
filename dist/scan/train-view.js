@@ -60,7 +60,11 @@ export function createTrainView(canvas, isButtonTap) {
   }
   new ResizeObserver(resize).observe(canvas);
   canvas.addEventListener('webglcontextrestored',invalidate);
-  document.addEventListener('visibilitychange',()=>{if (!document.hidden) invalidate();});
+  document.addEventListener('visibilitychange',()=>{
+    touches.clear();
+    if (!document.hidden) invalidate();
+  });
+  window.addEventListener('blur',()=>touches.clear());
   function clear() {
     touches.clear();
     animation?.cancel();
@@ -115,13 +119,20 @@ export function createTrainView(canvas, isButtonTap) {
     return Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
   }
   canvas.onpointerdown=e=>{
+    // A new primary contact starts a fresh gesture, even after an interrupted pinch.
+    if (e.isPrimary) touches.clear();
     if (!model || touches.size>=2) return;
     canvas.setPointerCapture(e.pointerId);
     touches.set(e.pointerId,e);
   };
   canvas.onpointermove=e=>{
     const prev=touches.get(e.pointerId);
-    if (!prev || isButtonTap()) return;
+    if (!prev) return;
+    if (isButtonTap()) {
+      // Keep an up-to-date pinch origin during the tap tolerance window.
+      touches.set(e.pointerId,e);
+      return;
+    }
     const before=touches.size===2 && span();
     touches.set(e.pointerId,e);
     if (before) magnify(span()/before);

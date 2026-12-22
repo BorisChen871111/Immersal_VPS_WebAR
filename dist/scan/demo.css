@@ -122,7 +122,7 @@ main{width:100%;padding-inline:var(--side)}
 }
 #trainView::backdrop{background:transparent}
 body.viewing-train main{visibility:hidden}
-#showcase{touch-action:none;-webkit-user-select:none;user-select:none}
+#showcase,#trainView{touch-action:none;-webkit-user-select:none;user-select:none}
 #trainView[aria-busy="true"]::before{
   content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-16px;
   border:3px solid #ffffff99;border-top-color:#c6460d;border-radius:50%;animation:spin .8s linear infinite
