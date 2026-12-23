@@ -300,15 +300,18 @@ async function readAsset(path,priority='auto') {
   return response;
 }
 
-function canPrefetch() {
+function canPrefetch(inExhibit=false) {
   const link = navigator.connection;
-  return !document.hidden && !link?.saveData && !['slow-2g','2g','3g'].includes(link?.effectiveType);
+  return !document.hidden && !link?.saveData && !['slow-2g','2g'].includes(link?.effectiveType) &&
+    (inExhibit || link?.effectiveType!=='3g');
 }
 
 // Share an in-flight download with a tap. Only the chosen train is parsed by Three.js.
 const downloading = new Map();
 function trainBytes(button,priority='high') {
-  const path = './scan/trains/'+button.dataset.model+'.glb?v=1';
+  const id = button.dataset.model;
+  const version = id==='thsr700' || id==='shell' ? 2 : 1;
+  const path = './scan/trains/'+id+'.glb?v='+version;
   if (!downloading.has(path)) {
     downloading.set(path,readAsset(path,priority).then(r=>r.arrayBuffer())
       .finally(()=>downloading.delete(path)));
@@ -320,13 +323,13 @@ const warmed = new Set();
 let warming = false;
 document.addEventListener('visibilitychange',()=>{if (!document.hidden) warmTrains();});
 async function warmTrains() {
-  if (warming || active!==0 || !canPrefetch() || book.open) return;
+  if (warming || active!==0 || !canPrefetch(true) || book.open) return;
   warming = true;
   try {
     if (!await localAssets) return;
     for (const button of showcase.children) {
       if (warmed.has(button)) continue;
-      if (active!==0 || book.open || !canPrefetch() || trainView.hasAttribute('aria-busy')) return;
+      if (active!==0 || book.open || !canPrefetch(true) || trainView.hasAttribute('aria-busy')) return;
       await trainBytes(button,'low');
       warmed.add(button);
       await new Promise(resolve=>setTimeout(resolve,180));
