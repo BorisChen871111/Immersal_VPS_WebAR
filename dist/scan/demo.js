@@ -6,7 +6,7 @@ const byId = id => document.getElementById(id);
 const feed = byId('feed');
 const photos = setupZonePhotos({
   feed, testMode:true,
-  createPortrait:async () => (await import('./portrait.js?v=7')).createPortrait(),
+  createPortrait:async () => (await import('./portrait.js?v=8')).createPortrait(),
   prepareMatte:new URLSearchParams(location.search).get('photo') === 'standard' ? null : prepareMatte,
   shutterIcon:byId('takePhoto').querySelector('img')
 });
@@ -14,7 +14,7 @@ const start = byId('start');
 const models = byId('models');
 const noseWave = byId('noseWave');
 const wave = noseWave.querySelector('img');
-const waveURL = './scan/nose/wave.webp?v=1';
+const waveURL = './scan/nose/wave-ui.webp';
 const playNose = byId('playNose');
 const clips = [
   ['進入隧道','entry'], ['波向前傳','travel'], ['隧道出口','exit']
@@ -54,7 +54,8 @@ function makeGuide(title, folder, count, videos = []) {
     const card = new Image();
     card.alt = title + ' 第 ' + (i+1) + ' 頁';
     card.draggable = false;
-    card.dataset.src = './scan/' + folder + '/cards/' + String(i+1).padStart(2,'0') + '.png';
+    card.decoding = 'async';
+    card.dataset.src = './scan/' + folder + '/cards/' + String(i+1).padStart(2,'0') + '.webp';
     const leaf = document.createElement('div');
     leaf.className = 'leaf';
     leaf.append(card);
@@ -145,6 +146,7 @@ book.onclose = () => {
   turning = false;
   pages.replaceChildren();
   if (active !== 1 && tracked === -1) enter(-1);
+  else if (active === 0) setTimeout(warmTrains,350);
 };
 book.onkeydown = e => {
   if (e.key === 'ArrowLeft') showCard(current-1);
@@ -185,12 +187,14 @@ async function showTrain(button,origin) {
   try {
     const [view,bytes] = await Promise.all([
       prepareViewer(),
-      readAsset('./scan/trains/'+button.dataset.model+'.glb?v=1').then(r=>r.arrayBuffer())
+      trainBytes(button)
     ]);
     if (selection !== request) return;
     await view.show(bytes,origin,()=>selection === request && trainView.open);
     if (selection !== request) return;
     trainView.classList.add('displaying');
+    warmed.add(button);
+    setTimeout(warmTrains,750);
   } catch (error) {
     if (selection !== request) return;
     console.warn('Train preview failed',error);
@@ -205,6 +209,7 @@ function openTrain(button,origin) {
   selection?.button.setAttribute('aria-pressed','false');
   viewer?.clear();
   trainView.classList.remove('displaying');
+  setTimeout(warmTrains,350);
   button.setAttribute('aria-pressed','true');
   trainView.setAttribute('aria-label',button.textContent);
   if (!trainView.open) trainView.showModal();
@@ -285,14 +290,49 @@ const localAssets = (async () => {
   try { return await caches.open('museum-scan-v1'); }
   catch { return null; }
 })();
-async function readAsset(path) {
+async function readAsset(path,priority='auto') {
   const cache = await localAssets;
   const saved = await cache?.match(path).catch(() => null);
   if (saved) return saved;
-  const response = await fetch(path);
+  const response = await fetch(path,{priority});
   if (!response.ok) throw new Error(path);
   cache?.put(path, response.clone()).catch(() => {});
   return response;
+}
+
+function canPrefetch() {
+  const link = navigator.connection;
+  return !document.hidden && !link?.saveData && !['slow-2g','2g','3g'].includes(link?.effectiveType);
+}
+
+// Share an in-flight download with a tap. Only the chosen train is parsed by Three.js.
+const downloading = new Map();
+function trainBytes(button,priority='high') {
+  const path = './scan/trains/'+button.dataset.model+'.glb?v=1';
+  if (!downloading.has(path)) {
+    downloading.set(path,readAsset(path,priority).then(r=>r.arrayBuffer())
+      .finally(()=>downloading.delete(path)));
+  }
+  return downloading.get(path);
+}
+
+const warmed = new Set();
+let warming = false;
+document.addEventListener('visibilitychange',()=>{if (!document.hidden) warmTrains();});
+async function warmTrains() {
+  if (warming || active!==0 || !canPrefetch() || book.open) return;
+  warming = true;
+  try {
+    if (!await localAssets) return;
+    for (const button of showcase.children) {
+      if (warmed.has(button)) continue;
+      if (active!==0 || book.open || !canPrefetch() || trainView.hasAttribute('aria-busy')) return;
+      await trainBytes(button,'low');
+      warmed.add(button);
+      await new Promise(resolve=>setTimeout(resolve,180));
+    }
+  } catch { /* A tap will retry on demand. */ }
+  finally { warming = false; }
 }
 
 async function prepareArtwork(property, path) {
@@ -309,7 +349,7 @@ async function prepareArtwork(property, path) {
 }
 
 const trainArt = [
-  prepareArtwork('--case-art','./scan/train-case.png?v=ffe7a0cbb9d4'),
+  prepareArtwork('--case-art','./scan/train-case-ui.webp'),
   prepareArtwork('--button-art','./scan/train-button.png?v=c68201600d9c')
 ];
 window.addEventListener('pagehide', () => {
@@ -323,7 +363,11 @@ wave.onerror = () => {
 function enter(index) {
   if (index === active) return;
   if (active === 0) resetTrain();
-  if (index === 0) prepareViewer().catch(()=>{});
+  if (index === 0) {
+    prepareViewer().catch(()=>{});
+    setTimeout(warmTrains,350);
+  }
+  if (index === 1) photos.prepareFace();
   if (book.open) { pauseClip(); book.close(); }
   const selected = guides[index];
   guide.hidden = !selected;
@@ -480,8 +524,10 @@ function update({type,targetIndex,worldMatrix}) {
 
 function render(time) {
   if (!ready) return;
-  paintPreview();
-  if (active === 1 && !book.open) photos.render(time,false);
+  if (!book.open && !byId('photoResult').open) {
+    paintPreview();
+    if (active === 1) photos.render(time,false);
+  }
   requestAnimationFrame(render);
 }
 
@@ -497,15 +543,7 @@ function prepareTracker() {
   });
 }
 
-prepareTracker().then(() => {
-  // Warm the browser cache only after the tracking data is ready.
-  const preload = document.createElement('link');
-  preload.rel = 'preload';
-  preload.as = 'image';
-  preload.fetchPriority = 'low';
-  preload.href = waveURL;
-  document.head.append(preload);
-}).catch(() => { /* Retry on camera start. */ });
+prepareTracker().catch(() => { /* Retry on camera start. */ });
 photos.prepareForeground();
 
 const nextPaint = () => new Promise(resolve => requestAnimationFrame(resolve));
@@ -562,8 +600,17 @@ start.onclick = async () => {
     controller.processVideo(video);
     trackerTask = null;
     ready = true;
-    // Keep photo assets warm without competing with the first scan frames.
-    setTimeout(() => { if (ready) photos.prepareFace(); }, 2000);
+    // Speculative downloads wait until the camera is live and the visitor
+    // has not yet selected an exhibit. Do not initialize unused ML pipelines.
+    setTimeout(()=>{
+      if (!ready || active!==-1 || !canPrefetch()) return;
+      const preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'image';
+      preload.fetchPriority = 'low';
+      preload.href = waveURL;
+      document.head.append(preload);
+    },1500);
     hint.textContent = scanHint;
     requestAnimationFrame(render);
   } catch (error) {

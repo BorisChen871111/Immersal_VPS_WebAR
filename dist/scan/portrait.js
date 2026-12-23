@@ -39,7 +39,7 @@ async function workerDetector() {
 
 export async function createPortrait() {
   const background = new Image();
-  background.src = new URL('./groundwork/background.png?v=2',import.meta.url);
+  background.src = new URL('./groundwork/background-ui.webp',import.meta.url);
 
   const input = surface(256), mask = surface(256);
   const pixels = mask.createImageData(256,256);
