@@ -1,0 +1,46 @@
+{
+  "id": "08",
+  "title": "鋼軌內部傷損｜台灣高鐵探索館 WebAR",
+  "header": "台灣高鐵探索館｜鋼軌探傷 WebAR",
+  "footerNote": "高鐵探傷車採用 0°/37°/45°/70° 多角度探頭檢測軌頭核傷與軌腰裂紋",
+  "assets": {
+    "models": {
+      "rail": "assets/models/steel_rail_60kg.glb",
+      "flaws": "assets/models/internal_flaws.glb"
+    },
+    "audio": {
+      "click": "assets/audio/click.wav",
+      "scan": "assets/audio/scan.wav",
+      "alert": "assets/audio/alert.wav",
+      "success": "assets/audio/success.wav"
+    }
+  },
+  "tabs": [
+    "01 X-Ray透視",
+    "02 超音波掃描",
+    "03 回波比對",
+    "04 判讀護照"
+  ],
+  "steps": [
+    {
+      "eyebrow": "STEP 01 / X-Ray 透視鋼軌內部",
+      "title": "鋼軌外觀光滑，內部也可能藏有傷損",
+      "desc": "反覆載重與應力可能使軌頭產生「橫向核傷」或軌腰出現內部裂紋，單靠目視無法察覺。"
+    },
+    {
+      "eyebrow": "STEP 02 / 手持多角度超音波探傷",
+      "title": "拖動探頭沿鋼軌縱向滑動掃描",
+      "desc": "藍色 0° 垂直波偵測軌底與水平裂紋；橘色 70° 斜射波專門偵測軌頭橫向核傷。試著滑向右側 B 待查里程段！"
+    },
+    {
+      "eyebrow": "STEP 03 / 回波能量與底波衰減判讀",
+      "title": "比較 A / B 里程段回波波形",
+      "desc": "內部缺陷反射部分聲波能量時，會提前出現異常中途回波，同時到達軌底的底部回波明顯衰減變矮。"
+    },
+    {
+      "eyebrow": "STEP 04 / 檢測與專業判讀",
+      "title": "已解鎖「軌道探傷專家」認證章！",
+      "desc": "外觀正常 ≠ 內部無傷損。透過日常目視、多角度超音波探查與人工手持複測判讀，三道防線守護行車安全。"
+    }
+  ]
+}

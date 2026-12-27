@@ -1,0 +1,60 @@
+{
+  "id": "06",
+  "title": "橋梁盤式支承墊｜台灣高鐵探索館 WebAR",
+  "header": "台灣高鐵探索館｜橋梁支承墊 WebAR",
+  "footerNote": "盤式支承墊負責承重與容許變形；高程調整須依工程團隊評估執行",
+  "assets": {
+    "models": {
+      "potBase": "assets/models/pot_base.glb",
+      "elastomer": "assets/models/elastomer_disc.glb",
+      "pistonPtfe": "assets/models/piston_ptfe.glb",
+      "boxGirder": "assets/models/box_girder_top.glb"
+    },
+    "audio": {
+      "click": "assets/audio/click.wav",
+      "success": "assets/audio/success.wav"
+    }
+  },
+  "tabs": [
+    "01 爆炸透視",
+    "02 結構功能",
+    "03 地層沉降",
+    "04 維護護照"
+  ],
+  "steps": [
+    {
+      "eyebrow": "STEP 01 / 剖面與構造拆解",
+      "title": "鋼盆、合成橡膠盤與 PTFE 滑動層",
+      "desc": "拖動下方滑桿在 3D 空間中垂直拆解支承墊，觀察鋼盆如何包覆橘色合成橡膠盤與藍色 PTFE 滑動層。"
+    },
+    {
+      "eyebrow": "STEP 02 / 結構力學互動",
+      "title": "支承墊三種力學功能",
+      "desc": "切換下方模式，觀察垂直承重、容許梁端轉動與滑動型水平位移。"
+    },
+    {
+      "eyebrow": "STEP 03 / 地層變化互動觀察",
+      "title": "中墩高程變化時，簡支梁接縫產生折角",
+      "desc": "拖動滑桿模擬中央橋墩發生差異沉降，觀察兩跨簡支箱型梁在接縫處的角變量與軌道坡度變化。"
+    },
+    {
+      "eyebrow": "STEP 04 / 長期監測與工程處置",
+      "title": "已解鎖「橋梁結構守護者」認證章！",
+      "desc": "台灣高鐵透過持續監測地層、橋墩角變量與軌道平順度，必要時由工程團隊執行支承墊頂升加墊或軌道調整。"
+    }
+  ],
+  "modes": {
+    "load": [
+      "垂直承重與應力傳遞",
+      "列車與箱型梁荷重透過鋼製活塞均勻壓向密閉合成橡膠盤（亮橘色高壓狀態），再傳往下部橋墩。"
+    ],
+    "turn": [
+      "容許梁端微幅轉動",
+      "活塞在鋼盆內隨梁端傾轉並保持密合；鋼盆內橡膠盤呈「右側受壓變薄、左側膨脹」的近似流體行為。"
+    ],
+    "move": [
+      "滑動型支承水平位移",
+      "活塞始終穩固限位在鋼盆內不動，僅上部箱型梁與不鏽鋼滑板在藍色 PTFE 滑動層上平順滑移。"
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import {award,renderPassport} from './engineering/passport.js';
 import {setupZonePhotos} from '../js/zone-photos.js?v=18';
 
 import {prepareMatte} from './photo-matte.js?v=2';
@@ -70,7 +71,10 @@ function makeGuide(title, folder, count, videos = []) {
     movie.preload = 'auto';
     movie.dataset.src = './scan/nose/'+file+'.mp4';
     movie.onended = ()=>{
-      if (playing === movie && book.open) showCard(current+1);
+      if (playing === movie && book.open) {
+        award('03');
+        showCard(current+1);
+      }
     };
     leaf.append(movie);
     return leaf;
@@ -107,6 +111,13 @@ function showCard(i, animate = true) {
   pauseClip();
   const old = cards[current];
   const card = loadCard(i);
+  if (active===2 && animate && i>=clips.length) {
+    const image=card.firstChild;
+    if (image.naturalWidth) award('03');
+    else image.addEventListener('load',()=>{
+      if (active===2 && book.open && current===i) award('03');
+    },{once:true});
+  }
   const movie = card.querySelector('video');
   if (movie) movie.currentTime = 0;
   pages.classList.toggle('loading', !movie && !card.firstChild.complete);
@@ -145,7 +156,7 @@ book.onclose = () => {
   for (const animation of pages.getAnimations({subtree:true})) animation.cancel();
   turning = false;
   pages.replaceChildren();
-  if (active !== 1 && tracked === -1) enter(-1);
+  if (active < 3 && active !== 1 && tracked === -1) enter(-1);
   else if (active === 0) setTimeout(warmTrains,350);
 };
 book.onkeydown = e => {
@@ -193,6 +204,7 @@ async function showTrain(button,origin) {
     await view.show(bytes,origin,()=>selection === request && trainView.open);
     if (selection !== request) return;
     trainView.classList.add('displaying');
+    award('02');
     warmed.add(button);
     setTimeout(warmTrains,750);
   } catch (error) {
@@ -363,6 +375,27 @@ wave.onerror = () => {
   if (active === 2 && wave.hasAttribute('src')) hint.textContent = '壓縮波載入失敗，請重新掃描';
 };
 
+const engineeringIds=['04','06','08','09'];
+let experience, dismissed=-1;
+window.engineerSession={
+  complete(child,id){
+    if (child===experience?.contentWindow && id===engineeringIds[active-3]) return award(id);
+  },
+  render:renderPassport,
+  camera(child){
+    if (child===experience?.contentWindow) return video.srcObject.clone();
+  },
+  exit(child){
+    if (child!==experience?.contentWindow) return;
+    dismissed=tracked;
+    enter(-1);
+  }
+};
+const result=byId('photoResult');
+new MutationObserver(()=>{
+  if (result.open && active===1) award('01');
+}).observe(result,{attributes:true,attributeFilter:['open']});
+
 function enter(index) {
   if (index === active) return;
   if (active === 0) resetTrain();
@@ -384,6 +417,15 @@ function enter(index) {
   document.body.classList.toggle('shooting-zone',index === 1);
   document.body.classList.toggle('scanning',index === -1);
   active = index;
+  experience?.remove();
+  experience=null;
+  if (index>=3) {
+    experience=document.createElement('iframe');
+    experience.id='experience';
+    experience.title='高鐵小小工程師 · '+engineeringIds[index-3];
+    experience.src='./scan/engineering/'+engineeringIds[index-3]+'/index.html';
+    document.body.append(experience);
+  }
   models.hidden = true; // Show only after the first valid projection.
   noseWave.hidden = index !== 2;
   if (index === 2) {
@@ -487,14 +529,16 @@ function project(element, m, [width,height]) {
 }
 
 // Full plates first, then a door detail, the construction site and a smaller train nose.
-const stations = [0,1,2,2,1,2];
-let tracked = -1;
+const stations = [0,1,2,2,1,2,3,4,5,6];
+let tracked = -1, candidate = -1, sightings = 0;
 function update({type,targetIndex,worldMatrix}) {
   if (type !== 'updateMatrix') return;
   if (trainView.open && targetIndex !== 0) return;
   if (!worldMatrix) {
+    if (candidate===targetIndex) candidate=-1;
     if (targetIndex === tracked) {
       tracked = -1;
+      dismissed = -1;
       if (active === 0) {
         // MindAR has already tolerated five misses. Bridge only a brief reacquisition.
         trainLossTimer = setTimeout(()=>{
@@ -507,10 +551,18 @@ function update({type,targetIndex,worldMatrix}) {
       }
       // Keep the reader open while visitors lower the phone to read.
       if (active === 2) noseWave.hidden = true;
-      if (active !== 1 && !book.open) enter(-1);
+      if (active < 3 && active !== 1 && !book.open) enter(-1);
     }
     return;
   }
+  if (dismissed===targetIndex) return;
+  // Avoid tearing down a running scene on a transient match during transitions.
+  if (targetIndex!==candidate) {
+    candidate=targetIndex;
+    sightings=0;
+  }
+  if ((active>=3 || stations[targetIndex]>=3) && ++sightings<5) return;
+  dismissed=-1;
   tracked = targetIndex;
   if (targetIndex === 0) clearTimeout(trainLossTimer);
   enter(stations[targetIndex]);
@@ -528,7 +580,7 @@ function update({type,targetIndex,worldMatrix}) {
 function render(time) {
   if (!ready) return;
   if (!book.open && !byId('photoResult').open) {
-    paintPreview();
+    if (active<3) paintPreview();
     if (active === 1) photos.render(time,false);
   }
   requestAnimationFrame(render);
@@ -539,7 +591,7 @@ let trackerTask;
 function prepareTracker() {
   return trackerTask ??= Promise.all([
     import('https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js'),
-    readAsset('./scan/targets.mind?v=c7ab95547f15').then(response => response.arrayBuffer())
+    readAsset('./scan/engineering/seven.mind?v=1').then(response => response.arrayBuffer())
   ]).catch(error => {
     trackerTask = null;
     throw error;

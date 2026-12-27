@@ -9,9 +9,10 @@
 <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/huninn-ui.woff2?v=2" crossorigin>
 <link rel="stylesheet" href="./style.css?v=huninn3">
 <link rel="stylesheet" href="./visit.css?v=9">
-<link rel="stylesheet" href="./scan/demo.css?v=35">
+<link rel="stylesheet" href="./scan/demo.css?v=36">
 <body>
 <div id="feed"><canvas id="preview" aria-hidden="true"></canvas></div>
+<div id="projectionLayer">
 <div id="models" hidden><div id="showcase" role="group" aria-label="世界高速列車">
     <button data-model="ice3" aria-haspopup="dialog" aria-pressed="false">德國 ICE 3</button>
     <button data-model="eurostar" aria-haspopup="dialog" aria-pressed="false">歐洲之星</button>
@@ -23,9 +24,17 @@
 </div>
 <div id="noseWave" hidden><img alt="車鼻與隧道壓縮波動畫" fetchpriority="low">
 </div>
+</div>
 <canvas id="zoneOverlay" hidden></canvas>
 <output id="finishing" hidden>合成照片中…</output>
 <output id="photoCountdown" hidden></output><div id="photoFlash"></div>
+<button id="stampBtn" aria-haspopup="dialog" aria-label="查看高鐵小小工程師成就">🏅 <b id="stampCount">0/7</b></button>
+<dialog id="passportModal" aria-labelledby="stampTitle">
+  <h2 id="stampTitle">高鐵小小工程師</h2>
+  <p></p>
+  <div id="stampGrid"></div>
+  <form method="dialog"><button>繼續體驗 WebAR</button></form>
+</dialog>
 <main>
   <header>
     <img class="museum" src="./scan/groundwork/logo.webp" alt="台灣高鐵探索館">
@@ -59,6 +68,6 @@
   <img id="capturedPhoto" alt="合照">
   <p class="saveHint">長按圖片可下載</p>
 </dialog>
-<script type="module" src="./scan/demo.js?v=38"></script>
+<script type="module" src="./scan/demo.js?v=39"></script>
 </body>
 </html>

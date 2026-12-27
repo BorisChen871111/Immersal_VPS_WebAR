@@ -31,6 +31,8 @@ footer button{min-width:110px}
 .scanning .museum{max-height:24dvh;width:auto;max-width:min(85vw,520px);border-radius:18px;background:#fffaf3e8}
 .live section{align-self:center;background:#081923dd;border-radius:16px;padding:9px 16px;font-size:14px}
 #hint{margin:0}
+#projectionLayer{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#showcase button{pointer-events:auto}
 #models,#noseWave{position:absolute;top:0;left:0;transform-origin:0 0}
 #noseWave{pointer-events:none}
 /* Visible artwork spans x=254..1621 of 1920. At 165% height it fills 90% of the 3:1 plate. */
@@ -134,3 +136,18 @@ body.viewing-train main{visibility:hidden}
   border:1px solid #ffffff88;border-radius:50%;color:white;background:#10202cdb;font:28px/1 Huninn,sans-serif
 }
 #retryTrain{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:24px}
+#stampBtn{position:fixed;top:var(--top);left:var(--side);padding:0 10px;background:#123544f2;color:#ffbe85;border:1px solid #ffffff4d;border-radius:24px;min-height:44px;font-size:14px;z-index:3}
+.scanning .museum{max-width:min(520px, calc(100vw - 2 * var(--side) - 158px))}
+#passportModal{margin:auto;border:0;border-radius:24px;padding:20px;width:min(420px,94vw);max-height:86dvh;overflow:auto;background:#f8faf9;color:#123544;text-align:left;touch-action:pan-y}
+#passportModal::backdrop{background:#051f31ab}
+#passportModal h2{font-size:21px;margin:0}
+#passportModal p{font-size:14px;color:#46656f;margin:10px 0}
+#stampGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.stamp-item{padding:10px;border-radius:14px;background:white;border:1px dashed #9db4bc;font-size:14px}
+.stamp-item span{display:block;color:#536a73;font-size:13px;margin-top:4px}
+.stamp-item.unlocked{border:1px solid #ff8634;background:#fff6eb}
+.stamp-item.unlocked span{color:#a43e02}
+#passportModal button{width:100%;color:#fff;background:#123544;border-radius:24px}
+#experience{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:10;background:#113644;pointer-events:auto}
+
+#stampGrid .stamp-item:last-child{grid-column:1/-1}

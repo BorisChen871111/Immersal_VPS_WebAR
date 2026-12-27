@@ -1,0 +1,47 @@
+{
+  "id": "09",
+  "title": "整列頂升 12 節車廂｜台灣高鐵探索館 WebAR",
+  "header": "台灣高鐵探索館｜整列頂升 WebAR",
+  "footerNote": "Q 版教學示意，車身比例、四輪頂升平台及移載方式均經簡化。",
+  "assets": {
+    "models": {
+      "leadCar": "assets/models/thsr_700t_lead.glb",
+      "middleCar": "assets/models/thsr_700t_car.glb",
+      "bogie": "assets/models/bogie_unit.glb",
+      "jack": "assets/models/lifting_jack.glb"
+    },
+    "audio": {
+      "click": "assets/audio/click.wav",
+      "scan": "assets/audio/scan.wav",
+      "success": "assets/audio/success.wav"
+    }
+  },
+  "tabs": [
+    "01 全列12節",
+    "02 同步頂升",
+    "03 走入車底",
+    "04 復位護照"
+  ],
+  "steps": [
+    {
+      "eyebrow": "STEP 01 / Q 版示意・設備與比例經簡化",
+      "title": "700T 全列 12 節，準備頂升",
+      "desc": "每節車廂設有 4 個頂升點。點選「啟動同步頂升」，看 48 個平台如何一起托起整列車體。"
+    },
+    {
+      "eyebrow": "STEP 02 / 同步頂升・設備與比例為示意",
+      "title": "48 支千斤頂同步托起整列車體",
+      "desc": "電腦同步控制 48 支千斤頂，抬升 12 節車體。24 組轉向架留在軌道上，方便與車體分開檢修。"
+    },
+    {
+      "eyebrow": "STEP 03 / 車底作業空間體驗",
+      "title": "走入車底，觀察檢修空間",
+      "desc": "單指旋轉可環顧管線與設備。切換「拖動模型位置」並上下拖曳，沿車底移動。點選「推出轉向架」可從車側觀察輪組移出。"
+    },
+    {
+      "eyebrow": "STEP 04 / 復位流程與認證章",
+      "title": "已解鎖「機廠大修工程師」認證章！",
+      "desc": "先將 24 組轉向架推回車底，確認對位後再同步降下 12 節車體，完成復位即可集章。"
+    }
+  ]
+}
