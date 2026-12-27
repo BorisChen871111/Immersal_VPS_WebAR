@@ -4,8 +4,6 @@ const Mission = (() => {
     medal:'M8 10 4 2h6l2 4 2-4h6l-4 8 M12 9a6 6 0 1 0 .01 0 M10 15l1.5 1.5L15 13',
     close:'M6 6l12 12M18 6 6 18',
     more:'M4 12h.1M12 12h.1M20 12h.1',
-    sound:'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14',
-    mute:'M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5',
     reset:'M12 2v5m0 10v5M2 12h5m10 0h5M12 4a8 8 0 1 1-.01 0',
     move:'M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3M19 9l3 3-3 3M9 19l3 3 3-3',
     rotate:'M3 11a9 5 0 1 1 9 6H6m3-3-3 3 3 3',

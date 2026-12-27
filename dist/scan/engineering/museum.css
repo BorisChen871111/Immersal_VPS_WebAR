@@ -48,3 +48,6 @@ svg{display:block;width:22px;height:22px;flex:none}
  #interaction .waves{max-height:46px}
 }
 @media(prefers-reduced-motion:reduce){#bar,.hud-sheet{transition:none}}
+.tools a:last-child{grid-column:1/-1}
+.stamp-item.unlocked{display:flex;align-items:center}
+.stamp-item.unlocked b{margin:0}

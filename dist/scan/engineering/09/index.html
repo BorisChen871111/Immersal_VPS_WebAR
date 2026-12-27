@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#113644">
 <title id="pageTitle">台灣高鐵探索館｜WebAR</title>
 <link rel="stylesheet" href="css/webar.css">
-<link rel="stylesheet" href="../museum.css?v=2">
+<link rel="stylesheet" href="../museum.css?v=3">
 </head>
 <body>
 <div id="arNotice" role="status" hidden></div>
@@ -29,7 +29,6 @@
       <button id="modeRotateBtn" data-icon="rotate" class="active">旋轉模型</button>
       <button id="modeMoveBtn" data-icon="move">移動模型</button>
       <button id="resetPosBtn" data-icon="reset">模型置中</button>
-      <button id="muteBtn" data-icon="sound" aria-pressed="true">音效開</button>
       <button id="restart" data-icon="replay">重新體驗</button>
       <a data-icon="book" href="sources.html" target="_blank" rel="noopener">資料來源</a>
     </div>
@@ -49,19 +48,19 @@
 <output id="complete" hidden></output>
 
 <!-- 檢修護照集章視窗 -->
-<div class="modal-backdrop" id="passportModal" role="dialog" aria-modal="true" aria-label="高鐵小小工程師檢修護照">
+<div class="modal-backdrop" id="passportModal" role="dialog" aria-modal="true" aria-label="高鐵小小工程師執照">
   <div class="modal-card">
-    <h3>高鐵小小工程師</h3>
+    <h3>高鐵小小工程師執照 🏅</h3>
     <p>完成探索館七項 WebAR 互動任務，收集全套工程認證章！</p>
     <div class="stamp-grid" id="stampGrid"></div>
-    <button class="nav-btn nav-next" style="width:100%" type="button" onclick="document.getElementById('passportModal').classList.remove('open')">繼續體驗 WebAR</button>
+    <button class="nav-btn nav-next" style="width:100%" type="button" onclick="document.getElementById('passportModal').classList.remove('open')">繼續體驗</button>
   </div>
 </div>
 
 <script src="js/three-local.js"></script>
 
-<script src="../mission.js"></script>
-<script src="js/webar-core.js?v=3"></script>
+<script src="../mission.js?v=2"></script>
+<script src="js/webar-core.js?v=4"></script>
 <script src="js/scene.js?v=3"></script>
 </body>
 </html>

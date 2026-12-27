@@ -88,7 +88,7 @@ function createDisplay(canvas){
 
 // js/webar-core.js — 台灣高鐵探索館 WebAR 手機直式核心引擎（含上方視區構圖校準 + 按住拖動模型位置）
 window.THSRWebAR = (function(){
-  let muted = false, audioCtx = null;
+  let audioCtx = null;
   let gestureMode = 'rotate'; // 'rotate' | 'move'
   const audioBank = {};
 
@@ -100,7 +100,6 @@ window.THSRWebAR = (function(){
   }
 
   function playSound(name, fallbackFreq=560){
-    if(muted) return;
     if(audioBank[name]){
       try{
         audioBank[name].currentTime = 0;
@@ -113,7 +112,6 @@ window.THSRWebAR = (function(){
   }
 
   function synthTone(freq, dur=0.09, type='sine', vol=0.08){
-    if(muted) return;
     try{
       if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if(audioCtx.state === 'suspended') audioCtx.resume();
@@ -437,8 +435,6 @@ window.THSRWebAR = (function(){
 
   function initCommonUI(orbitCtrl){
     renderPassportUI();
-    const muteBtn = document.getElementById('muteBtn');
-    if(muteBtn) muteBtn.onclick = ()=>{ muted = !muted; if(muted)Object.values(audioBank).forEach(a=>a.pause()); muteBtn.innerHTML=Mission.icon(muted?'mute':'sound')+(muted?'音效關':'音效開'); muteBtn.setAttribute('aria-pressed',String(!muted)); };
     const stampBtn = document.getElementById('stampBtn');
     const modal = document.getElementById('passportModal');
     if(stampBtn && modal){
