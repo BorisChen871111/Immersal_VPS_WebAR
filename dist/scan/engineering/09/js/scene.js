@@ -182,7 +182,7 @@ window.__FALLBACK_CFG={"id":"09","title":"整列頂升 12 節車廂｜台灣高�
     sheet.dataset.step=String(step);sheet.scrollTop=0;
     const busy=!!motion;
     const st=cfg.steps[step];
-    let title=st.title,desc=st.desc,buttons='',labels=['啟動同步頂升 ↑','車底檢修特寫 →','下一步：轉向架對位與復位 →','🏅 查看我的檢修護照'];
+    let title=st.title,desc=st.desc,buttons='',labels=['升起列車','查看車底','下一步：復位','查看集章進度'];
     prev.hidden=step===0;prev.disabled=busy;next.disabled=busy;next.textContent=labels[step];
     document.querySelectorAll('.step-tab').forEach((b,i)=>{b.disabled=busy;b.classList.toggle('active',i===step);b.classList.toggle('done',i<step);b.setAttribute('aria-current',i===step?'step':'false');});
     if(step===0){
@@ -204,11 +204,11 @@ window.__FALLBACK_CFG={"id":"09","title":"整列頂升 12 節車廂｜台灣高�
       const finish=phase===2&&!busy;
       if(finish)api.unlockStamp('09');
       title=busy?(phase===0?'轉向架回到車體下方，對準支撐位置':phase===1?'48 處平台同步降下':'重新準備復位演示'):['先將轉向架推回車底','轉向架已對位，可以同步降車',st.title][phase];
-      buttons=chip('stepRestoreBtn',busy?'復位演示中…':['① 推回轉向架','② 同步降車','重新演練復位'][phase],true,busy)+chip('photoModeBtn','隱藏面板合影');
+      buttons=chip('stepRestoreBtn',busy?'復位演示中…':['推回轉向架','降下車體','重新演練復位'][phase],true,busy)+chip('photoModeBtn','隱藏操作面板');
       next.disabled=!finish;
       if(!finish)next.textContent=busy?'請稍候…':'請依序完成對位與降車';
     }
-    sheet.innerHTML='<div class="card-head"><span class="card-eyebrow">'+st.eyebrow+'</span></div><h2 class="card-title">'+title+'</h2><p class="card-desc">'+desc+'</p><div class="ctrl-grid">'+buttons+'</div>';
+    sheet.innerHTML='<div class="card-head"><span class="card-eyebrow">'+st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')+'</span></div><h2 class="card-title">'+title+'</h2><p class="card-desc">'+desc+'</p><div class="ctrl-grid">'+buttons+'</div>';
     function bind(id,cb){el(id).onclick=cb;}
     if(step===0){
       bind('ovViewBtn',()=>focus('full'));bind('endViewBtn',()=>focus('nose'));

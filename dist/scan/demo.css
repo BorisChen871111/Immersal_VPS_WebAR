@@ -136,8 +136,8 @@ body.viewing-train main{visibility:hidden}
   border:1px solid #ffffff88;border-radius:50%;color:white;background:#10202cdb;font:28px/1 Huninn,sans-serif
 }
 #retryTrain{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:24px}
-#stampBtn{position:fixed;top:var(--top);left:var(--side);padding:0 10px;background:#123544f2;color:#ffbe85;border:1px solid #ffffff4d;border-radius:24px;min-height:44px;font-size:14px;z-index:3}
-.scanning .museum{max-width:min(520px, calc(100vw - 2 * var(--side) - 158px))}
+#stampBtn{position:fixed;top:var(--top);left:var(--side);padding:0 10px;background:#123544f2;color:#fff;border:1px solid #ffffff4d;border-radius:24px;min-height:44px;font-size:14px;z-index:3}
+.scanning .museum{max-width:min(520px, calc(100vw - 2 * var(--side) - 176px))}
 #passportModal{margin:auto;border:0;border-radius:24px;padding:20px;width:min(420px,94vw);max-height:86dvh;overflow:auto;background:#f8faf9;color:#123544;text-align:left;touch-action:pan-y}
 #passportModal::backdrop{background:#051f31ab}
 #passportModal h2{font-size:21px;margin:0}
@@ -148,6 +148,11 @@ body.viewing-train main{visibility:hidden}
 .stamp-item.unlocked{border:1px solid #ff8634;background:#fff6eb}
 .stamp-item.unlocked span{color:#a43e02}
 #passportModal button{width:100%;color:#fff;background:#123544;border-radius:24px}
-#experience{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:10;background:#113644;pointer-events:auto}
+#experience{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:10;background:transparent;pointer-events:auto}
 
 #stampGrid .stamp-item:last-child{grid-column:1/-1}
+
+.engineering #feed>video{opacity:1}
+.engineering #preview,.engineering #stampBtn,.engineering main{visibility:hidden}
+#stampCount{color:#ffbe85}
+#experience{color-scheme:light}

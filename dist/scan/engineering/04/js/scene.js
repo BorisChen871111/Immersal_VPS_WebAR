@@ -249,7 +249,7 @@ window.__FALLBACK_CFG = {"id":"04","title":"花魁車的測量臂｜台灣高鐵
         document.getElementById('focusArmBtn').classList.toggle('active',detail);
       }
       body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow}</span></div>
+        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
         <h2 class="card-title">${st.title}</h2>
         <p class="card-desc">${st.desc}</p>
         <div class="ctrl-grid cols3">
@@ -269,31 +269,31 @@ window.__FALLBACK_CFG = {"id":"04","title":"花魁車的測量臂｜台灣高鐵
       labelArms();
       viewTrain(false);
 
-      nextBtn.textContent = '下一步：投射建築限界光罩 →';
+      nextBtn.textContent = '下一步：查看限界';
     } else if(step === 1){
       orbit.setView(10.2, .28, 1.07, new THREE.Vector3(0, 1.2, .4));
       body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow}</span></div>
+        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
         <h2 class="card-title">${st.title}</h2>
         <p class="card-desc">${st.desc}</p>
         <div class="ctrl-grid">
-          <button class="chip-btn ${envelopeMode==='inner'?'active':''}" id="envInnerBtn" type="button">1 僅看車輛限界（藍）</button>
-          <button class="chip-btn ${envelopeMode==='both'?'active':''}" id="envBothBtn" type="button">2 顯示雙層建築限界（橘）</button>
+          <button class="chip-btn ${envelopeMode==='inner'?'active':''}" id="envInnerBtn" type="button">車輛限界（藍）</button>
+          <button class="chip-btn ${envelopeMode==='both'?'active':''}" id="envBothBtn" type="button">雙層限界（橘）</button>
         </div>`;
       document.getElementById('envInnerBtn').onclick = ()=>{ envelopeMode='inner'; THSRWebAR.playSound('click'); renderStep(1); };
       document.getElementById('envBothBtn').onclick = ()=>{ envelopeMode='both'; THSRWebAR.playSound('click'); renderStep(1); };
-      nextBtn.textContent = '下一步：沿線實景淨空巡檢 →';
+      nextBtn.textContent = '下一步：沿線巡檢';
     } else if(step === 2){
       orbit.setView(7.4, .18, 1.22, new THREE.Vector3(.34, 1.16, 3.1));
       const c = cfg.quizCases[quizIndex];
       if(quizIndex > 0) THSRWebAR.playSound('alert', 260);
       body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow}</span><span style="font-size:11px;font-weight:900;color:#196d82">得分 ${quizScore}/3</span></div>
+        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span><span style="font-size:11px;font-weight:900;color:#196d82">得分 ${quizScore}/3</span></div>
         <h2 class="card-title">${c.name}</h2>
         <p class="card-desc">${c.desc}</p>
         <div class="ctrl-grid">
-          <button class="chip-btn ${quizAnswered && c.answer==='safe'?'active':''}" id="ansSafe" type="button" ${quizAnswered?'disabled':''}>✓ 安全淨空足夠</button>
-          <button class="chip-btn ${quizAnswered && c.answer==='check'?'orange':''}" id="ansCheck" type="button" ${quizAnswered?'disabled':''}>⚠ 需要再確認</button>
+          <button class="chip-btn ${quizAnswered && c.answer==='safe'?'active':''}" id="ansSafe" type="button" ${quizAnswered?'disabled':''}>距離足夠</button>
+          <button class="chip-btn ${quizAnswered && c.answer==='check'?'orange':''}" id="ansCheck" type="button" ${quizAnswered?'disabled':''}>需要再確認</button>
         </div>
         ${quizAnswered ? `<div class="feedback-box ${lastCorrect?'ok':'warn'}">${lastCorrect ? c.okMsg : c.badMsg}</div>` : ''}`;
       if(!quizAnswered){
@@ -301,25 +301,25 @@ window.__FALLBACK_CFG = {"id":"04","title":"花魁車的測量臂｜台灣高鐵
         document.getElementById('ansCheck').onclick = ()=>handleQuiz('check');
         nextBtn.disabled = true; nextBtn.textContent = '請先判斷淨空狀態';
       } else {
-        nextBtn.disabled = false; nextBtn.textContent = quizIndex < 2 ? '巡檢下一處設施 →' : '完成巡檢並領取認證章 →';
+        nextBtn.disabled = false; nextBtn.textContent = quizIndex < 2 ? '巡檢下一處設施' : '完成巡檢並集章';
       }
     } else if(step === 3){
       THSRWebAR.unlockStamp('04');
       orbit.setView(10.6, .42, 1.03, new THREE.Vector3(0, 1.1, .2));
       body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow}</span></div>
+        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
         <h2 class="card-title">${st.title}</h2>
         <p class="card-desc">三個沿線斷面答對 <b>${quizScore} / 3</b> 題。${st.desc}</p>
         <div class="ctrl-grid">
-          <button class="chip-btn orange" id="photoModeBtn" type="button">📸 隱藏面板拍 AR 合影</button>
-          <button class="chip-btn" id="replayBtn" type="button">↻ 重新巡檢一次</button>
+          <button class="chip-btn orange" id="photoModeBtn" type="button">隱藏操作面板</button>
+          <button class="chip-btn" id="replayBtn" type="button">重新巡檢</button>
         </div>`;
       document.getElementById('photoModeBtn').onclick = ()=>{
         document.getElementById('hudSheet').classList.add('photo-hidden');
         document.getElementById('restoreHudBtn').style.display = 'block';
       };
       document.getElementById('replayBtn').onclick = ()=>{ armExpanded=true; envelopeMode='both'; quizIndex=0; quizScore=0; quizAnswered=false; renderStep(0); orbit.resetPosition(); };
-      nextBtn.textContent = '🏅 查看我的檢修護照';
+      nextBtn.textContent = '查看集章進度';
     }
     if(changed)orbit.resetPosition();
     updateVisibility();

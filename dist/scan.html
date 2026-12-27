@@ -6,10 +6,10 @@
 <link rel="preconnect" href="https://storage.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js">
 <title>高鐵探索館 | AR體驗</title>
-<link rel="preload" as="font" type="font/woff2" href="./assets/fonts/huninn-ui.woff2?v=2" crossorigin>
-<link rel="stylesheet" href="./style.css?v=huninn3">
+<link rel="preload" as="font" type="font/woff2" href="./assets/fonts/huninn-ui.woff2?v=3" crossorigin>
+<link rel="stylesheet" href="./style.css?v=huninn4">
 <link rel="stylesheet" href="./visit.css?v=9">
-<link rel="stylesheet" href="./scan/demo.css?v=36">
+<link rel="stylesheet" href="./scan/demo.css?v=37">
 <body>
 <div id="feed"><canvas id="preview" aria-hidden="true"></canvas></div>
 <div id="projectionLayer">
@@ -28,7 +28,7 @@
 <canvas id="zoneOverlay" hidden></canvas>
 <output id="finishing" hidden>合成照片中…</output>
 <output id="photoCountdown" hidden></output><div id="photoFlash"></div>
-<button id="stampBtn" aria-haspopup="dialog" aria-label="查看高鐵小小工程師成就">🏅 <b id="stampCount">0/7</b></button>
+<button id="stampBtn" aria-haspopup="dialog" aria-label="查看高鐵小小工程師成就">集章 <b id="stampCount">0/7</b></button>
 <dialog id="passportModal" aria-labelledby="stampTitle">
   <h2 id="stampTitle">高鐵小小工程師</h2>
   <p></p>
@@ -68,6 +68,6 @@
   <img id="capturedPhoto" alt="合照">
   <p class="saveHint">長按圖片可下載</p>
 </dialog>
-<script type="module" src="./scan/demo.js?v=39"></script>
+<script type="module" src="./scan/demo.js?v=40"></script>
 </body>
 </html>

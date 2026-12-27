@@ -382,9 +382,6 @@ window.engineerSession={
     if (child===experience?.contentWindow && id===engineeringIds[active-3]) return award(id);
   },
   render:renderPassport,
-  camera(child){
-    if (child===experience?.contentWindow) return video.srcObject.clone();
-  },
   exit(child){
     if (child!==experience?.contentWindow) return;
     dismissed=tracked;
@@ -417,13 +414,15 @@ function enter(index) {
   document.body.classList.toggle('shooting-zone',index === 1);
   document.body.classList.toggle('scanning',index === -1);
   active = index;
+  // Share the scanner's live video beneath the transparent WebGL scene.
+  document.body.classList.toggle('engineering',index>=3);
   experience?.remove();
   experience=null;
   if (index>=3) {
     experience=document.createElement('iframe');
     experience.id='experience';
     experience.title='高鐵小小工程師 · '+engineeringIds[index-3];
-    experience.src='./scan/engineering/'+engineeringIds[index-3]+'/index.html';
+    experience.src='./scan/engineering/'+engineeringIds[index-3]+'/index.html?v=2';
     document.body.append(experience);
   }
   models.hidden = true; // Show only after the first valid projection.

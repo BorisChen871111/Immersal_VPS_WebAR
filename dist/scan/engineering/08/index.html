@@ -6,43 +6,38 @@
 <meta name="theme-color" content="#113644">
 <title id="pageTitle">台灣高鐵探索館｜WebAR</title>
 <link rel="stylesheet" href="css/webar.css">
+<link rel="stylesheet" href="../museum.css?v=1">
 </head>
 <body>
 <div id="arNotice" role="status" hidden></div>
 <div id="arStage">
-  <video id="arVideo" autoplay playsinline muted></video>
-  <div id="studioBg"></div>
   <canvas id="arCanvas"></canvas>
 </div>
 
 <!-- 頂部極簡狀態列 -->
 <header class="hud-top">
-  <button class="icon-btn" style="pointer-events:auto;font-size:13px" type="button" onclick="parent.engineerSession.exit(window)">‹ 返回掃描</button>
-  <div class="hud-pill" style="display:none">
-    <img class="brand-icon" src="assets/icons/brand_mark.svg" alt="">
-    <span class="brand-title" id="brandHeader">台灣高鐵探索館</span>
-  </div>
+  <button class="icon-btn stamp-btn" id="stampBtn" type="button" aria-label="查看高鐵小小工程師成就">集章 <b id="stampCount">0/7</b></button>
+  <span id="brandHeader" hidden></span>
   <div class="hud-tools">
-    <button class="icon-btn" id="camToggleBtn" type="button">📷 實景</button>
-    <button class="icon-btn" id="muteBtn" type="button" aria-label="音效開關">🔊</button>
-    <button class="icon-btn stamp-btn" id="stampBtn" type="button">🏅 <b id="stampCount">0/7</b></button>
+    <button class="icon-btn" id="muteBtn" type="button" aria-pressed="true">音效開</button>
+    <button class="icon-btn" id="exitScan" type="button" onclick="parent.engineerSession.exit(window)">返回掃描</button>
   </div>
 </header>
 
 <!-- 手勢模式切換列：支援「旋轉觀察」與「拖動模型位置」一鍵切換 + 重設位置 -->
 <div class="gesture-bar">
-  <button class="g-btn active" id="modeRotateBtn" type="button">🔄 單指旋轉</button>
-  <button class="g-btn" id="modeMoveBtn" type="button">✋ 拖動模型位置</button>
-  <button class="g-btn" id="resetPosBtn" type="button">🎯 置中</button>
+  <button class="g-btn active" id="modeRotateBtn" type="button">旋轉模型</button>
+  <button class="g-btn" id="modeMoveBtn" type="button">移動模型</button>
+  <button class="g-btn" id="resetPosBtn" type="button">回到中央</button>
 </div>
 
 <!-- 底部兩段式可收合抽屜（精簡操作列 ↔ 大字閱讀展開卡） -->
 <main class="hud-bottom">
-  <button id="restoreHudBtn" type="button">顯示操作列 ↑</button>
+  <button id="restoreHudBtn" type="button">顯示操作面板</button>
   <section class="hud-sheet" id="hudSheet">
     <div class="sheet-top-row">
       <div class="step-dots" id="stepDots"></div>
-      <button class="expand-btn" id="expandSheetBtn" aria-expanded="false" aria-controls="stepBody" type="button">📖 展開大字解說 ▴</button>
+      <button class="expand-btn" id="expandSheetBtn" aria-expanded="false" aria-controls="stepBody" type="button">看解說</button>
     </div>
 
     <div id="stepBody" aria-live="polite"><p>正在準備 3D 模型…</p></div>
@@ -50,7 +45,7 @@
 
     <div class="nav-row">
       <button class="nav-btn nav-prev" id="prevBtn" type="button" hidden>上一步</button>
-      <button class="nav-btn nav-next" id="nextBtn" type="button" disabled>下一步 →</button>
+      <button class="nav-btn nav-next" id="nextBtn" type="button" disabled>下一步</button>
     </div>
   </section>
 </main>
@@ -58,7 +53,7 @@
 <!-- 檢修護照集章視窗 -->
 <div class="modal-backdrop" id="passportModal" role="dialog" aria-modal="true" aria-label="高鐵小小工程師檢修護照">
   <div class="modal-card">
-    <h3>🏅 高鐵小小工程師檢修護照</h3>
+    <h3>高鐵小小工程師</h3>
     <p>完成探索館七項 WebAR 互動任務，收集全套工程認證章！</p>
     <div class="stamp-grid" id="stampGrid"></div>
     <button class="nav-btn nav-next" style="width:100%" type="button" onclick="document.getElementById('passportModal').classList.remove('open')">繼續體驗 WebAR</button>
@@ -67,7 +62,7 @@
 
 <script src="js/three-local.js"></script>
 
-<script src="js/webar-core.js"></script>
-<script src="js/scene.js"></script>
+<script src="js/webar-core.js?v=2"></script>
+<script src="js/scene.js?v=2"></script>
 </body>
 </html>

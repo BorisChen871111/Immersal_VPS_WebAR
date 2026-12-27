@@ -116,22 +116,22 @@ window.__FALLBACK_CFG = {"id":"08","title":"鋼軌內部傷損｜台灣高鐵探
       flawGroup.visible = xrayMode;
       orbit.setView(6.2, 0.75, 1.08, new THREE.Vector3(0, 0.85, 0.2));
       body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow}</span></div>
+        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
         <h2 class="card-title">${st.title}</h2>
         <p class="card-desc">${st.desc}</p>
         <div class="ctrl-grid">
           <button class="chip-btn ${!xrayMode?'active':''}" id="extBtn" type="button">看鋼軌外觀</button>
-          <button class="chip-btn ${xrayMode?'active':''}" id="intBtn" type="button">✨ X-Ray 透視內部</button>
+          <button class="chip-btn ${xrayMode?'active':''}" id="intBtn" type="button">透視內部</button>
         </div>`;
       document.getElementById('extBtn').onclick = ()=>{ xrayMode=false; THSRWebAR.playSound('click'); renderStep(0); };
       document.getElementById('intBtn').onclick = ()=>{ xrayMode=true; THSRWebAR.playSound('click'); renderStep(0); };
-      nextBtn.textContent = '下一步：手持多角度超音波掃描 →';
+      nextBtn.textContent = '下一步：超音波掃描';
     } else if(step === 1){
       railMats.forEach(m=>{ m.opacity = 0.42; }); flawGroup.visible = true;
       orbit.setView(6.0, 1.25, 1.12, new THREE.Vector3(0, 0.9, probeZ * 0.4));
       const hit = isDefectDetected(probeZ);
       body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow}</span><span style="font-size:11px;font-weight:900;color:${hit?'#dc3b2b':'#196d82'}">${hit?'⚠ 偵測到異常反射！':'✓ 正常里程段'}</span></div>
+        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span><span style="font-size:11px;font-weight:900;color:${hit?'#dc3b2b':'#196d82'}">${hit?'偵測到異常反射！':'✓ 正常里程段'}</span></div>
         <h2 class="card-title">${st.title}</h2>
         <p class="card-desc">${st.desc}</p>
         <div class="slider-row"><span>A 對照段</span><input type="range" aria-label="探頭位置" id="probeSlider" min="-220" max="220" value="${Math.round(probeZ*100)}"><span>B 待查段</span></div>`;
@@ -139,20 +139,20 @@ window.__FALLBACK_CFG = {"id":"08","title":"鋼軌內部傷損｜台灣高鐵探
         probeZ = Number(e.target.value)/100; updateProbePhysics();
         const nowHit = isDefectDetected(probeZ);
         const badge = body.querySelector('.card-head span:last-child');
-        if(badge){ badge.style.color = nowHit?'#dc3b2b':'#196d82'; badge.textContent = nowHit?'⚠ 偵測到異常反射！':'✓ 正常里程段'; }
+        if(badge){ badge.style.color = nowHit?'#dc3b2b':'#196d82'; badge.textContent = nowHit?'偵測到異常反射！':'✓ 正常里程段'; }
       };
-      nextBtn.textContent = '下一步：比較 A / B 段回波波形 →';
+      nextBtn.textContent = '下一步：比較波形';
     } else if(step === 2){
       railMats.forEach(m=>{ m.opacity = 0.42; }); flawGroup.visible = true;
       probeZ = (waveChoice === 'A') ? -1.4 : 1.22; updateProbePhysics();
       orbit.setView(5.6, 1.32, 1.12, new THREE.Vector3(0, 0.85, probeZ));
       body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow}</span></div>
+        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
         <h2 class="card-title">${waveChoice==='A'?'A 對照段：僅有完整底部回波':'B 待查段：中途回波出現＋底部回波衰減'}</h2>
         <p class="card-desc">${waveChoice==='A'?'聲波順利貫穿鋼軌到達軌底後折返，波幅完整且無中途雜訊。':'部分聲波能量被內部缺陷提前反射，波形中途多出異常尖峰，同時到達軌底的能量減少、底部回波明顯變矮！'}</p>
         <div class="ctrl-grid">
-          <button class="chip-btn ${waveChoice==='A'?'active':''}" id="wBtnA" type="button">A 對照里程段波形</button>
-          <button class="chip-btn ${waveChoice==='B'?'orange':''}" id="wBtnB" type="button">B 待查里程段波形</button>
+          <button class="chip-btn ${waveChoice==='A'?'active':''}" id="wBtnA" type="button">A 對照段波形</button>
+          <button class="chip-btn ${waveChoice==='B'?'orange':''}" id="wBtnB" type="button">B 待查段波形</button>
         </div>
         <div style="background:rgba(255,255,255,0.88);border-radius:11px;padding:6px 10px;margin-bottom:9px">
           <svg viewBox="0 0 320 64" style="width:100%;height:56px;display:block">
@@ -164,21 +164,21 @@ window.__FALLBACK_CFG = {"id":"08","title":"鋼軌內部傷損｜台灣高鐵探
         </div>`;
       document.getElementById('wBtnA').onclick = ()=>{ waveChoice='A'; THSRWebAR.playSound('click'); renderStep(2); };
       document.getElementById('wBtnB').onclick = ()=>{ waveChoice='B'; THSRWebAR.playSound('click'); renderStep(2); };
-      nextBtn.textContent = '下一步：完成檢測判讀 →';
+      nextBtn.textContent = '下一步：確認結果';
     } else if(step === 3){
       THSRWebAR.unlockStamp('08'); railMats.forEach(m=>{m.opacity=.42;}); flawGroup.visible=true;
       orbit.setView(6.2, 0.72, 1.08, new THREE.Vector3(0, 0.85, 0.2));
       body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow}</span></div>
+        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
         <h2 class="card-title">${st.title}</h2>
         <p class="card-desc">${st.desc}</p>
         <div class="ctrl-grid">
-          <button class="chip-btn orange" id="photoModeBtn" type="button">📸 隱藏面板拍 AR 合影</button>
-          <button class="chip-btn" id="replayBtn" type="button">↻ 重新掃描鋼軌</button>
+          <button class="chip-btn orange" id="photoModeBtn" type="button">隱藏操作面板</button>
+          <button class="chip-btn" id="replayBtn" type="button">重新掃描</button>
         </div>`;
       document.getElementById('photoModeBtn').onclick = ()=>{ document.getElementById('hudSheet').classList.add('photo-hidden'); document.getElementById('restoreHudBtn').style.display = 'block'; };
       document.getElementById('replayBtn').onclick = ()=>{ probeZ=-1.4; xrayMode=true; waveChoice='B'; updateProbePhysics(); renderStep(0); orbit.resetPosition(); };
-      nextBtn.textContent = '🏅 查看我的檢修護照';
+      nextBtn.textContent = '查看集章進度';
     }
     updateProbePhysics();
   }

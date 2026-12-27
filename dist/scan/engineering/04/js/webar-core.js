@@ -88,7 +88,7 @@ function createDisplay(canvas){
 
 // js/webar-core.js — 台灣高鐵探索館 WebAR 手機直式核心引擎（含上方視區構圖校準 + 按住拖動模型位置）
 window.THSRWebAR = (function(){
-  let cameraActive = false, mediaStream = null, muted = false, audioCtx = null, sheetExpanded = false;
+  let muted = false, audioCtx = null, sheetExpanded = false;
   let gestureMode = 'rotate'; // 'rotate' | 'move'
   const audioBank = {};
 
@@ -181,40 +181,6 @@ window.THSRWebAR = (function(){
       }
     });
   }
-
-  let camTicket=0;
-  function stopCamera(){
-    if(mediaStream)mediaStream.getTracks().forEach(t=>t.stop());
-    mediaStream=null;
-    const video=document.getElementById('arVideo'), btn=document.getElementById('camToggleBtn');
-    video.srcObject=null; video.style.display='none';cameraActive=false;
-    document.getElementById('studioBg').style.opacity='1';
-    btn.classList.remove('active');btn.textContent='📷 實景';btn.setAttribute('aria-pressed','false');
-  }
-  async function toggleCamera(forceState){
-    const video=document.getElementById('arVideo'),btn=document.getElementById('camToggleBtn');
-    const target=typeof forceState==='boolean'?forceState:!cameraActive;
-    const ticket=++camTicket;
-    if(!target){stopCamera();playSound('click',440);return;}
-    btn.disabled=true;
-    try{
-      if(!navigator.mediaDevices?.getUserMedia)throw new Error('無相機介面');
-      const stream=parent.engineerSession?.camera(window) ?? await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-      if(ticket!==camTicket){stream.getTracks().forEach(t=>t.stop());return;}
-      mediaStream=stream;
-      video.srcObject=stream;video.muted=true;video.style.display='block';await video.play();
-      if(ticket!==camTicket)return;
-      stream.getVideoTracks().forEach(t=>t.addEventListener('ended',()=>{if(mediaStream===stream)stopCamera();}));
-      document.getElementById('studioBg').style.opacity='0';cameraActive=true;
-      btn.classList.add('active');btn.textContent='📷 實景中';btn.setAttribute('aria-pressed','true');
-      playSound('click',660);
-    }catch(err){
-      if(ticket!==camTicket)return;
-      stopCamera();
-      notice(err.name==='NotAllowedError'?'未取得相機權限，可繼續操作 3D 模型。':'無法使用相機。請確認有可用的鏡頭，並透過 HTTPS 開啟。');
-    }finally{btn.disabled=false;}
-  }
-  window.addEventListener('pagehide',()=>{++camTicket;stopCamera();});
 
   // Portrait-Upper-Viewport Camera & Interactive Model Dragging Controller
   function createOrbitController(domEl, camera, targetVec, opts={}){
@@ -401,7 +367,7 @@ window.THSRWebAR = (function(){
     const btn = document.getElementById('expandSheetBtn');
     if(sheet) sheet.classList.toggle('expanded', sheetExpanded);
     if(btn) btn.setAttribute('aria-expanded',String(sheetExpanded));
-    if(btn) btn.textContent = sheetExpanded ? '▾ 收合看 3D 模型' : '📖 展開大字解說 ▴';
+    if(btn) btn.textContent = sheetExpanded ? '收起解說' : '看解說';
   }
 
   function setGestureMode(mode){
@@ -494,10 +460,8 @@ window.THSRWebAR = (function(){
 
   function initCommonUI(orbitCtrl){
     renderPassportUI();
-    const camBtn = document.getElementById('camToggleBtn');
-    if(camBtn) camBtn.onclick = ()=>toggleCamera();
     const muteBtn = document.getElementById('muteBtn');
-    if(muteBtn) muteBtn.onclick = ()=>{ muted = !muted; if(muted)Object.values(audioBank).forEach(a=>a.pause()); muteBtn.textContent = muted ? '🔇' : '🔊'; };
+    if(muteBtn) muteBtn.onclick = ()=>{ muted = !muted; if(muted)Object.values(audioBank).forEach(a=>a.pause()); muteBtn.textContent = muted ? '音效關' : '音效開'; muteBtn.setAttribute('aria-pressed',String(!muted)); };
     const stampBtn = document.getElementById('stampBtn');
     const modal = document.getElementById('passportModal');
     if(stampBtn && modal){
@@ -519,5 +483,5 @@ window.THSRWebAR = (function(){
     if(rstBtn && orbitCtrl) rstBtn.onclick = ()=>{ orbitCtrl.resetPosition(); playSound('click', 580); };
   }
 
-  return { showError, preloadAudio, playSound, setupStudioScene, calibrateMaterial, toggleCamera, unlockStamp, renderPassportUI, createOrbitController, setSheetExpanded, setGestureMode, loadConfig, loadGLBModel, loadTexture, initCommonUI };
+  return { showError, preloadAudio, playSound, setupStudioScene, calibrateMaterial, unlockStamp, renderPassportUI, createOrbitController, setSheetExpanded, setGestureMode, loadConfig, loadGLBModel, loadTexture, initCommonUI };
 })();

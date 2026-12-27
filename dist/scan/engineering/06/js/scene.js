@@ -128,51 +128,51 @@ window.__FALLBACK_CFG = {"id":"06","title":"橋梁盤式支承墊｜台灣高鐵
       bearingMode = 'load';
       orbit.setView(6.6, 0.56, 1.08, new THREE.Vector3(0, 1.45, 0));
       body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow}</span></div>
+        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
         <h2 class="card-title">${st.title}</h2>
         <p class="card-desc">${st.desc}</p>
         <div class="slider-row"><span>構造爆炸拆解</span><input type="range" aria-label="構造爆炸拆解" id="explodeSlider" min="0" max="100" value="${Math.round(explodeFactor*100)}"><span id="explodeVal">${Math.round(explodeFactor*100)}%</span></div>`;
       document.getElementById('explodeSlider').oninput = e=>{ explodeFactor = Number(e.target.value)/100; document.getElementById('explodeVal').textContent = e.target.value+'%'; };
-      nextBtn.textContent = '下一步：測試支承墊三種功能 →';
+      nextBtn.textContent = '下一步：測試支承墊';
     } else if(step === 1){
       explodeFactor = 0;
       orbit.setView(6.2, 0.35, 1.18, new THREE.Vector3(0, 1.35, 0));
       const mInfo = cfg.modes[bearingMode];
       body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow}</span></div>
+        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
         <h2 class="card-title">${mInfo[0]}</h2>
         <p class="card-desc">${mInfo[1]}</p>
         <div class="ctrl-grid cols3">
-          <button class="chip-btn ${bearingMode==='load'?'active':''}" data-m="load" type="button">1 垂直承重</button>
-          <button class="chip-btn ${bearingMode==='turn'?'active':''}" data-m="turn" type="button">2 容許轉動</button>
-          <button class="chip-btn ${bearingMode==='move'?'active':''}" data-m="move" type="button">3 水平位移*</button>
+          <button class="chip-btn ${bearingMode==='load'?'active':''}" data-m="load" type="button">垂直承重</button>
+          <button class="chip-btn ${bearingMode==='turn'?'active':''}" data-m="turn" type="button">轉動</button>
+          <button class="chip-btn ${bearingMode==='move'?'active':''}" data-m="move" type="button">水平位移*</button>
         </div>`;
       body.querySelectorAll('[data-m]').forEach(btn=>{ btn.onclick = ()=>{ bearingMode = btn.dataset.m; THSRWebAR.playSound('click'); renderStep(1); }; });
-      nextBtn.textContent = '下一步：地層差異沉降觀察 →';
+      nextBtn.textContent = '下一步：觀察沉降';
     } else if(step === 2){
       orbit.setView(8.4, 0.22, 1.15, new THREE.Vector3(0, 1.4, 0));
       body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow}</span></div>
+        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
         <h2 class="card-title">${st.title}</h2>
         <p class="card-desc">${st.desc}</p>
         <div class="slider-row"><span>中墩沉降模擬</span><input type="range" aria-label="中墩沉降模擬" id="settleSlider" min="0" max="100" value="${settlementMm}"><span id="settleVal">${settlementMm===0?'原有平順':'沉降 '+settlementMm+'%'}</span></div>`;
       document.getElementById('settleSlider').oninput = e=>{ settlementMm = Number(e.target.value); document.getElementById('settleVal').textContent = settlementMm===0?'原有平順':`沉降 ${settlementMm}%`; };
-      nextBtn.textContent = '下一步：長期監測與維護 →';
+      nextBtn.textContent = '下一步：監測與維護';
     } else if(step === 3){
       explodeFactor = 0.15; bearingMode = 'load';
       THSRWebAR.unlockStamp('06');
       orbit.setView(6.6, 0.56, 1.08, new THREE.Vector3(0, 1.45, 0));
       body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow}</span></div>
+        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
         <h2 class="card-title">${st.title}</h2>
         <p class="card-desc">${st.desc}</p>
         <div class="ctrl-grid">
-          <button class="chip-btn orange" id="photoModeBtn" type="button">📸 隱藏面板拍 AR 合影</button>
-          <button class="chip-btn" id="replayBtn" type="button">↻ 重新體驗支承墊</button>
+          <button class="chip-btn orange" id="photoModeBtn" type="button">隱藏操作面板</button>
+          <button class="chip-btn" id="replayBtn" type="button">重新體驗</button>
         </div>`;
       document.getElementById('photoModeBtn').onclick = ()=>{ document.getElementById('hudSheet').classList.add('photo-hidden'); document.getElementById('restoreHudBtn').style.display = 'block'; };
       document.getElementById('replayBtn').onclick = ()=>{ settlementMm=0; explodeFactor=0.35; renderStep(0); orbit.resetPosition(); };
-      nextBtn.textContent = '🏅 查看我的檢修護照';
+      nextBtn.textContent = '查看集章進度';
     }
   }
 
