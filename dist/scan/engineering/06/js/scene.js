@@ -100,85 +100,56 @@ window.__FALLBACK_CFG = {"id":"06","title":"橋梁盤式支承墊｜台灣高鐵
   const refLine = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.03, 1.42), new THREE.MeshBasicMaterial({ color: 0xef7625, transparent: true, opacity: 0.65 }));
   refLine.position.set(0, 2.34, 0); viaductGroup.add(refLine);
 
-  const stepBar = document.getElementById('stepDots');
-  stepBar.innerHTML = cfg.tabs.map((label, idx)=>`<button class="step-tab step-dot ${idx===0?'active':''}" data-step="${idx}" type="button" aria-label="${label}" title="${label}"></button>`).join('');
 
   let currentStep = 0, explodeFactor = 0.35, bearingMode = 'load', settlementMm = 0;
 
+  Mission.init(orbit,cfg,'橋梁支承墊');
   function renderStep(step){
-    const stepBody = document.getElementById('stepBody');
-    const changed = stepBody.dataset.step !== String(step);
-    stepBody.dataset.step = String(step);
-    stepBody.classList.toggle('quiz',cfg.id==='04' && step===2);
-    if(changed) stepBody.scrollTop=0;
-    currentStep = step;
-    document.getElementById('nextBtn').disabled=false;
-    document.querySelectorAll('.step-tab').forEach((b, i)=>{ b.classList.toggle('active', i===step); b.classList.toggle('done', i<step); b.setAttribute('aria-current',i===step?'step':'false'); });
-    document.getElementById('prevBtn').hidden = (step === 0);
-    const nextBtn = document.getElementById('nextBtn');
-
-    bearingDetailGroup.visible = (step !== 2);
-    viaductGroup.visible = (step === 2);
-    arrowGroup.visible = (step === 1 && bearingMode === 'load');
-
-    const body = document.getElementById('stepBody');
-    const st = cfg.steps[step];
-    requestAnimationFrame(()=>orbit.fitView());
-    if(step === 0){
-      bearingMode = 'load';
-      orbit.setView(6.6, 0.56, 1.08, new THREE.Vector3(0, 1.45, 0));
-      body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
-        <h2 class="card-title">${st.title}</h2>
-        <p class="card-desc">${st.desc}</p>
-        <div class="slider-row"><span>構造爆炸拆解</span><input type="range" aria-label="構造爆炸拆解" id="explodeSlider" min="0" max="100" value="${Math.round(explodeFactor*100)}"><span id="explodeVal">${Math.round(explodeFactor*100)}%</span></div>`;
-      document.getElementById('explodeSlider').oninput = e=>{ explodeFactor = Number(e.target.value)/100; document.getElementById('explodeVal').textContent = e.target.value+'%'; };
-      nextBtn.textContent = '下一步：測試支承墊';
-    } else if(step === 1){
-      explodeFactor = 0;
-      orbit.setView(6.2, 0.35, 1.18, new THREE.Vector3(0, 1.35, 0));
-      const mInfo = cfg.modes[bearingMode];
-      body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
-        <h2 class="card-title">${mInfo[0]}</h2>
-        <p class="card-desc">${mInfo[1]}</p>
-        <div class="ctrl-grid cols3">
-          <button class="chip-btn ${bearingMode==='load'?'active':''}" data-m="load" type="button">垂直承重</button>
-          <button class="chip-btn ${bearingMode==='turn'?'active':''}" data-m="turn" type="button">轉動</button>
-          <button class="chip-btn ${bearingMode==='move'?'active':''}" data-m="move" type="button">水平位移*</button>
-        </div>`;
-      body.querySelectorAll('[data-m]').forEach(btn=>{ btn.onclick = ()=>{ bearingMode = btn.dataset.m; THSRWebAR.playSound('click'); renderStep(1); }; });
-      nextBtn.textContent = '下一步：觀察沉降';
-    } else if(step === 2){
-      orbit.setView(8.4, 0.22, 1.15, new THREE.Vector3(0, 1.4, 0));
-      body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
-        <h2 class="card-title">${st.title}</h2>
-        <p class="card-desc">${st.desc}</p>
-        <div class="slider-row"><span>中墩沉降模擬</span><input type="range" aria-label="中墩沉降模擬" id="settleSlider" min="0" max="100" value="${settlementMm}"><span id="settleVal">${settlementMm===0?'原有平順':'沉降 '+settlementMm+'%'}</span></div>`;
-      document.getElementById('settleSlider').oninput = e=>{ settlementMm = Number(e.target.value); document.getElementById('settleVal').textContent = settlementMm===0?'原有平順':`沉降 ${settlementMm}%`; };
-      nextBtn.textContent = '下一步：監測與維護';
-    } else if(step === 3){
-      explodeFactor = 0.15; bearingMode = 'load';
-      THSRWebAR.unlockStamp('06');
-      orbit.setView(6.6, 0.56, 1.08, new THREE.Vector3(0, 1.45, 0));
-      body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
-        <h2 class="card-title">${st.title}</h2>
-        <p class="card-desc">${st.desc}</p>
-        <div class="ctrl-grid">
-          <button class="chip-btn orange" id="photoModeBtn" type="button">隱藏操作面板</button>
-          <button class="chip-btn" id="replayBtn" type="button">重新體驗</button>
-        </div>`;
-      document.getElementById('photoModeBtn').onclick = ()=>{ document.getElementById('hudSheet').classList.add('photo-hidden'); document.getElementById('restoreHudBtn').style.display = 'block'; };
-      document.getElementById('replayBtn').onclick = ()=>{ settlementMm=0; explodeFactor=0.35; renderStep(0); orbit.resetPosition(); };
-      nextBtn.textContent = '查看集章進度';
+    currentStep=step;
+    bearingDetailGroup.visible=step!==2;
+    viaductGroup.visible=step===2;
+    arrowGroup.visible=step===1 && bearingMode==='load';
+    if(step===0){
+      explodeFactor=0;
+      orbit.setView(6.6,.56,1.08,new THREE.Vector3(0,1.45,0));
+      Mission.show(0,1,5,'向右拖曳，拆開支承墊',null);
+      Mission.slider('explodeSlider',0,100,0,value=>{
+        explodeFactor=value/100;
+        if(value>=90){
+          explodeFactor=1;
+          Mission.show(0,1,5,'中間的橡膠盤能承受壓力','測試承重',()=>renderStep(1),'layers');
+        }
+      });
+    }else if(step===1){
+      explodeFactor=0;
+      orbit.setView(6.2,.35,1.18,new THREE.Vector3(0,1.35,0));
+      const [n,title,label,mode]={
+        load:[2,'列車的重量透過支承墊傳到橋墩','試試轉動','turn'],
+        turn:[3,'橋梁傾斜時，橡膠盤也會變形','試試水平滑動','move'],
+        move:[4,'滑動層讓橋梁能水平伸縮','模擬橋墩下沉',null]
+      }[bearingMode];
+      Mission.show(1,n,5,title,label,()=>{
+        if(mode)bearingMode=mode;
+        renderStep(mode?1:2);
+      },'arrow',cfg.modes[bearingMode][1]);
+    }else if(step===2){
+      orbit.setView(8.4,.22,1.15,new THREE.Vector3(0,1.4,0));
+      Mission.show(2,5,5,'向右拖曳，讓中間的橋墩下沉',null);
+      Mission.slider('settleSlider',0,100,0,value=>{
+        settlementMm=value;
+        if(value>=90){
+          settlementMm=100;
+          Mission.show(2,5,5,'橋面出現高低差，需要持續監測','完成觀察',()=>renderStep(3),'check',cfg.steps[3].desc);
+        }
+      });
+    }else{
+      explodeFactor=.15;
+      orbit.setView(6.6,.56,1.08,new THREE.Vector3(0,1.45,0));
+      Mission.finish('橋梁觀察完成');
     }
+    orbit.resetPosition();
   }
 
-  document.querySelectorAll('.step-tab').forEach((b, i)=>{ b.onclick = ()=>renderStep(i); });
-  document.getElementById('prevBtn').onclick = ()=>renderStep(Math.max(0, currentStep - 1));
-  document.getElementById('nextBtn').onclick = ()=>{ if(currentStep < 3) renderStep(currentStep + 1); else document.getElementById('passportModal').classList.add('open'); };
 
   const clock = new THREE.Clock();
   function animate(){

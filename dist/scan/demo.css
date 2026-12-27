@@ -156,3 +156,5 @@ body.viewing-train main{visibility:hidden}
 .engineering #preview,.engineering #stampBtn,.engineering main{visibility:hidden}
 #stampCount{color:#ffbe85}
 #experience{color-scheme:light}
+
+#stampBtn{display:flex;gap:5px;align-items:center}

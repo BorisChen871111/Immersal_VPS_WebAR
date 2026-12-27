@@ -134,7 +134,7 @@ function createDisplay(canvas){
 
 // js/webar-core.js — 台灣高鐵探索館 WebAR 手機直式核心引擎（含上方視區構圖校準 + 按住拖動模型位置）
 window.THSRWebAR = (function(){
-  let muted = false, audioCtx = null, sheetExpanded = false;
+  let muted = false, audioCtx = null;
   let gestureMode = 'rotate'; // 'rotate' | 'move'
   const audioBank = {};
 
@@ -248,7 +248,7 @@ window.THSRWebAR = (function(){
 
     // 模型視野依操作面板實際高度計算，手動縮放則保留使用者的倍率。
     const hud = document.getElementById('hudSheet');
-    const bar = document.querySelector('.gesture-bar');
+    const bar = document.querySelector('.hud-top');
     const id = window.__FALLBACK_CFG.id;
     let fitScale=1, offX=0, offY=0;
     function fitView(){
@@ -256,7 +256,7 @@ window.THSRWebAR = (function(){
       const landscape=h<=490&&w>h&&!hud.classList.contains('photo-hidden');
       const areaWidth=landscape?w*.53:w;
       const top=bar.getBoundingClientRect().bottom+6;
-      const bottom=landscape?h-6:hud.classList.contains('photo-hidden') ? h-60 : hud.getBoundingClientRect().top-6;
+      const bottom=landscape?h-6:hud.classList.contains('photo-hidden') ? h-16 : hud.getBoundingClientRect().top-6;
       const avail=Math.max(96,bottom-top);
       const t=defaultState.target;
       const step=Number(document.getElementById('stepBody').dataset.step || 0);
@@ -403,14 +403,6 @@ window.THSRWebAR = (function(){
     };
   }
 
-  function setSheetExpanded(exp){
-    sheetExpanded = !!exp;
-    const sheet = document.getElementById('hudSheet');
-    const btn = document.getElementById('expandSheetBtn');
-    if(sheet) sheet.classList.toggle('expanded', sheetExpanded);
-    if(btn) btn.setAttribute('aria-expanded',String(sheetExpanded));
-    if(btn) btn.textContent = sheetExpanded ? '收起解說' : '看解說';
-  }
 
   function setGestureMode(mode){
     gestureMode = mode;
@@ -491,29 +483,23 @@ window.THSRWebAR = (function(){
   function showError(e){
     console.error(e);
     const el=document.getElementById('stepBody');
-    el.innerHTML='<h2 class="card-title">3D 場景未能啟動</h2><p>請使用新版 Edge、Chrome 或 Safari 開啟。若是分項版，請確認資料夾已完整解壓縮。</p>';
+    el.innerHTML='<h2 class="card-title">3D 場景未能啟動</h2><p>請重新載入模型。</p>';
     const next=document.getElementById('nextBtn');
-    next.textContent='重新載入';next.disabled=false;next.onclick=()=>location.reload();
+    next.hidden=false;next.textContent='重新載入';next.disabled=false;next.onclick=()=>location.reload();
   }
 
 
   function initCommonUI(orbitCtrl){
     renderPassportUI();
     const muteBtn = document.getElementById('muteBtn');
-    if(muteBtn) muteBtn.onclick = ()=>{ muted = !muted; if(muted)Object.values(audioBank).forEach(a=>a.pause()); muteBtn.textContent = muted ? '音效關' : '音效開'; muteBtn.setAttribute('aria-pressed',String(!muted)); };
+    if(muteBtn) muteBtn.onclick = ()=>{ muted = !muted; if(muted)Object.values(audioBank).forEach(a=>a.pause()); muteBtn.innerHTML=Mission.icon(muted?'mute':'sound')+(muted?'音效關':'音效開'); muteBtn.setAttribute('aria-pressed',String(!muted)); };
     const stampBtn = document.getElementById('stampBtn');
     const modal = document.getElementById('passportModal');
     if(stampBtn && modal){
       stampBtn.onclick = ()=>{ renderPassportUI(); modal.classList.add('open'); };
       modal.onclick = e=>{ if(e.target === modal) modal.classList.remove('open'); };
     }
-    const expandBtn = document.getElementById('expandSheetBtn');
-    if(expandBtn) expandBtn.onclick = ()=>{ setSheetExpanded(!sheetExpanded); playSound('click', 520); };
-    const restoreBtn = document.getElementById('restoreHudBtn');
-    const sheet = document.getElementById('hudSheet');
-    if(restoreBtn && sheet){
-      restoreBtn.onclick = ()=>{ sheet.classList.remove('photo-hidden'); restoreBtn.style.display = 'none'; orbitCtrl?.fitView(); };
-    }
+
     const rBtn = document.getElementById('modeRotateBtn');
     const mBtn = document.getElementById('modeMoveBtn');
     const rstBtn = document.getElementById('resetPosBtn');
@@ -522,5 +508,5 @@ window.THSRWebAR = (function(){
     if(rstBtn && orbitCtrl) rstBtn.onclick = ()=>{ orbitCtrl.resetPosition(); playSound('click', 580); };
   }
 
-  return { showError, preloadAudio, playSound, setupStudioScene, calibrateMaterial, unlockStamp, renderPassportUI, createOrbitController, setSheetExpanded, setGestureMode, loadConfig, loadGLBModel, loadTexture, initCommonUI };
+  return { showError, preloadAudio, playSound, setupStudioScene, calibrateMaterial, unlockStamp, renderPassportUI, createOrbitController, setGestureMode, loadConfig, loadGLBModel, loadTexture, initCommonUI };
 })();

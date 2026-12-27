@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#113644">
 <title id="pageTitle">台灣高鐵探索館｜WebAR</title>
 <link rel="stylesheet" href="css/webar.css">
-<link rel="stylesheet" href="../museum.css?v=1">
+<link rel="stylesheet" href="../museum.css?v=2">
 </head>
 <body>
 <div id="arNotice" role="status" hidden></div>
@@ -14,41 +14,39 @@
   <canvas id="arCanvas"></canvas>
 </div>
 
-<!-- 頂部極簡狀態列 -->
-<header class="hud-top">
-  <button class="icon-btn stamp-btn" id="stampBtn" type="button" aria-label="查看高鐵小小工程師成就">集章 <b id="stampCount">0/7</b></button>
+<header class="hud-top gesture-bar">
+  <button id="stampBtn" data-icon="medal" aria-label="查看集章進度"><b id="stampCount">0/7</b></button>
   <span id="brandHeader" hidden></span>
-  <div class="hud-tools">
-    <button class="icon-btn" id="muteBtn" type="button" aria-pressed="true">音效開</button>
-    <button class="icon-btn" id="exitScan" type="button" onclick="parent.engineerSession.exit(window)">返回掃描</button>
-  </div>
+  <button id="toolsBtn" data-icon="more" aria-label="解說與工具"></button>
+  <button id="exitScan" data-icon="close" aria-label="返回掃描" onclick="parent.engineerSession.exit(window)"></button>
 </header>
-
-<!-- 手勢模式切換列：支援「旋轉觀察」與「拖動模型位置」一鍵切換 + 重設位置 -->
-<div class="gesture-bar">
-  <button class="g-btn active" id="modeRotateBtn" type="button">旋轉模型</button>
-  <button class="g-btn" id="modeMoveBtn" type="button">移動模型</button>
-  <button class="g-btn" id="resetPosBtn" type="button">回到中央</button>
-</div>
-
-<!-- 底部兩段式可收合抽屜（精簡操作列 ↔ 大字閱讀展開卡） -->
+<dialog id="utilities" aria-labelledby="toolTitle">
+  <article>
+    <button class="dismiss" data-icon="close" aria-label="關閉"></button>
+    <h2 id="toolTitle">展區解說</h2>
+    <p id="toolText"></p>
+    <div class="tools">
+      <button id="modeRotateBtn" data-icon="rotate" class="active">旋轉模型</button>
+      <button id="modeMoveBtn" data-icon="move">移動模型</button>
+      <button id="resetPosBtn" data-icon="reset">模型置中</button>
+      <button id="muteBtn" data-icon="sound" aria-pressed="true">音效開</button>
+      <button id="restart" data-icon="replay">重新體驗</button>
+      <a data-icon="book" href="sources.html" target="_blank" rel="noopener">資料來源</a>
+    </div>
+    <small id="footerNote"></small>
+  </article>
+</dialog>
 <main class="hud-bottom">
-  <button id="restoreHudBtn" type="button">顯示操作面板</button>
   <section class="hud-sheet" id="hudSheet">
-    <div class="sheet-top-row">
-      <div class="step-dots" id="stepDots"></div>
-      <button class="expand-btn" id="expandSheetBtn" aria-expanded="false" aria-controls="stepBody" type="button">看解說</button>
+    <div id="stepBody" aria-live="polite">
+      <div class="line"><span id="station"></span><span class="track"><i id="bar"></i></span><span id="progress"></span></div>
+      <h2 id="prompt">正在準備模型…</h2>
+      <div id="interaction"></div>
     </div>
-
-    <div id="stepBody" aria-live="polite"><p>正在準備 3D 模型…</p></div>
-    <div class="ref-link-row"><span id="footerNote"></span><a href="sources.html" target="_blank" rel="noopener">資料來源</a></div>
-
-    <div class="nav-row">
-      <button class="nav-btn nav-prev" id="prevBtn" type="button" hidden>上一步</button>
-      <button class="nav-btn nav-next" id="nextBtn" type="button" disabled>下一步</button>
-    </div>
+    <button type="button" id="nextBtn" hidden></button>
   </section>
 </main>
+<output id="complete" hidden></output>
 
 <!-- 檢修護照集章視窗 -->
 <div class="modal-backdrop" id="passportModal" role="dialog" aria-modal="true" aria-label="高鐵小小工程師檢修護照">
@@ -62,7 +60,8 @@
 
 <script src="js/three-local.js"></script>
 
-<script src="js/webar-core.js?v=2"></script>
-<script src="js/scene.js?v=2"></script>
+<script src="../mission.js"></script>
+<script src="js/webar-core.js?v=3"></script>
+<script src="js/scene.js?v=3"></script>
 </body>
 </html>

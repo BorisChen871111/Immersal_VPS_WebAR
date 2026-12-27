@@ -125,9 +125,7 @@ window.__FALLBACK_CFG={"id":"09","title":"整列頂升 12 節車廂｜台灣高�
     updateBatches();
   }
   let step=0,view='full',height=0,shift=0,motion=null,phase=0,dirty=true,cacheKey='';
-  const sheet=el('stepBody'),next=el('nextBtn'),prev=el('prevBtn');
-  const dots=el('stepDots');
-  dots.innerHTML=cfg.tabs.map((label,i)=>'<button class="step-tab step-dot" data-step="'+i+'" type="button" aria-label="'+label+'" title="'+label+'"></button>').join('');
+  Mission.init(orbit,cfg,'整列頂升');
   function focus(name,center=true){
     view=name;
     const vertical=innerWidth/innerHeight<.94||innerHeight<=490;
@@ -145,19 +143,17 @@ window.__FALLBACK_CFG={"id":"09","title":"整列頂升 12 節車廂｜台灣高�
     orbit.setView(pose[0],pose[1],pose[2],pose[3]);
     if(center)orbit.resetPosition();
     dirty=true;
-    for(const [k,v] of [['ovViewBtn','full'],['endViewBtn','nose']]){
-      const b=el(k); if(b)b.classList.toggle('active',name===v);
-    }
+
   }
-  let inspectAt=0,holdView=false;
+
   function startLift(){
     if(motion)return;
-    inspectAt=0;holdView=false;step=1;shift=0;phase=0;
+    step=1;shift=0;phase=0;
     renderStep('full');focus('full');
     camera.userData.lockTrain=true;
     const done=()=>{
       camera.userData.lockTrain=false;
-      if(!holdView)inspectAt=performance.now()+2050;
+
     };
     run(height?[[0,0,1350],[0,0,400],[LIFT,0,3000]]:[[0,0,340],[LIFT,0,3000]],done);
   }
@@ -168,76 +164,38 @@ window.__FALLBACK_CFG={"id":"09","title":"整列頂升 12 節車廂｜台灣高�
   }
   function go(i){
     if(motion)return;
-    inspectAt=0;holdView=false;camera.userData.lockTrain=false;
+    camera.userData.lockTrain=false;
     if(i===1&&step===0){startLift();return;}
-    step=i;holdView=i===1;phase=0;shift=i===3?OUT:0;height=i>=1?LIFT:0;
+    step=i;phase=0;shift=i===3?OUT:0;height=i>=1?LIFT:0;
     applyPose(height,shift);
     const target=['full','full','under','restore'][i];
     renderStep(target);focus(target);
   }
-  function chip(id,label,active=false,disabled=false){
-    return '<button type="button" id="'+id+'" class="chip-btn'+(active?' active':'')+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
-  }
-  function renderStep(desired=view){
-    sheet.dataset.step=String(step);sheet.scrollTop=0;
-    const busy=!!motion;
-    const st=cfg.steps[step];
-    let title=st.title,desc=st.desc,buttons='',labels=['升起列車','查看車底','下一步：復位','查看集章進度'];
-    prev.hidden=step===0;prev.disabled=busy;next.disabled=busy;next.textContent=labels[step];
-    document.querySelectorAll('.step-tab').forEach((b,i)=>{b.disabled=busy;b.classList.toggle('active',i===step);b.classList.toggle('done',i<step);b.setAttribute('aria-current',i===step?'step':'false');});
-    if(step===0){
-      buttons=chip('ovViewBtn','全列 12 節',desired==='full')+chip('endViewBtn','車頭與四輪平台',desired==='nose');
+  function renderStep(){
+    if(motion){
+      Mission.show(step,step===1?1:step===2?3:4+phase,5,
+        step===1?'正在升起 12 節車廂…':step===2?'正在推出轉向架…':phase===0?'轉向架正在對位…':'車體正在下降…',null);
+    }else if(step===0){
+      Mission.show(0,1,5,'讓 12 節車廂一起升起','升起列車',startLift,'lift');
     }else if(step===1){
-      title=busy?'12 節車體同步頂升中':inspectAt?'全列升起，即將進入車底':'車體升起，輪組留在軌道上';
-      buttons=chip('doLiftBtn',busy?'頂升演示中…':'重播同步頂升',true,busy)
-        +chip('stayBtn',holdView?'已停留全景':'停留全景',holdView,holdView);
-      next.disabled=busy;
-      if(busy)next.textContent='同步頂升中…';
+      Mission.show(1,2,5,'車體升起，輪組留在軌道上','查看車底',()=>go(2));
     }else if(step===2){
-      const under=desired==='under';
-      title=under?'車底檢修特寫｜拖曳環顧':busy?'轉向架移動中':shift===OUT?'轉向架已移到車側':'車體升起後，轉向架可獨立移動';
-      buttons=chip('scaleToggleBtn',under?'看轉向架特寫':'走入車底',under,busy)
-        +chip('bogieOutBtn',busy?'移動中…':shift===OUT?'推回轉向架':'推出轉向架',shift===OUT,busy);
-      next.disabled=busy||shift!==OUT;
-      if(!busy&&!shift)next.textContent='請先推出轉向架';
-    }else{
-      const finish=phase===2&&!busy;
-      if(finish)api.unlockStamp('09');
-      title=busy?(phase===0?'轉向架回到車體下方，對準支撐位置':phase===1?'48 處平台同步降下':'重新準備復位演示'):['先將轉向架推回車底','轉向架已對位，可以同步降車',st.title][phase];
-      buttons=chip('stepRestoreBtn',busy?'復位演示中…':['推回轉向架','降下車體','重新演練復位'][phase],true,busy)+chip('photoModeBtn','隱藏操作面板');
-      next.disabled=!finish;
-      if(!finish)next.textContent=busy?'請稍候…':'請依序完成對位與降車';
-    }
-    sheet.innerHTML='<div class="card-head"><span class="card-eyebrow">'+st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')+'</span></div><h2 class="card-title">'+title+'</h2><p class="card-desc">'+desc+'</p><div class="ctrl-grid">'+buttons+'</div>';
-    function bind(id,cb){el(id).onclick=cb;}
-    if(step===0){
-      bind('ovViewBtn',()=>focus('full'));bind('endViewBtn',()=>focus('nose'));
-    }else if(step===1){
-      bind('stayBtn',()=>{holdView=true;inspectAt=0;renderStep();});
-      bind('doLiftBtn',startLift);
-    }else if(step===2){
-      bind('bogieOutBtn',()=>{if(view==='under')focus('axle');run([[LIFT,shift?0:OUT,1350]]);});
-      bind('scaleToggleBtn',()=>{
-        const flip=()=>{focus(view==='under'?'axle':'under');renderStep();};
-        flip();
+      if(!shift)Mission.show(2,3,5,'把車底的轉向架移到車側','推出轉向架',()=>{
+        focus('axle');
+        run([[LIFT,OUT,1350]],()=>go(3));
       });
-    }else{
-      bind('stepRestoreBtn',()=>{
-        if(phase===0)run([[LIFT,0,1400]],()=>{phase=1;focus('full');});
-        else if(phase===1)run([[0,0,1700]],()=>phase=2);
-        else {focus('restore');run([[LIFT,0,1300],[LIFT,OUT,1100]],()=>phase=0);}
+    }else if(phase===0){
+      Mission.show(3,4,5,'檢修後，先讓轉向架回到原位','推回轉向架',()=>{
+        run([[LIFT,0,1400]],()=>{phase=1;focus('full');});
       });
-      bind('photoModeBtn',()=>{el('hudSheet').classList.add('photo-hidden');el('restoreHudBtn').style.display='block';orbit.fitView();});
-    }
-    requestAnimationFrame(()=>orbit.fitView());dirty=true;
+    }else if(phase===1){
+      Mission.show(3,5,5,'轉向架已對準，可以降下車體','降下列車',()=>run([[0,0,1700]],()=>phase=2),'check');
+    }else Mission.finish('列車復位完成');
   }
-  document.querySelectorAll('.step-tab').forEach((btn,i)=>{btn.onclick=()=>go(i);});
-  prev.onclick=()=>go(Math.max(0,step-1));
-  next.onclick=()=>{if(motion||next.disabled)return;if(step<3)go(step+1);else el('passportModal').classList.add('open');};
+
   function animate(){
     requestAnimationFrame(animate);
     const now=performance.now();
-    if(inspectAt&&now>=inspectAt&&!motion&&step===1){inspectAt=0;go(2);}
     if(motion){
       const [y,x,d]=motion.stages[0],a=Math.min(1,Math.max(0,(now-motion.start)/d)),v=a*a*(3-2*a);
       height=motion.y+(y-motion.y)*v;shift=motion.x+(x-motion.x)*v;

@@ -155,7 +155,7 @@ window.__FALLBACK_CFG = {"id":"04","title":"花魁車的測量臂｜台灣高鐵
     const f={mesh:obj,deg,tip,dir,base:at(deg,rest),travel:1.535-rest};
     feelerRods.push(f);
   });
-  let extension=1;
+  let extension=0;
   function poseArms(amount){
     for(const f of feelerRods){
       const length=.064+(f.travel-.064)*amount;
@@ -164,7 +164,7 @@ window.__FALLBACK_CFG = {"id":"04","title":"花魁車的測量臂｜台灣高鐵
       if(f.tip)f.tip.position.copy(f.base).addScaledVector(f.dir,length);
     }
   }
-  poseArms(1);
+  poseArms(0);
 
   const envelopeGroup = new THREE.Group();
   envelopeGroup.position.set(0, armY, 0);
@@ -198,10 +198,8 @@ window.__FALLBACK_CFG = {"id":"04","title":"花魁車的測量臂｜台灣高鐵
   tunnelMesh.rotation.x = -Math.PI / 2; tunnelMesh.position.set(0, armY, armZ);
   obstacleGroup.add(platformMesh, bridgeMesh, tunnelMesh);
 
-  const stepBar = document.getElementById('stepDots');
-  stepBar.innerHTML = cfg.tabs.map((label, idx)=>`<button class="step-tab step-dot ${idx===0?'active':''}" data-step="${idx}" type="button" aria-label="${label}" title="${label}"></button>`).join('');
 
-  let currentStep = 0, armExpanded = true, envelopeMode = 'both', quizIndex = 0, quizAnswered = false, quizScore = 0, lastCorrect = false;
+  let currentStep = 0, armExpanded = false, envelopeMode = 'both', quizIndex = 0, quizScore = 0;
 
   function updateVisibility(){
     envelopeGroup.visible = (currentStep === 1 || currentStep === 2);
@@ -222,124 +220,42 @@ window.__FALLBACK_CFG = {"id":"04","title":"花魁車的測量臂｜台灣高鐵
     });
   }
 
+  Mission.init(orbit,cfg,'花魁車巡檢');
   function renderStep(step){
-    const stepBody = document.getElementById('stepBody');
-    const changed = stepBody.dataset.step !== String(step);
-    stepBody.dataset.focus='train';
-    stepBody.dataset.step = String(step);
-    stepBody.classList.toggle('quiz',cfg.id==='04' && step===2);
-    if(changed) stepBody.scrollTop=0;
-    currentStep = step;
-    document.getElementById('nextBtn').disabled=false;
-    document.querySelectorAll('.step-tab').forEach((b, i)=>{ b.classList.toggle('active', i===step); b.classList.toggle('done', i<step); b.setAttribute('aria-current',i===step?'step':'false'); });
-    document.getElementById('prevBtn').hidden = (step === 0);
-    const nextBtn = document.getElementById('nextBtn');
-    nextBtn.disabled = false;
-    const body = document.getElementById('stepBody');
-    const st = cfg.steps[step];
-    requestAnimationFrame(()=>orbit.fitView());
-
-    if(step === 0){
-      function viewTrain(detail){
-        stepBody.dataset.focus=detail?'arms':'train';
-        if(detail)orbit.setView(4.35,.46,1.23,new THREE.Vector3(0,1.42,armZ));
-        else orbit.setView(10.6,window.innerWidth/window.innerHeight<.9 ? .39 : .77,window.innerWidth/window.innerHeight<.9?1.015:1.21,new THREE.Vector3(0,1.11,.20));
-        orbit.resetPosition();
-        document.getElementById('focusArmBtn').textContent=detail?'看整輛車':'測量臂特寫';
-        document.getElementById('focusArmBtn').classList.toggle('active',detail);
-      }
-      body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
-        <h2 class="card-title">${st.title}</h2>
-        <p class="card-desc">${st.desc}</p>
-        <div class="ctrl-grid cols3">
-          <button class="chip-btn" id="toggleArmBtn" type="button"></button>
-          <button class="chip-btn" id="focusArmBtn" type="button">測量臂特寫</button>
-          <button class="chip-btn" id="resetViewBtn" type="button">重設視角</button>
-        </div>`;
-      const armButton=document.getElementById('toggleArmBtn');
-      function labelArms(){
-        armButton.textContent=armExpanded?'收合測量臂':'展開測量臂';
-        armButton.classList.toggle('active',armExpanded);
-        armButton.setAttribute('aria-pressed',String(armExpanded));
-      }
-      armButton.onclick=()=>{armExpanded=!armExpanded;THSRWebAR.playSound('click');labelArms();};
-      document.getElementById('focusArmBtn').onclick=()=>{viewTrain(stepBody.dataset.focus!=='arms');THSRWebAR.playSound('click');};
-      document.getElementById('resetViewBtn').onclick=()=>viewTrain(false);
-      labelArms();
-      viewTrain(false);
-
-      nextBtn.textContent = '下一步：查看限界';
-    } else if(step === 1){
-      orbit.setView(10.2, .28, 1.07, new THREE.Vector3(0, 1.2, .4));
-      body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
-        <h2 class="card-title">${st.title}</h2>
-        <p class="card-desc">${st.desc}</p>
-        <div class="ctrl-grid">
-          <button class="chip-btn ${envelopeMode==='inner'?'active':''}" id="envInnerBtn" type="button">車輛限界（藍）</button>
-          <button class="chip-btn ${envelopeMode==='both'?'active':''}" id="envBothBtn" type="button">雙層限界（橘）</button>
-        </div>`;
-      document.getElementById('envInnerBtn').onclick = ()=>{ envelopeMode='inner'; THSRWebAR.playSound('click'); renderStep(1); };
-      document.getElementById('envBothBtn').onclick = ()=>{ envelopeMode='both'; THSRWebAR.playSound('click'); renderStep(1); };
-      nextBtn.textContent = '下一步：沿線巡檢';
-    } else if(step === 2){
-      orbit.setView(7.4, .18, 1.22, new THREE.Vector3(.34, 1.16, 3.1));
-      const c = cfg.quizCases[quizIndex];
-      if(quizIndex > 0) THSRWebAR.playSound('alert', 260);
-      body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span><span style="font-size:11px;font-weight:900;color:#196d82">得分 ${quizScore}/3</span></div>
-        <h2 class="card-title">${c.name}</h2>
-        <p class="card-desc">${c.desc}</p>
-        <div class="ctrl-grid">
-          <button class="chip-btn ${quizAnswered && c.answer==='safe'?'active':''}" id="ansSafe" type="button" ${quizAnswered?'disabled':''}>距離足夠</button>
-          <button class="chip-btn ${quizAnswered && c.answer==='check'?'orange':''}" id="ansCheck" type="button" ${quizAnswered?'disabled':''}>需要再確認</button>
-        </div>
-        ${quizAnswered ? `<div class="feedback-box ${lastCorrect?'ok':'warn'}">${lastCorrect ? c.okMsg : c.badMsg}</div>` : ''}`;
-      if(!quizAnswered){
-        document.getElementById('ansSafe').onclick = ()=>handleQuiz('safe');
-        document.getElementById('ansCheck').onclick = ()=>handleQuiz('check');
-        nextBtn.disabled = true; nextBtn.textContent = '請先判斷淨空狀態';
-      } else {
-        nextBtn.disabled = false; nextBtn.textContent = quizIndex < 2 ? '巡檢下一處設施' : '完成巡檢並集章';
-      }
-    } else if(step === 3){
-      THSRWebAR.unlockStamp('04');
-      orbit.setView(10.6, .42, 1.03, new THREE.Vector3(0, 1.1, .2));
-      body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
-        <h2 class="card-title">${st.title}</h2>
-        <p class="card-desc">三個沿線斷面答對 <b>${quizScore} / 3</b> 題。${st.desc}</p>
-        <div class="ctrl-grid">
-          <button class="chip-btn orange" id="photoModeBtn" type="button">隱藏操作面板</button>
-          <button class="chip-btn" id="replayBtn" type="button">重新巡檢</button>
-        </div>`;
-      document.getElementById('photoModeBtn').onclick = ()=>{
-        document.getElementById('hudSheet').classList.add('photo-hidden');
-        document.getElementById('restoreHudBtn').style.display = 'block';
-      };
-      document.getElementById('replayBtn').onclick = ()=>{ armExpanded=true; envelopeMode='both'; quizIndex=0; quizScore=0; quizAnswered=false; renderStep(0); orbit.resetPosition(); };
-      nextBtn.textContent = '查看集章進度';
-    }
-    if(changed)orbit.resetPosition();
+    currentStep=step;
     updateVisibility();
+    if(step===0){
+      orbit.setView(10.6,.39,1.015,new THREE.Vector3(0,1.11,.20));
+      Mission.show(0,1,5,'測量臂能檢查列車周圍的空間','展開測量臂',()=>{
+        armExpanded=true;
+        renderStep(1);
+      },'scan');
+    }else if(step===1){
+      orbit.setView(10.2,.28,1.07,new THREE.Vector3(0,1.2,.4));
+      Mission.show(1,2,5,'橘色網格內要留空，讓列車通過','開始巡檢',()=>renderStep(2),'scan');
+    }else if(step===2){
+      orbit.setView(7.4,.18,1.22,new THREE.Vector3(.34,1.16,3.1));
+      const c=cfg.quizCases[quizIndex];
+      const place=['月台邊緣','橋梁側牆','隧道拱壁'][quizIndex];
+      Mission.show(2,quizIndex+3,5,place+'有進入橘色網格嗎？',null,null,'',c.desc);
+      Mission.choose([['ansSafe','沒有','safe'],['ansCheck','有','check']],choice=>{
+        const correct=choice===c.answer;
+        if(correct) quizScore++;
+        THSRWebAR.playSound(correct?'click':'alert',correct?720:220);
+        const last=quizIndex===2;
+        const why=['月台在網格外','側牆碰到右側測量臂','拱壁碰到多支測量臂'][quizIndex];
+        Mission.show(2,quizIndex+3,5,(correct?'答對了，':'再看一下，')+why,last?'完成巡檢':'下一處',()=>{
+          if(last) renderStep(3);
+          else { quizIndex++;renderStep(2); }
+        },last?'check':'arrow',correct?c.okMsg:c.badMsg);
+      });
+    }else{
+      orbit.setView(10.6,.36,1.03,new THREE.Vector3(0,1.1,.2));
+      Mission.finish('巡檢完成，答對 '+quizScore+' / 3 題');
+    }
+    orbit.resetPosition();
   }
 
-  function handleQuiz(choice){
-    quizAnswered = true;
-    lastCorrect = (choice === cfg.quizCases[quizIndex].answer);
-    if(lastCorrect){ quizScore++; THSRWebAR.playSound('click', 720); }
-    else { THSRWebAR.playSound('alert', 220); }
-    renderStep(2);
-  }
-
-  document.querySelectorAll('.step-tab').forEach((btn, i)=>{ btn.onclick = ()=>{ if(i===3 && !(quizAnswered && quizIndex===2))i=2; if(i===2 && currentStep!==2){ quizIndex=0; quizScore=0; quizAnswered=false; } renderStep(i); }; });
-  document.getElementById('prevBtn').onclick = ()=>renderStep(Math.max(0, currentStep - 1));
-  document.getElementById('nextBtn').onclick = ()=>{
-    if(currentStep === 2 && quizAnswered && quizIndex < 2){ quizIndex++; quizAnswered = false; renderStep(2); }
-    else if(currentStep < 3){ if(currentStep === 1){ quizIndex = 0; quizScore = 0; quizAnswered = false; } renderStep(currentStep + 1); }
-    else { document.getElementById('passportModal').classList.add('open'); }
-  };
 
   const clock = new THREE.Clock();
   function animate(){

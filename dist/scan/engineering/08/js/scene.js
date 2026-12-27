@@ -75,10 +75,8 @@ window.__FALLBACK_CFG = {"id":"08","title":"鋼軌內部傷損｜台灣高鐵探
   const beam70 = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.65, 12), beam70Mat);
   beam70.rotation.x = -THREE.MathUtils.degToRad(58); beam70.position.set(0, -0.17, 0.28); probeGroup.add(beam70);
 
-  const stepBar = document.getElementById('stepDots');
-  stepBar.innerHTML = cfg.tabs.map((label, idx)=>`<button class="step-tab step-dot ${idx===0?'active':''}" data-step="${idx}" type="button" aria-label="${label}" title="${label}"></button>`).join('');
 
-  let currentStep = 0, xrayMode = true, probeZ = -1.4, waveChoice = 'B', lastAlertZone = false;
+  let currentStep = 0, probeZ = -1.4, lastAlertZone = false;
   function isDefectDetected(z){ return (z > 0.82 && z < 1.68); }
 
   function updateProbePhysics(){
@@ -93,99 +91,51 @@ window.__FALLBACK_CFG = {"id":"08","title":"鋼軌內部傷損｜台灣高鐵探
     lastAlertZone = hit;
   }
 
+  Mission.init(orbit,cfg,'鋼軌探傷');
   function renderStep(step){
-    const stepBody = document.getElementById('stepBody');
-    const changed = stepBody.dataset.step !== String(step);
-    stepBody.dataset.step = String(step);
-    stepBody.classList.toggle('quiz',cfg.id==='04' && step===2);
-    if(changed) stepBody.scrollTop=0;
-    currentStep = step;
-    document.getElementById('nextBtn').disabled=false;
-    document.querySelectorAll('.step-tab').forEach((b, i)=>{ b.classList.toggle('active', i===step); b.classList.toggle('done', i<step); b.setAttribute('aria-current',i===step?'step':'false'); });
-    document.getElementById('prevBtn').hidden = (step === 0);
-    const nextBtn = document.getElementById('nextBtn');
-
-    probeGroup.visible = (step === 1 || step === 2);
-    ringA.visible = (step >= 1); ringB.visible = (step >= 1);
-
-    const body = document.getElementById('stepBody');
-    const st = cfg.steps[step];
-    requestAnimationFrame(()=>orbit.fitView());
-    if(step === 0){
-      railMats.forEach(m=>{ m.opacity = xrayMode ? 0.42 : 1.0; });
-      flawGroup.visible = xrayMode;
-      orbit.setView(6.2, 0.75, 1.08, new THREE.Vector3(0, 0.85, 0.2));
-      body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
-        <h2 class="card-title">${st.title}</h2>
-        <p class="card-desc">${st.desc}</p>
-        <div class="ctrl-grid">
-          <button class="chip-btn ${!xrayMode?'active':''}" id="extBtn" type="button">看鋼軌外觀</button>
-          <button class="chip-btn ${xrayMode?'active':''}" id="intBtn" type="button">透視內部</button>
-        </div>`;
-      document.getElementById('extBtn').onclick = ()=>{ xrayMode=false; THSRWebAR.playSound('click'); renderStep(0); };
-      document.getElementById('intBtn').onclick = ()=>{ xrayMode=true; THSRWebAR.playSound('click'); renderStep(0); };
-      nextBtn.textContent = '下一步：超音波掃描';
-    } else if(step === 1){
-      railMats.forEach(m=>{ m.opacity = 0.42; }); flawGroup.visible = true;
-      orbit.setView(6.0, 1.25, 1.12, new THREE.Vector3(0, 0.9, probeZ * 0.4));
-      const hit = isDefectDetected(probeZ);
-      body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span><span style="font-size:11px;font-weight:900;color:${hit?'#dc3b2b':'#196d82'}">${hit?'偵測到異常反射！':'✓ 正常里程段'}</span></div>
-        <h2 class="card-title">${st.title}</h2>
-        <p class="card-desc">${st.desc}</p>
-        <div class="slider-row"><span>A 對照段</span><input type="range" aria-label="探頭位置" id="probeSlider" min="-220" max="220" value="${Math.round(probeZ*100)}"><span>B 待查段</span></div>`;
-      document.getElementById('probeSlider').oninput = e=>{
-        probeZ = Number(e.target.value)/100; updateProbePhysics();
-        const nowHit = isDefectDetected(probeZ);
-        const badge = body.querySelector('.card-head span:last-child');
-        if(badge){ badge.style.color = nowHit?'#dc3b2b':'#196d82'; badge.textContent = nowHit?'偵測到異常反射！':'✓ 正常里程段'; }
-      };
-      nextBtn.textContent = '下一步：比較波形';
-    } else if(step === 2){
-      railMats.forEach(m=>{ m.opacity = 0.42; }); flawGroup.visible = true;
-      probeZ = (waveChoice === 'A') ? -1.4 : 1.22; updateProbePhysics();
-      orbit.setView(5.6, 1.32, 1.12, new THREE.Vector3(0, 0.85, probeZ));
-      body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
-        <h2 class="card-title">${waveChoice==='A'?'A 對照段：僅有完整底部回波':'B 待查段：中途回波出現＋底部回波衰減'}</h2>
-        <p class="card-desc">${waveChoice==='A'?'聲波順利貫穿鋼軌到達軌底後折返，波幅完整且無中途雜訊。':'部分聲波能量被內部缺陷提前反射，波形中途多出異常尖峰，同時到達軌底的能量減少、底部回波明顯變矮！'}</p>
-        <div class="ctrl-grid">
-          <button class="chip-btn ${waveChoice==='A'?'active':''}" id="wBtnA" type="button">A 對照段波形</button>
-          <button class="chip-btn ${waveChoice==='B'?'orange':''}" id="wBtnB" type="button">B 待查段波形</button>
-        </div>
-        <div style="background:rgba(255,255,255,0.88);border-radius:11px;padding:6px 10px;margin-bottom:9px">
-          <svg viewBox="0 0 320 64" style="width:100%;height:56px;display:block">
-            <path d="M8 50H312" stroke="#bfd5d8" stroke-width="2"/>
-            ${waveChoice==='A'
-              ? `<path d="M10 50L26 50L31 10L36 50H254L260 16L266 50H310" fill="none" stroke="#196d82" stroke-width="3" stroke-linejoin="round"/><text x="24" y="61" font-size="9.5" fill="#5a757e">發射波</text><text x="234" y="61" font-size="9.5" fill="#196d82" font-weight="800">完整底部回波</text>`
-              : `<path d="M10 50L26 50L31 10L36 50H142L148 18L154 50H254L260 39L266 50H310" fill="none" stroke="#196d82" stroke-width="3" stroke-linejoin="round"/><circle cx="148" cy="18" r="7" fill="none" stroke="#ef7625" stroke-width="2.5"/><text x="24" y="61" font-size="9.5" fill="#5a757e">發射波</text><text x="116" y="61" font-size="9.5" fill="#dc3b2b" font-weight="800">異常中途回波</text><text x="234" y="61" font-size="9.5" fill="#dc3b2b" font-weight="800">底部回波衰減</text>`}
-          </svg>
-        </div>`;
-      document.getElementById('wBtnA').onclick = ()=>{ waveChoice='A'; THSRWebAR.playSound('click'); renderStep(2); };
-      document.getElementById('wBtnB').onclick = ()=>{ waveChoice='B'; THSRWebAR.playSound('click'); renderStep(2); };
-      nextBtn.textContent = '下一步：確認結果';
-    } else if(step === 3){
-      THSRWebAR.unlockStamp('08'); railMats.forEach(m=>{m.opacity=.42;}); flawGroup.visible=true;
-      orbit.setView(6.2, 0.72, 1.08, new THREE.Vector3(0, 0.85, 0.2));
-      body.innerHTML = `
-        <div class="card-head"><span class="card-eyebrow">${st.eyebrow.replace(/^STEP [0-9]+ \/ /,'')}</span></div>
-        <h2 class="card-title">${st.title}</h2>
-        <p class="card-desc">${st.desc}</p>
-        <div class="ctrl-grid">
-          <button class="chip-btn orange" id="photoModeBtn" type="button">隱藏操作面板</button>
-          <button class="chip-btn" id="replayBtn" type="button">重新掃描</button>
-        </div>`;
-      document.getElementById('photoModeBtn').onclick = ()=>{ document.getElementById('hudSheet').classList.add('photo-hidden'); document.getElementById('restoreHudBtn').style.display = 'block'; };
-      document.getElementById('replayBtn').onclick = ()=>{ probeZ=-1.4; xrayMode=true; waveChoice='B'; updateProbePhysics(); renderStep(0); orbit.resetPosition(); };
-      nextBtn.textContent = '查看集章進度';
+    currentStep=step;
+    probeGroup.visible=step===1||step===2;
+    ringA.visible=ringB.visible=probeGroup.visible;
+    railMats.forEach(m=>m.opacity=step===0?1:.42);
+    flawGroup.visible=step!==0;
+    if(step===0){
+      orbit.setView(6.2,.75,1.08,new THREE.Vector3(0,.85,.2));
+      Mission.show(0,1,4,'外觀平整的鋼軌，裡面有傷嗎？','透視鋼軌',()=>renderStep(1),'scan');
+    }else if(step===1){
+      probeZ=-1.4;
+      updateProbePhysics();
+      orbit.setView(6,1.25,1.12,new THREE.Vector3(0,.9,0));
+      Mission.show(1,2,4,'向右拖曳探頭，尋找異常回波',null);
+      Mission.slider('probeSlider',-140,160,-140,value=>{
+        probeZ=value/100;
+        updateProbePhysics();
+        if(isDefectDetected(probeZ)){
+          probeZ=1.22;
+          updateProbePhysics();
+          Mission.show(1,2,4,'找到異常回波了','比較兩段波形',()=>renderStep(2),'wave');
+        }
+      });
+    }else if(step===2){
+      orbit.setView(5.6,1.32,1.12,new THREE.Vector3(0,.85,probeZ));
+      Mission.show(2,3,4,'哪一段多了中間的回波？',null);
+      Mission.choose([['wBtnA','A 段','A'],['wBtnB','B 段','B']],choice=>{
+        Mission.show(2,4,4,choice==='B'?'答對了！B 段可能有內部傷損':'B 段多了一道回波，可能有傷損','完成探傷',()=>renderStep(3),'check');
+        waves(true);
+      });
+      waves(false);
+    }else{
+      orbit.setView(6.2,.75,1.08,new THREE.Vector3(0,.85,.2));
+      Mission.finish('鋼軌探傷完成');
     }
-    updateProbePhysics();
+    orbit.resetPosition();
+  }
+  function waves(result){
+    document.getElementById('interaction').insertAdjacentHTML('afterbegin',
+      '<svg class="waves" viewBox="0 0 300 54" role="img" aria-label="A 段兩個波峰，B 段三個波峰">'+
+      '<path stroke="#123544" d="M1 48H16L21 6L26 48H114L119 12L124 48H139M161 48H176L181 6L186 48H229M239 48H274L279 36L284 48H299"/>'+
+      '<path stroke="'+(result?'#c6460d':'#123544')+'" d="M229 48L234 14L239 48"/></svg>');
   }
 
-  document.querySelectorAll('.step-tab').forEach((b, i)=>{ b.onclick = ()=>renderStep(i); });
-  document.getElementById('prevBtn').onclick = ()=>renderStep(Math.max(0, currentStep - 1));
-  document.getElementById('nextBtn').onclick = ()=>{ if(currentStep < 3) renderStep(currentStep + 1); else document.getElementById('passportModal').classList.add('open'); };
 
   const clock = new THREE.Clock();
   function animate(){
