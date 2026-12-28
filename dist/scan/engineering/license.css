@@ -13,4 +13,5 @@
 #license p{font-size:14px;color:#46656f;text-align:center;margin:12px 0}
 #license p[role=alert]{color:#ab3210}
 #license .result div>*{flex:1}
-#license button[type=submit],#license a{background:#c6460d;width:100%}
+#license button[type=submit],#license .savePhoto,#license a{background:#c6460d;width:100%}
+#license .result>a{background:transparent;color:#123544;text-decoration:underline;font-size:14px}

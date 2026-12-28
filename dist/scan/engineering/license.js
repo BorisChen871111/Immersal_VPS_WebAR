@@ -75,7 +75,7 @@ function createDialog(){
     <div class="result" hidden>
       <img alt="專屬高鐵小小工程師執照">
       <p>也可以長按圖片儲存</p>
-      <div><button type="button">重新編輯</button><a download="高鐵小小工程師執照.png">下載執照</a></div>
+      <div><button type="button">重新編輯</button><button type="button" class="savePhoto" hidden>儲存至相簿</button><a download="高鐵小小工程師執照.png">下載執照</a></div>
     </div>
     <p role="alert"></p>`;
   document.body.append(modal);
@@ -83,6 +83,32 @@ function createDialog(){
   const canvas=get('canvas'),form=get('form'),holder=get('[name=holder]'),file=get('[type=file]');
   const error=get('[role=alert]'),submit=get('[type=submit]'),result=get('.result');
   let photo, revision=0, url;
+  const savePhoto=get('.savePhoto'),download=get('a'),hint=get('.result p');
+  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  function prepareSave(blob){
+    let data;
+    if((apple || /Android/i.test(navigator.userAgent)) && navigator.share && navigator.canShare){
+      try{
+        const files=[new File([blob],download.download,{type:'image/png'})];
+        if(navigator.canShare({files}))data={files};
+      }catch{} // Browsers without file sharing keep the regular PNG link.
+    }
+    savePhoto.hidden=!data;
+    download.textContent=data?'直接下載 PNG':'下載執照';
+    (data?result:savePhoto.parentElement).append(download);
+    hint.textContent=!data?'也可以長按圖片儲存':apple
+      ?'點「儲存至相簿」，再選「儲存影像」。'
+      :'請在分享選單選擇相簿，若無此選項可直接下載 PNG。';
+    savePhoto.onclick=async()=>{
+      error.textContent='';
+      try{
+        await navigator.share(data);
+      }catch(e){
+        if(e.name!=='AbortError')error.textContent='無法開啟分享選單，請直接下載 PNG 或長按圖片儲存。';
+      }
+    };
+  }
   const preview=()=>draw(canvas,holder.value.trim(),photo);
   get('.close').onclick=()=>modal.close();
   holder.oninput=()=>{error.textContent='';preview()};
@@ -110,6 +136,7 @@ function createDialog(){
     }
   };
   function finished(done){
+    error.textContent='';
     canvas.hidden=form.hidden=done;result.hidden=!done;
     get('h2').textContent=done?'你的專屬執照':'集滿七章！製作你的執照';
     modal.scrollTop=0;
@@ -125,7 +152,8 @@ function createDialog(){
       if(!blob){error.textContent='製作失敗，請再試一次。';return}
       if(url)URL.revokeObjectURL(url);
       url=URL.createObjectURL(blob);
-      get('img').src=get('a').href=url;
+      get('img').src=download.href=url;
+      prepareSave(blob);
       finished(true);
     },'image/png');
   };
