@@ -13,7 +13,14 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
   const finishing = ui('finishing');
   let matte, processing = false;
   let zone;
-  let zoneIdentity, drawScene;
+  let zoneIdentity, drawScene, onShotEnd;
+  function endShot(error=''){
+    shooting=false;
+    updateButton();
+    const done=onShotEnd;
+    onShotEnd=null;
+    done?.(error);
+  }
   let testVideo;
   let facePromise, foregroundPromise, foreground;
   let face;
@@ -239,8 +246,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
   async function capture(ticket) {
     const source = video();
     if (!(source?.readyState >= 2) || (zone === 'face' && createPortrait && !portrait)) {
-      shooting = false;
-      updateButton();
+      endShot('相機尚未就緒，請再拍一次');
       return;
     }
     const width = Math.round(feed.clientWidth);
@@ -277,23 +283,14 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
       const w = source.videoWidth * scale;
       const h = source.videoHeight * scale;
       ctx.drawImage(source, (output.width-w)/2, (output.height-h)/2, w,h);
-      if (drawScene) {
-        try { drawScene(ctx,output.width,output.height); }
-        catch(error){
-          console.warn('Scene capture failed',error);
-          shooting=false;
-          updateButton();
-          return;
-        }
-      }
+      if (drawScene) drawScene(ctx,output.width,output.height);
       if (zone === 'face') ctx.drawImage(overlay,0,0,output.width,output.height);
     }
     output.toBlob(blob => {
       if (generation !== ticket || stopped) return;
       timer = setTimeout(() => {
         if (generation !== ticket || stopped) return;
-        shooting = false;
-        updateButton();
+        endShot(blob?'':'照片產生失敗，請再拍一次');
         if (!blob) return;
         clearPhoto();
         photoUrl = URL.createObjectURL(blob);
@@ -303,7 +300,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
     }, 'image/jpeg', .92);
   }
 
-  shoot.onclick = () => {
+  function beginCountdown(){
     if (shoot.disabled || !hasPhoto() || shooting || !(video()?.readyState >= 2)) return;
     captureError = false;
     shooting = true;
@@ -320,11 +317,16 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
         timer = setTimeout(tick, Math.max(1, remaining - (digit - 1) * 1000));
       } else {
         countdown.hidden = true;
-        capture(ticket);
+        capture(ticket).catch(error=>{
+          if(ticket!==generation || stopped)return;
+          console.warn('Photo capture failed',error);
+          endShot('照片合成失敗，請再拍一次');
+        });
       }
     }
     tick();
   };
+  shoot.onclick=beginCountdown;
   ui('closePhoto').onclick = clearPhoto;
 
   return {
@@ -333,6 +335,17 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
     openTestCamera,
     getCameraVideo() { return testVideo; },
     get busy(){return shooting;},
+    startExhibitShot(done){
+      if(stopped || shooting || !drawScene || result.open)return false;
+      const source=video();
+      if(source?.paused)source.play().catch(()=>{});
+      // The camera can recover after a temporary stall without changing zones.
+      updateButton();
+      if(shoot.disabled)return false;
+      onShotEnd=done;
+      beginCountdown();
+      return shooting;
+    },
     enter(next, identity = next, draw = null) {
       if (zone === next && zoneIdentity === identity) return;
       matte?.close();
@@ -345,6 +358,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
       }
       zone = next;
       zoneIdentity = identity;
+      onShotEnd=null;
       drawScene = draw;
       generation++;
       captureError = false;

@@ -1,5 +1,5 @@
 import {award,renderPassport} from './engineering/passport.js?v=4';
-import {setupZonePhotos} from '../js/zone-photos.js?v=19';
+import {setupZonePhotos} from '../js/zone-photos.js?v=20';
 
 import {prepareMatte} from './photo-matte.js?v=2';
 
@@ -383,10 +383,10 @@ window.engineerSession={
     if (child===experience?.contentWindow && id===engineeringIds[active-3]) return award(id);
   },
   render:renderPassport,
-  takeExhibitPhoto(child,draw){
+  takeExhibitPhoto(child,draw,done){
     if(child!==experience?.contentWindow || !supportsPhoto() || result.open) return;
     photos.enter('photo',child,draw);
-    byId('takePhoto').click();
+    return photos.startExhibitShot(done);
   },
   resetExhibitPhoto(child){
     if(child===experience?.contentWindow && supportsPhoto()) photos.enter(null);
@@ -431,7 +431,7 @@ function enter(index) {
     experience=document.createElement('iframe');
     experience.id='experience';
     experience.title='高鐵小小工程師 · '+engineeringIds[index-3];
-    experience.src='./scan/engineering/'+engineeringIds[index-3]+'/index.html?v=14';
+    experience.src='./scan/engineering/'+engineeringIds[index-3]+'/index.html?v=15';
     document.body.append(experience);
   }
   models.hidden = true; // Show only after the first valid projection.

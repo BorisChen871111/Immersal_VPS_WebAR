@@ -70,7 +70,26 @@ const Mission = (() => {
       renderer.render(scene,camera);
       ctx.drawImage(canvas,0,0,w,h);
     }
-    shutter.onclick=()=>parent.engineerSession.takeExhibitPhoto(window,draw);
+    const toast=get('complete');
+    function done(error){
+      shutter.disabled=false;
+      document.body.classList.remove('taking-photo');
+      if(error){
+        clearTimeout(timer);
+        toast.textContent=error;
+        toast.hidden=false;
+        timer=setTimeout(()=>toast.hidden=true,3500);
+      }
+    }
+    shutter.onclick=()=>{
+      if(shutter.disabled)return;
+      toast.hidden=true;
+      shutter.disabled=true;
+      document.body.classList.add('taking-photo');
+      if(!parent.engineerSession?.takeExhibitPhoto(window,draw,done)){
+        done('相機尚未就緒，請再拍一次');
+      }
+    };
     window.addEventListener('pagehide',()=>parent.engineerSession?.resetExhibitPhoto(window));
     shutter.hidden=false;
   }

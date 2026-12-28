@@ -130,6 +130,21 @@ window.__FALLBACK_CFG = {"id":"08","title":"鋼軌內部傷損｜台灣高鐵探
     }else{
       orbit.setView(6.2,.75,1.08,new THREE.Vector3(0,.85,.2));
       Mission.finish('鋼軌探傷完成');
+      const modes=document.getElementById('railMode');
+      const buttons=[...modes.children];
+      buttons.forEach((button,index)=>{
+        button.onclick=()=>{
+          const xray=index===0;
+          railMats.forEach(m=>{
+            m.transparent=xray;
+            m.opacity=xray ? .42 : 1;
+            m.needsUpdate=true;
+          });
+          flawGroup.visible=xray;
+          buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+        };
+      });
+      modes.hidden=false;
       Mission.enablePhoto(renderer,scene,camera,canvas);
     }
     orbit.resetPosition();
