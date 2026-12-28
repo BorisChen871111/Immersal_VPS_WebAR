@@ -134,41 +134,7 @@ function createDisplay(canvas){
 
 // js/webar-core.js — 台灣高鐵探索館 WebAR 手機直式核心引擎（含上方視區構圖校準 + 按住拖動模型位置）
 window.THSRWebAR = (function(){
-  let audioCtx = null;
   let gestureMode = 'rotate'; // 'rotate' | 'move'
-  const audioBank = {};
-
-  function preloadAudio(audioMap){
-    if(!audioMap) return;
-    Object.entries(audioMap).forEach(([key, url])=>{
-      try{ const a = new Audio(window.__THSR_ASSETS?.[url]||url); a.preload = 'auto'; audioBank[key] = a; }catch(e){}
-    });
-  }
-
-  function playSound(name, fallbackFreq=560){
-    if(audioBank[name]){
-      try{
-        audioBank[name].currentTime = 0;
-        const p = audioBank[name].play();
-        if(p && p.catch) p.catch(()=>synthTone(fallbackFreq));
-        return;
-      }catch(e){}
-    }
-    synthTone(fallbackFreq);
-  }
-
-  function synthTone(freq, dur=0.09, type='sine', vol=0.08){
-    try{
-      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if(audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + dur);
-    }catch(e){}
-  }
 
   function setupStudioScene(renderer, scene){
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -404,11 +370,10 @@ window.THSRWebAR = (function(){
     const mBtn = document.getElementById('modeMoveBtn');
     if(rBtn) rBtn.classList.toggle('active', mode === 'rotate');
     if(mBtn) mBtn.classList.toggle('active', mode === 'move');
-    playSound('click', mode === 'move' ? 640 : 520);
   }
 
   function unlockStamp(id){
-    if (parent.engineerSession?.complete(window,id)) playSound('success',784);
+    parent.engineerSession?.complete(window,id);
     renderPassportUI();
   }
   function renderPassportUI(){
@@ -497,8 +462,8 @@ window.THSRWebAR = (function(){
     const rstBtn = document.getElementById('resetPosBtn');
     if(rBtn) rBtn.onclick = ()=>setGestureMode('rotate');
     if(mBtn) mBtn.onclick = ()=>setGestureMode('move');
-    if(rstBtn && orbitCtrl) rstBtn.onclick = ()=>{ orbitCtrl.resetPosition(); playSound('click', 580); };
+    if(rstBtn && orbitCtrl) rstBtn.onclick = ()=>orbitCtrl.resetPosition();
   }
 
-  return { showError, preloadAudio, playSound, setupStudioScene, calibrateMaterial, unlockStamp, renderPassportUI, createOrbitController, setGestureMode, loadConfig, loadGLBModel, loadTexture, initCommonUI };
+  return { showError, setupStudioScene, calibrateMaterial, unlockStamp, renderPassportUI, createOrbitController, setGestureMode, loadConfig, loadGLBModel, loadTexture, initCommonUI };
 })();

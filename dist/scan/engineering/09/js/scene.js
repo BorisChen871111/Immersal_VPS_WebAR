@@ -4,7 +4,6 @@ window.__FALLBACK_CFG={"id":"09","title":"整列頂升 12 節車廂｜台灣高�
   const api=THSRWebAR;
   const cfg=await api.loadConfig('config/content.json',window.__FALLBACK_CFG);
   const el=id=>document.getElementById(id);
-  api.preloadAudio(cfg.assets.audio);
   el('pageTitle').textContent=cfg.title;
   el('brandHeader').textContent=cfg.header;
   el('footerNote').textContent=cfg.footerNote;
