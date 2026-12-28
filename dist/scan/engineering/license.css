@@ -1,0 +1,16 @@
+#license{box-sizing:border-box;width:min(94vw,510px);max-height:90vh;max-height:90dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;margin:auto;padding:16px;border:0;border-radius:24px;background:#f8faf9;color:#123544;text-align:left;font:16px/1.45 Huninn,system-ui,sans-serif;color-scheme:light}
+#license::backdrop{background:#051f31ab}
+#license [hidden],#license p:empty{display:none}
+#license .licenseHeader,#license .result div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#license h2{margin:0;font-size:clamp(16px,4.8vw,21px);color:inherit}
+#license button,#license a{display:grid;place-items:center;box-sizing:border-box;min-height:46px;border:0;border-radius:26px;font:inherit;background:#123544;color:white;text-decoration:none;padding:0 14px;cursor:pointer}
+#license .close{padding:0;min-width:40px;min-height:40px;font:26px/1 system-ui}
+#license canvas,#license img{display:block;position:static;width:100%;height:auto;border-radius:12px;margin:14px 0;box-shadow:0 4px 14px #12354422;pointer-events:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#license label{display:grid;gap:4px;margin:12px 0;font-size:15px}
+#license input{box-sizing:border-box;min-width:0;width:100%;min-height:46px;border-radius:12px;background:white;font:16px Huninn,system-ui,sans-serif;border:1px solid #9db4bc;color:inherit;padding:8px 12px;touch-action:auto;user-select:text;-webkit-user-select:text}
+#license input[type=file]{padding:5px;font-size:14px}
+#license input::file-selector-button{background:#123544;color:white;border:0;border-radius:9px;padding:8px 12px;font:inherit;margin-right:8px}
+#license p{font-size:14px;color:#46656f;text-align:center;margin:12px 0}
+#license p[role=alert]{color:#ab3210}
+#license .result div>*{flex:1}
+#license button[type=submit],#license a{background:#c6460d;width:100%}

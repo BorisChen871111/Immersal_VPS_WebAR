@@ -1,3 +1,4 @@
+import {openLicense} from './license.js?v=1';
 const tasks = [
   ['01','動土第一鏟'],
   ['02','列車模型'],
@@ -53,11 +54,21 @@ function guardStamp(button){
       e.stopImmediatePropagation();
     }
     pressedAt=undefined;
+    if(e.defaultPrevented) return;
+    sync();
+    if(stamps.size===tasks.length){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      renderPassport(button.ownerDocument);
+      openLicense();
+    }
   },true);
 }
 export function renderPassport(doc=document){
-  guardStamp(doc.getElementById('stampBtn'));
+  const button=doc.getElementById('stampBtn');
+  guardStamp(button);
   sync();
+  button.setAttribute('aria-label',stamps.size===tasks.length?'開啟專屬執照':'查看集章進度');
   doc.getElementById('stampCount').textContent=stamps.size+'/'+tasks.length;
   doc.querySelector('#passportModal p').textContent=stamps.size===tasks.length
     ? '恭喜集滿七枚認證章！你就是高鐵小小工程師！'

@@ -87,3 +87,22 @@ body:has(#passportModal.open) #railMode,.taking-photo #railMode,.taking-photo #e
  #railMode{left:auto;right:var(--edge);transform:none;bottom:max(16px,env(safe-area-inset-bottom))}
  body:has(#railMode) #complete{bottom:calc(82px + env(safe-area-inset-bottom))}
 }
+
+/* Match the scanner toolbar, passport panels and action buttons. */
+.hud-top button,#complete,#utilities .dismiss{
+  background:#123544f2;color:white;border:1px solid #ffffff4d
+}
+#complete svg{color:#ffbe85}
+.hud-sheet,#utilities,#railMode,#passportModal .modal-card{
+  background:#f8faf9;color:var(--navy)
+}
+.line,#passportModal p{color:#46656f}
+.track{background:#d9e4e7}
+#interaction button,#toggleArms,#passportModal .nav-next{
+  background:var(--navy);color:white;border:0
+}
+#utilities button,#utilities a{border-color:#9db4bc}
+#utilities .active{background:var(--orange);border-color:var(--orange)}
+#passportModal .stamp-item{color:var(--navy);background:white;border:1px dashed #9db4bc}
+#passportModal .stamp-item.unlocked{background:#fff6eb;border:1px solid #ff8634}
+#passportModal .stamp-item b,#passportModal h3{color:var(--navy)}
