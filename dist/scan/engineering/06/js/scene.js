@@ -103,6 +103,26 @@ window.__FALLBACK_CFG = {"id":"06","title":"橋梁盤式支承墊｜台灣高鐵
 
   let currentStep = 0, explodeFactor = 0.35, bearingMode = 'load', settlementMm = 0;
 
+  // Short, gesture-triggered cues. Don't loop audio with the model animation.
+  const cues=new Map(['ratchet','release','load','turn','move','bridge','rumble','settled']
+    .map(key=>[key,new Audio('assets/audio/'+key+'.wav')]));
+  let playing, lastTick=-Infinity;
+  function cue(key){
+    playing?.pause();
+    playing=cues.get(key);
+    playing.currentTime=0;
+    playing.play().catch(()=>{});
+  }
+  function dragCue(value,tick,end){
+    const now=performance.now();
+    if(value>=90) cue(end);
+    else if(now-lastTick>=115){
+      lastTick=now;
+      cue(tick);
+    }
+  }
+  window.addEventListener('pagehide',()=>playing?.pause());
+
   Mission.init(orbit,cfg,'橋梁支承墊');
   function renderStep(step){
     currentStep=step;
@@ -114,6 +134,7 @@ window.__FALLBACK_CFG = {"id":"06","title":"橋梁盤式支承墊｜台灣高鐵
       orbit.setView(6.6,.56,1.08,new THREE.Vector3(0,1.45,0));
       Mission.show(0,1,5,'向右拖曳，拆開支承墊',null);
       Mission.slider('explodeSlider',0,100,0,value=>{
+        dragCue(value,'ratchet','release');
         explodeFactor=value/100;
         if(value>=90){
           explodeFactor=1;
@@ -121,6 +142,7 @@ window.__FALLBACK_CFG = {"id":"06","title":"橋梁盤式支承墊｜台灣高鐵
         }
       });
     }else if(step===1){
+      cue(bearingMode);
       explodeFactor=0;
       orbit.setView(6.2,.35,1.18,new THREE.Vector3(0,1.35,0));
       const [n,title,label,mode]={
@@ -133,9 +155,11 @@ window.__FALLBACK_CFG = {"id":"06","title":"橋梁盤式支承墊｜台灣高鐵
         renderStep(mode?1:2);
       },'arrow',cfg.modes[bearingMode][1]);
     }else if(step===2){
+      cue('bridge');
       orbit.setView(8.4,.22,1.15,new THREE.Vector3(0,1.4,0));
       Mission.show(2,5,5,'向右拖曳，讓中間的橋墩下沉',null);
       Mission.slider('settleSlider',0,100,0,value=>{
+        dragCue(value,'rumble','settled');
         settlementMm=value;
         if(value>=90){
           settlementMm=100;
@@ -143,6 +167,7 @@ window.__FALLBACK_CFG = {"id":"06","title":"橋梁盤式支承墊｜台灣高鐵
         }
       });
     }else{
+      playing?.pause();
       explodeFactor=.15;
       orbit.setView(6.6,.56,1.08,new THREE.Vector3(0,1.45,0));
       Mission.finish('橋梁觀察完成');

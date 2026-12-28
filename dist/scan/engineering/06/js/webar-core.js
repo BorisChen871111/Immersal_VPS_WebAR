@@ -358,7 +358,8 @@ window.THSRWebAR = (function(){
   }
 
   function unlockStamp(id){
-    if (parent.engineerSession?.complete(window,id)) playSound('success',784);
+    parent.engineerSession?.complete(window,id);
+    playSound('success',784);
     renderPassportUI();
   }
   function renderPassportUI(){
