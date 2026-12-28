@@ -1,3 +1,4 @@
+import {cutTicket,resetTicket} from './ticket.js?v=1';
 import {award,renderPassport} from './engineering/passport.js?v=8';
 import {setupZonePhotos} from '../js/zone-photos.js?v=22';
 
@@ -12,6 +13,7 @@ const photos = setupZonePhotos({
   shutterIcon:byId('takePhoto').querySelector('img')
 });
 const start = byId('start');
+const entryStatus=byId('entryStatus');
 const models = byId('models');
 const noseWave = byId('noseWave');
 const wave = noseWave.querySelector('img');
@@ -643,11 +645,14 @@ async function revealCamera() {
 
 start.onclick = async () => {
   start.disabled = true;
-  hint.textContent = '正在開啟後鏡頭…';
+  entryStatus.textContent = '正在開啟後鏡頭…';
+  const cutting=cutTicket();
   try {
-    if (!await photos.openTestCamera()) throw new Error('camera_unavailable');
+    // Request camera access in the tap handler, defer heavy work until the cut finishes.
+    const [opened]=await Promise.all([photos.openTestCamera(),cutting]);
+    if (!opened) throw new Error('camera_unavailable');
     video = photos.getCameraVideo();
-    hint.textContent = '正在準備展圖辨識…';
+    entryStatus.textContent = '正在準備展圖辨識…';
     const ratio = Math.min(1,960/Math.max(video.videoWidth,video.videoHeight));
     video.width = Math.round(video.videoWidth*ratio);
     video.height = Math.round(video.videoHeight*ratio);
@@ -678,13 +683,15 @@ start.onclick = async () => {
     hint.textContent = scanHint;
     requestAnimationFrame(render);
   } catch (error) {
+    await cutting;
+    resetTicket();
     controller?.dispose();
-    hint.textContent = error.name === 'NotAllowedError' ? '請允許瀏覽器使用相機' :
+    entryStatus.textContent = error.name === 'NotAllowedError' ? '請允許瀏覽器使用相機' :
       video ? '辨識載入失敗，請確認網路及 WebGL 後重試' : '無法開啟後鏡頭，請使用手機瀏覽器';
     document.body.classList.remove('live','scanning');
     start.hidden = false;
     start.disabled = false;
-    start.textContent = '重試';
+    start.querySelector('span').textContent = '重試';
   }
 };
 window.addEventListener('pagehide',()=>{

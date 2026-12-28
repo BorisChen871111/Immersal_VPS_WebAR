@@ -1,0 +1,40 @@
+@font-face{font-family:Huninn;src:url(./ticket.woff2) format("woff2");unicode-range:U+65C5,U+7968;font-display:swap}
+body:not(.live){background:#fffaf3;overflow:auto}
+body:not(.live) main,.live #ticketHome{display:none}
+#ticketHome{display:flex;flex-direction:column;justify-content:center;min-height:100vh;min-height:100dvh}
+#ticketHome #start{width:100%;min-height:44px;padding:0}
+#ticketHome #start:disabled{opacity:1;cursor:wait}
+#ticketHome header p{font-weight:400}
+#ticketHome{margin:auto;position:relative;width:min(100%,514px);padding:max(20px,env(safe-area-inset-top)) 6% max(32px,env(safe-area-inset-bottom));padding-inline:min(6vw,30px);transform:translateY(-2vh)}
+#ticketHome header img{display:block;width:97%;max-height:25vh;max-height:25dvh;object-fit:contain;margin:0 auto}
+#ticketHome h1{font-size:clamp(26px,8.25vw,42px);letter-spacing:.04em;line-height:1.22;margin:clamp(12px,3dvh,30px) 0 12px;-webkit-text-stroke:.4px}
+#ticketHome p{margin:0;font-size:clamp(14px,3.9vw,18px);letter-spacing:.04em;color:#45616c}
+#ticketHome .ticket{position:relative;isolation:isolate;container-type:inline-size;margin-top:clamp(32px,7dvh,74px);filter:drop-shadow(0 10px 16px #0e3d501a) drop-shadow(0 1px 2px #133d4b12)}
+#ticketHome .row,#ticketHome .stub{background:#123544;color:white}
+#ticketHome .row{position:relative;overflow:hidden}
+#ticketHome .row::before{content:"";position:absolute;inset:0 0 auto;height:7px;background:#f97928}
+#ticketHome .row::after{content:"";position:absolute;top:0;right:0;width:64px;height:20px;background:#f97928;clip-path:polygon(30% 0,100% 0,100% 100%,44% 100%,56% 0,46% 0,34% 100%,18% 100%)}
+#ticketHome .scissor{filter:drop-shadow(0 0 1px white)}
+#ticketHome .row{height:clamp(75px,23cqw,104px);display:flex;align-items:center;justify-content:space-between;padding:0 6.5%;gap:3.5%;border-radius:20px 20px 0 0;mask:radial-gradient(circle at left bottom,transparent 11px,#000 12px) left/51% 100% no-repeat,radial-gradient(circle at right bottom,transparent 11px,#000 12px) right/51% 100% no-repeat}
+#ticketHome b{font-size:clamp(16px,5.45cqw,24px);letter-spacing:.02em;white-space:nowrap}
+#ticketHome small{font-size:clamp(12px,3.85cqw,16px);color:#ffbe85;white-space:nowrap}
+#ticketHome .route{display:flex;align-items:center;flex:1}
+#ticketHome .route i{width:2.05cqw;height:2.05cqw;border:1.6px solid #ffbe85;border-radius:50%}
+#ticketHome .route i:first-child,#ticketHome .route i:last-child{background:#ffbe85}
+#ticketHome .route span{height:1.6px;background:#ffbe85;flex:1}
+#ticketHome .stub{transform-origin:100% 0;border-radius:0 0 20px 20px;padding:8.8% 6.5% 8%;mask:radial-gradient(circle at left top,transparent 11px,#000 12px) left/51% 100% no-repeat,radial-gradient(circle at right top,transparent 11px,#000 12px) right/51% 100% no-repeat}
+#ticketHome button{font:clamp(18px,5.65cqw,23px) Huninn,system-ui,sans-serif;cursor:pointer;touch-action:manipulation;border:0;letter-spacing:.08em}
+#ticketHome #start{border-radius:50px;width:100%;height:clamp(54px,17.5cqw,72px);background:#fffaf3;color:#123544;display:flex;align-items:center;justify-content:center;gap:12px}
+#ticketHome #start:active{background:#ffbe85}
+#ticketHome .track{position:absolute;bottom:0;left:5%;width:90%;height:0;display:flex;align-items:center;pointer-events:none;z-index:2}
+#ticketHome .line{width:100%;display:flex;gap:2%}
+#ticketHome .line i{height:2px;flex:1;border-radius:5px;background:#adc8c8;transition:transform .2s,opacity .2s}
+#ticketHome .line i.cut{transform:translateY(4px) rotate(5deg);opacity:.3}
+#ticketHome .scissor{position:absolute;left:0;width:clamp(28px,7cqw,50px);transform:translateX(-60%)}
+#ticketHome .scissor svg{display:block;width:100%}
+#ticketHome .idle .scissor svg{animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(12px)}}
+#ticketHome .top{position:relative;z-index:1}
+#ticketHome .done .stub,#ticketHome .done .track{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#ticketHome .idle .scissor svg{animation:none}#ticketHome .line i{transition:none}}
+@media(orientation:landscape) and (max-height:540px){#ticketHome{width:min(100%,1000px);display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center;transform:none}#ticketHome header img{max-height:35dvh}#ticketHome h1{font-size:3.85vw;margin:12px 0}#ticketHome p{font-size:1.9vw}#ticketHome .ticket{margin:0}}
