@@ -647,11 +647,11 @@ async function revealCamera() {
 start.onclick = async () => {
   start.disabled = true;
   entryStatus.textContent = '正在開啟後鏡頭…';
-  const entering=enterGate();
   try {
-    // Request camera access in the tap handler, defer heavy work until the gates open.
-    const [opened]=await Promise.all([photos.openTestCamera(),entering]);
-    if (!opened) throw new Error('camera_unavailable');
+    // Let the last gate frame clear before the browser opens its permission prompt.
+    await enterGate();
+    await nextPaint();
+    if (!await photos.openTestCamera()) throw new Error('camera_unavailable');
     video = photos.getCameraVideo();
     byId('gateStatus').textContent = entryStatus.textContent = '正在準備展圖辨識…';
     const ratio = Math.min(1,960/Math.max(video.videoWidth,video.videoHeight));
@@ -684,7 +684,6 @@ start.onclick = async () => {
     hint.textContent = scanHint;
     requestAnimationFrame(render);
   } catch (error) {
-    await entering;
     resetGate();
     controller?.dispose();
     entryStatus.textContent = error.name === 'NotAllowedError' ? '請允許瀏覽器使用相機' :
