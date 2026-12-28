@@ -62,3 +62,7 @@ svg{display:block;width:22px;height:22px;flex:none}
 .incorrect svg{background:#c5262b;animation:shake .52s ease-in-out}
 @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @media(prefers-reduced-motion:reduce){.incorrect svg{animation:none}}
+
+#stampBtn,#stampBtn *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+#stampBtn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#stampBtn *{pointer-events:none}

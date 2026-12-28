@@ -36,7 +36,27 @@ function save(){
     try { localStorage.setItem(key,value); } catch {}
   }
 }
+// This renderer runs in both the scanner and the embedded exhibits.
+const guarded=new WeakSet();
+function guardStamp(button){
+  if(guarded.has(button)) return;
+  guarded.add(button);
+  let pressedAt;
+  for(const event of ['contextmenu','selectstart','dragstart']){
+    button.addEventListener(event,e=>e.preventDefault());
+  }
+  button.addEventListener('pointerdown',()=>{ pressedAt=performance.now(); });
+  button.addEventListener('click',e=>{
+    // Keyboard and assistive technology activation should still work.
+    if(e.detail && performance.now()-pressedAt>=500){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+    pressedAt=undefined;
+  },true);
+}
 export function renderPassport(doc=document){
+  guardStamp(doc.getElementById('stampBtn'));
   sync();
   doc.getElementById('stampCount').textContent=stamps.size+'/'+tasks.length;
   doc.querySelector('#passportModal p').textContent=stamps.size===tasks.length

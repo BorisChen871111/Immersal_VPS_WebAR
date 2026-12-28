@@ -161,3 +161,7 @@ body:not(.live) #stampBtn{display:none}
 #stampBtn{display:flex;gap:5px;align-items:center}
 
 .engineering #photoCountdown,.engineering #photoFlash{z-index:12}
+
+#stampBtn,#stampBtn *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+#stampBtn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#stampBtn *{pointer-events:none}

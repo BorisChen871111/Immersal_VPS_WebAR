@@ -1,4 +1,4 @@
-import {award,renderPassport} from './engineering/passport.js?v=3';
+import {award,renderPassport} from './engineering/passport.js?v=4';
 import {setupZonePhotos} from '../js/zone-photos.js?v=19';
 
 import {prepareMatte} from './photo-matte.js?v=2';
@@ -430,7 +430,7 @@ function enter(index) {
     experience=document.createElement('iframe');
     experience.id='experience';
     experience.title='高鐵小小工程師 · '+engineeringIds[index-3];
-    experience.src='./scan/engineering/'+engineeringIds[index-3]+'/index.html?v=11';
+    experience.src='./scan/engineering/'+engineeringIds[index-3]+'/index.html?v=12';
     document.body.append(experience);
   }
   models.hidden = true; // Show only after the first valid projection.
