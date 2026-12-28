@@ -146,8 +146,8 @@ window.__FALLBACK_CFG={"id":"09","title":"整列頂升 12 節車廂｜台灣高�
 
   }
 
-  const raiseSound=new Audio('assets/audio/raise.wav');
-  const lowerSound=new Audio('assets/audio/lower.wav');
+  const raiseSound=new Audio('assets/audio/raise.wav?v=2');
+  const lowerSound=new Audio('assets/audio/lower.wav?v=2');
   function pressureSound(sound){
     sound.currentTime=0;
     sound.play().catch(()=>{});
