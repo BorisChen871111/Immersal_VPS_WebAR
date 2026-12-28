@@ -92,7 +92,11 @@ window.__FALLBACK_CFG = {"id":"08","title":"鋼軌內部傷損｜台灣高鐵探
   }
 
   Mission.init(orbit,cfg,'鋼軌探傷');
+  let comparisonTimer;
+  const nextButton=document.getElementById('nextBtn');
   function renderStep(step){
+    clearTimeout(comparisonTimer);
+    nextButton.style.visibility='';
     currentStep=step;
     probeGroup.visible=step===1||step===2;
     ringA.visible=ringB.visible=probeGroup.visible;
@@ -112,7 +116,14 @@ window.__FALLBACK_CFG = {"id":"08","title":"鋼軌內部傷損｜台灣高鐵探
         if(isDefectDetected(probeZ)){
           probeZ=1.22;
           updateProbePhysics();
-          Mission.show(1,2,4,'偵測到異常','比較兩段波形',()=>renderStep(2),'wave');
+          Mission.show(1,2,4,'偵測異常','比較兩段波形',()=>renderStep(2),'wave');
+          // Reserve the button space so the probe stays still when it appears.
+          nextButton.style.visibility='hidden';
+          nextButton.disabled=true;
+          comparisonTimer=setTimeout(()=>{
+            nextButton.style.visibility='';
+            nextButton.disabled=false;
+          },1000);
           const status=document.getElementById('prompt');
           status.classList.add('detected');
           status.insertAdjacentHTML('afterbegin',Mission.icon('wave'));
