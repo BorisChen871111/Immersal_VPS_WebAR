@@ -31,3 +31,21 @@ dialog label { display: grid; gap: .35rem; margin: .5rem 0; }
 dialog input { width: 100%; min-height: 44px; border: 1px solid #53616a; border-radius: .35rem; padding: .4rem; background: #0d171d; color: inherit; }
 fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem .75rem; margin: .75rem 0; }
 #photo { display: block; width: 100%; max-height: 65vh; object-fit: contain; margin-bottom: .85rem; }
+
+/* Photo previews use the pass's warm paper, navy and orange trim. */
+dialog:is(#photoResult, #preview) {
+  background: #fffaf3 linear-gradient(#f97928, #f97928) top / 100% 5px no-repeat;
+  border: 0;
+  border-radius: 20px;
+  color: #123544;
+}
+dialog:is(#photoResult, #preview) img { border-radius: 11px; }
+dialog:is(#photoResult, #preview) :is(#savePhoto, #download) {
+  background: #123544;
+  color: #fffaf3;
+  border: 0;
+  border-radius: 26px;
+  letter-spacing: .05em;
+}
+dialog:is(#photoResult, #preview) :is(#savePhoto, #download):active { background: #26596b; }
+dialog#preview #retake { background: transparent; color: #123544; border-color: #82989b; border-radius: 26px; }
