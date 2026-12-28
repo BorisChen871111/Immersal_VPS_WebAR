@@ -209,6 +209,18 @@ window.__FALLBACK_CFG={"id":"09","title":"整列頂升 12 節車廂｜台灣高�
     }else Mission.finish('列車復位完成');
   }
 
+  // At full-train distances the original 0.055 near plane caused the glass
+  // and roof details to share depth values with the body. Allow 32 units
+  // around the train origin for the 54.88-unit deck and all moving parts.
+  const cameraSpaceCenter=V();
+  function fitDepthRange(){
+    const depth=-cameraSpaceCenter.copy(anchor.position).applyMatrix4(camera.matrixWorldInverse).z;
+    const near=camera.userData.walk ? .055 : Math.max(.055,depth-32*anchor.scale.x);
+    if(camera.near===near)return;
+    camera.near=near;
+    camera.updateProjectionMatrix();
+  }
+
   function animate(){
     requestAnimationFrame(animate);
     const now=performance.now();
@@ -222,6 +234,7 @@ window.__FALLBACK_CFG={"id":"09","title":"整列頂升 12 節車廂｜台灣高�
       }
       applyPose(height,shift);dirty=true;
     }
+    fitDepthRange();
     const key=[canvas.width,canvas.height,...camera.matrixWorld.elements,...camera.projectionMatrix.elements,...anchor.position.toArray(),...anchor.quaternion.toArray(),anchor.scale.x].join(',');
     if(!dirty&&key===cacheKey)return;
     if(canvas.dataset.renderer==='software'&&now-(animate.last??-Infinity)<55)return;
