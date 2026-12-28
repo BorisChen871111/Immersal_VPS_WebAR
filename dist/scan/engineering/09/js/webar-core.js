@@ -248,7 +248,7 @@ window.THSRWebAR = (function(){
     const hud = document.getElementById('hudSheet');
     const bar = document.querySelector('.hud-top');
     const id = window.__FALLBACK_CFG.id;
-    let fitScale=1, offX=0, offY=0;
+    let fitScale=1, offX=0, offY=0, panX=0, panY=0;
     function fitView(){
       const w=Math.max(1,window.innerWidth), h=Math.max(1,window.innerHeight);
       const landscape=h<=490&&w>h&&!hud.classList.contains('photo-hidden');
@@ -285,10 +285,9 @@ window.THSRWebAR = (function(){
         let lo=r*(id==='08'&&step===2 ? .72 : .78),hi=id==='09'?470:85;
         for(let i=0;i<15;i++){
           const mid=(lo+hi)/2,b=bounds(mid);
-          if(b.x2-b.x1>areaWidth*.91 || b.y2-b.y1>avail*.92) lo=mid; else hi=mid;
+          if(Math.max(-b.x1,b.x2)>areaWidth*.455 || Math.max(-b.y1,b.y2)>avail*.46) lo=mid; else hi=mid;
         }
-        const b=bounds(hi);
-        offX-=(b.x1+b.x2)/2;offY-=(b.y1+b.y2)/2;
+        // Keep the pivot centered even when perspective enlarges the nearer end.
         fitScale=hi/r;
       }
       updateCamera();
@@ -305,7 +304,7 @@ window.THSRWebAR = (function(){
         camera.position.copy(target);
         camera.lookAt(target.x-sinPhi*Math.sin(spherical.theta),target.y-Math.cos(spherical.phi),target.z-sinPhi*Math.cos(spherical.theta));
       }else camera.lookAt(target);
-      camera.setViewOffset(w,h,-offX,-offY,w,h);
+      camera.setViewOffset(w,h,-offX-panX,-offY-panY,w,h);
       camera.updateMatrixWorld();
     }
     if(window.ResizeObserver){
@@ -315,6 +314,7 @@ window.THSRWebAR = (function(){
     window.addEventListener('resize',fitView);
     hud.addEventListener('transitionend',fitView);
     function resetPosition(){
+      panX=panY=0;
       if(anchorGroup) anchorGroup.position.copy(baseAnchorPos);
       spherical={radius:defaultState.radius,theta:defaultState.theta,phi:defaultState.phi};
       target.copy(defaultState.target);
@@ -328,14 +328,10 @@ window.THSRWebAR = (function(){
         target.z=Math.min(25.8,Math.max(-25.8,target.z-dy*.021));
         updateCamera();return;
       }
-      const dist = camera.position.distanceTo(target);
-      const factor=2*dist*Math.tan(camera.fov*Math.PI/360)/Math.max(1,window.innerHeight);
-      // Camera right & up vectors in world space
-      const right = new THREE.Vector3();
-      const up = new THREE.Vector3();
-      camera.matrixWorld.extractBasis(right, up, new THREE.Vector3());
-      anchorGroup.position.addScaledVector(right, dx * factor);
-      anchorGroup.position.addScaledVector(up, -dy * factor);
+      // Pan the framing without moving the consist off its rotation axis.
+      panX+=dx;panY+=dy;
+      updateCamera();
+
     }
 
     domEl.addEventListener('contextmenu', e=>e.preventDefault());

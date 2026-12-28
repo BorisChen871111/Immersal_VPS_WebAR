@@ -133,9 +133,9 @@ window.__FALLBACK_CFG={"id":"09","title":"整列頂升 12 節車廂｜台灣高�
     const pose={
       full:[60,vertical ? portraitAngle:1.225,vertical ? 1.248:1.272,V(0,2.7,0),[-2.12,2.12,-.15,5.6,-27.46,27.46]],
       nose:[9.2,vertical ? .49:.78,1.245,V(0,1.62,leadZ+.36),[-1.88,1.88,-.1,3.23,leadZ-2.63,tip+.23]],
-      axle:[8.2,vertical ? 1.04:1.20,1.37,V(1.1,2.05,leadZ+1.05),[-.88,4.32,0,4.36,leadZ-.73,tip+.22]],
-      restore:[11,.76,1.29,V(1.09,2.42,leadZ+.55),[-1.63,4.36,0,5.65,leadZ-2.02,tip+.3]],
-      under:[1.8,0,vertical?1.728:1.827,V(0,1.69,1.06),null]
+      axle:[8.2,vertical ? 1.04:1.20,1.37,V(1.1,2.05,0),[-.88,4.32,0,4.36,-2.2,2.2]],
+      restore:[11,.76,1.29,V(1.09,2.42,0),[-1.63,4.36,0,5.65,-2.3,2.3]],
+      under:[1.8,0,vertical?1.728:1.827,V(0,1.69,0),null]
     }[name];
     camera.fov=name==='full'?(vertical?8.5:14):name==='under'?71:43;
     if(name==='under')api.setGestureMode('rotate');
@@ -145,6 +145,14 @@ window.__FALLBACK_CFG={"id":"09","title":"整列頂升 12 節車廂｜台灣高�
     dirty=true;
 
   }
+
+  const raiseSound=new Audio('assets/audio/raise.wav');
+  const lowerSound=new Audio('assets/audio/lower.wav');
+  function pressureSound(sound){
+    sound.currentTime=0;
+    sound.play().catch(()=>{});
+  }
+  window.addEventListener('pagehide',()=>{raiseSound.pause();lowerSound.pause()});
 
   function startLift(){
     if(motion)return;
@@ -160,7 +168,10 @@ window.__FALLBACK_CFG={"id":"09","title":"整列頂升 12 節車廂｜台灣高�
   function run(stages,done){
     if(motion)return;
     motion={stages,done,start:performance.now(),y:height,x:shift};
-    api.playSound('scan',440);renderStep();
+    const finalHeight=stages[stages.length-1][0];
+    if(finalHeight!==height)pressureSound(finalHeight>height?raiseSound:lowerSound);
+    else api.playSound('scan',440);
+    renderStep();
   }
   function go(i){
     if(motion)return;
