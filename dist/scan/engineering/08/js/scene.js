@@ -96,7 +96,7 @@ window.__FALLBACK_CFG = {"id":"08","title":"鋼軌內部傷損｜台灣高鐵探
   const nextButton=document.getElementById('nextBtn');
   function renderStep(step){
     clearTimeout(comparisonTimer);
-    nextButton.style.visibility='';
+    document.getElementById('prompt').hidden=false;
     currentStep=step;
     probeGroup.visible=step===1||step===2;
     ringA.visible=ringB.visible=probeGroup.visible;
@@ -117,14 +117,14 @@ window.__FALLBACK_CFG = {"id":"08","title":"鋼軌內部傷損｜台灣高鐵探
           probeZ=1.22;
           updateProbePhysics();
           Mission.show(1,2,4,'偵測異常','比較兩段波形',()=>renderStep(2),'wave');
-          // Reserve the button space so the probe stays still when it appears.
-          nextButton.style.visibility='hidden';
+          const status=document.getElementById('prompt');
+          nextButton.hidden=true;
           nextButton.disabled=true;
           comparisonTimer=setTimeout(()=>{
-            nextButton.style.visibility='';
+            status.hidden=true;
+            nextButton.hidden=false;
             nextButton.disabled=false;
           },1000);
-          const status=document.getElementById('prompt');
           status.classList.add('detected');
           status.insertAdjacentHTML('afterbegin',Mission.icon('wave'));
         }
