@@ -57,6 +57,16 @@
   </div>
 </div>
 
+<script>
+  // Enable the passport before the 3D engine downloads.
+  if (parent.engineerSession) {
+    parent.engineerSession.render(document);
+    document.getElementById('stampBtn').onclick = () => {
+      parent.engineerSession.render(document);
+      document.getElementById('passportModal').classList.add('open');
+    };
+  }
+</script>
 <script src="js/three-local.js"></script>
 
 <script src="../mission.js?v=3"></script>
