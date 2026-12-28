@@ -1,3 +1,4 @@
+import {bindPhotoSave} from '../scan/save-photo.js?v=1';
 import { createZoneFace, createForeground } from './zone-face.js?v=13';
 
 export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, createPortrait, prepareMatte }) {
@@ -55,33 +56,9 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
     if (faceStatus.textContent !== text) faceStatus.textContent = text;
     faceStatus.hidden = !text;
   };
-  // Keep the native image menu when available. Otherwise use the release
-  // gesture to start a download without requiring a separate button.
-  let hold;
-  function cancelHold() { hold = null; }
-  preview.onpointerdown = event => {
-    cancelHold();
-    if (event.isPrimary && event.button === 0 && photoUrl) {
-      hold = { id:event.pointerId, x:event.clientX, y:event.clientY, start:event.timeStamp };
-    }
-  };
-  preview.onpointermove = event => {
-    if (hold && Math.hypot(event.clientX-hold.x,event.clientY-hold.y)>12) cancelHold();
-  };
-  preview.oncontextmenu = preview.onpointercancel = preview.onpointerleave = cancelHold;
-  preview.onpointerup = event => {
-    const press = hold;
-    cancelHold();
-    if (!press || press.id !== event.pointerId || event.timeStamp-press.start < 550 ||
-        !result.open || !photoUrl) return;
-    const link = document.createElement('a');
-    link.href = photoUrl;
-    link.download = `高鐵探索館-${Date.now()}.jpg`;
-    link.click();
-  };
-
+  const savePhoto=ui('savePhoto');
   function clearPhoto() {
-    cancelHold();
+    savePhoto.onclick=null;
     if (result.open) result.close();
     if (photoUrl) URL.revokeObjectURL(photoUrl);
     photoUrl = undefined;
@@ -295,6 +272,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
         clearPhoto();
         photoUrl = URL.createObjectURL(blob);
         preview.src = photoUrl;
+        bindPhotoSave(savePhoto,blob,photoUrl,'高鐵探索館-'+Date.now()+'.jpg');
         result.showModal();
       }, 390);
     }, 'image/jpeg', .92);

@@ -1,3 +1,4 @@
+import {bindPhotoSave} from '../scan/save-photo.js?v=1';
 import { sequences } from './sequences.js';
 
 const mode = new URLSearchParams(location.search).get('mode');
@@ -258,12 +259,13 @@ shoot.onclick = () => {
     if (!blob) return;
     photoUrl = URL.createObjectURL(blob);
     element('photo').src = photoUrl;
-    element('download').href = photoUrl;
+    bindPhotoSave(element('download'),blob,photoUrl,'高鐵探索館-WebAR.png');
     preview.showModal();
   }, 'image/png');
 };
 element('retake').onclick = () => preview.close();
 preview.onclose = () => {
+  element('download').onclick=null;
   URL.revokeObjectURL(photoUrl);
   photoUrl = undefined;
 };

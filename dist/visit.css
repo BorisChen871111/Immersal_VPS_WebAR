@@ -61,7 +61,7 @@ body.camera-active { overflow: hidden; }
 @keyframes shutter-flash { from { opacity: .95; } to { opacity: 0; } }
 #photoResult { text-align: center; }
 #photoResult img { width: 100%; max-height: 62vh; max-height: 62dvh; object-fit: contain; margin-bottom: .75rem; }
-#photoResult .saveHint { margin: 0; font-size: 16px; line-height: 1.5; }
+#photoResult #savePhoto { background:#c6460d; color:white; border:0; border-radius:26px; min-height:46px; width:min(100%,320px); }
 #closePhoto {
   position: absolute; top: 7px; right: 7px; display: grid; place-items: center;
   width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 50%;

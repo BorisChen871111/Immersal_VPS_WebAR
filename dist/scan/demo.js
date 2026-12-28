@@ -1,5 +1,5 @@
-import {award,renderPassport} from './engineering/passport.js?v=6';
-import {setupZonePhotos} from '../js/zone-photos.js?v=20';
+import {award,renderPassport} from './engineering/passport.js?v=7';
+import {setupZonePhotos} from '../js/zone-photos.js?v=21';
 
 import {prepareMatte} from './photo-matte.js?v=2';
 

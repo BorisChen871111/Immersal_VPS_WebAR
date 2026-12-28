@@ -1,3 +1,4 @@
+import {bindPhotoSave} from '../save-photo.js?v=1';
 const navy='#123544', orange='#c6460d', cream='#fffaf3';
 
 // Draw the printable card at double resolution, independently of the phone viewport.
@@ -69,13 +70,13 @@ function createDialog(){
     <form>
       <label>姓名<input name="holder" maxlength="16" placeholder="輸入你的名字" required autocomplete="off"></label>
       <label>證件照<input type="file" accept="image/*" required></label>
-      <p>姓名與照片只在這台裝置處理，請在離開前下載。</p>
+      <div class="processing" role="status" hidden><span></span><progress aria-label="照片處理進度"></progress></div>
+      <p>姓名與照片只在這台裝置處理。</p>
       <button type="submit">送出並製作執照</button>
     </form>
     <div class="result" hidden>
       <img alt="專屬高鐵小小工程師執照">
-      <p>也可以長按圖片儲存</p>
-      <div><button type="button">重新編輯</button><button type="button" class="savePhoto" hidden>儲存至相簿</button><a download="高鐵小小工程師執照.png">下載執照</a></div>
+      <button type="button" class="savePhoto">儲存至相簿</button>
     </div>
     <p role="alert"></p>`;
   document.body.append(modal);
@@ -83,31 +84,11 @@ function createDialog(){
   const canvas=get('canvas'),form=get('form'),holder=get('[name=holder]'),file=get('[type=file]');
   const error=get('[role=alert]'),submit=get('[type=submit]'),result=get('.result');
   let photo, revision=0, url;
-  const savePhoto=get('.savePhoto'),download=get('a'),hint=get('.result p');
-  const apple=/iPhone|iPad|iPod/.test(navigator.userAgent) ||
-    (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-  function prepareSave(blob){
-    let data;
-    if((apple || /Android/i.test(navigator.userAgent)) && navigator.share && navigator.canShare){
-      try{
-        const files=[new File([blob],download.download,{type:'image/png'})];
-        if(navigator.canShare({files}))data={files};
-      }catch{} // Browsers without file sharing keep the regular PNG link.
-    }
-    savePhoto.hidden=!data;
-    download.textContent=data?'直接下載 PNG':'下載執照';
-    (data?result:savePhoto.parentElement).append(download);
-    hint.textContent=!data?'也可以長按圖片儲存':apple
-      ?'點「儲存至相簿」，再選「儲存影像」。'
-      :'請在分享選單選擇相簿，若無此選項可直接下載 PNG。';
-    savePhoto.onclick=async()=>{
-      error.textContent='';
-      try{
-        await navigator.share(data);
-      }catch(e){
-        if(e.name!=='AbortError')error.textContent='無法開啟分享選單，請直接下載 PNG 或長按圖片儲存。';
-      }
-    };
+  const processing=get('.processing');
+  function status(message){
+    processing.hidden=!message;
+    get('.processing span').textContent=message||'';
+    form.setAttribute('aria-busy',String(!!message));
   }
   const preview=()=>draw(canvas,holder.value.trim(),photo);
   get('.close').onclick=()=>modal.close();
@@ -116,12 +97,14 @@ function createDialog(){
     const current=++revision, source=file.files[0];
     photo=null;error.textContent='';preview();
     submit.disabled=!!source;
+    status(source?'正在讀取證件照…':'');
     if(!source)return;
     const img=new Image();
     img.src=URL.createObjectURL(source);
     try{
       await img.decode();
       if(current!==revision)return;
+      status('正在裁切證件照…');
       const crop=document.createElement('canvas');
       crop.width=496;crop.height=616;
       const scale=Math.max(crop.width/img.naturalWidth,crop.height/img.naturalHeight);
@@ -132,7 +115,7 @@ function createDialog(){
       if(current===revision){file.value='';error.textContent='無法讀取照片，請改選 JPG 或 PNG。'}
     }finally{
       URL.revokeObjectURL(img.src);
-      if(current===revision)submit.disabled=false;
+      if(current===revision){submit.disabled=false;status()}
     }
   };
   function finished(done){
@@ -147,17 +130,19 @@ function createDialog(){
     if(!photo||submit.disabled)return;
     preview();
     submit.disabled=file.disabled=holder.disabled=true;
+    status('正在製作執照…');
     canvas.toBlob(blob=>{
+      status();
       submit.disabled=file.disabled=holder.disabled=false;
       if(!blob){error.textContent='製作失敗，請再試一次。';return}
       if(url)URL.revokeObjectURL(url);
       url=URL.createObjectURL(blob);
-      get('img').src=download.href=url;
-      prepareSave(blob);
+      get('img').src=url;
+      bindPhotoSave(get('.savePhoto'),blob,url,'高鐵小小工程師執照.png');
       finished(true);
     },'image/png');
   };
-  get('.result button').onclick=()=>finished(false);
+  modal.onclose=()=>{if(!result.hidden)finished(false)};
   preview();
   return modal;
 }
