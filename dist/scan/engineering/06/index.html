@@ -7,6 +7,15 @@
 <title id="pageTitle">台灣高鐵探索館｜WebAR</title>
 <link rel="stylesheet" href="css/webar.css">
 <link rel="stylesheet" href="../museum.css?v=4">
+<style>
+#interaction:has(.percent){grid-template-columns:minmax(0,1fr) 58px;align-items:center}
+#interaction input[type=range]{grid-column:1;min-width:0}
+.percent{text-align:right;font-size:18px;color:#a33707;font-variant-numeric:tabular-nums}
+#bridgePhoto{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:52px;height:52px;background:transparent;padding:5px;z-index:12}
+#bridgePhoto img{width:100%;display:block}
+#complete{bottom:calc(78px + env(safe-area-inset-bottom))}
+body:has(#passportModal.open) #bridgePhoto{display:none}
+</style>
 </head>
 <body>
 <div id="arNotice" role="status" hidden></div>
@@ -45,6 +54,7 @@
     <button type="button" id="nextBtn" hidden></button>
   </section>
 </main>
+<button id="bridgePhoto" hidden aria-label="拍照"><img alt="" src="../../groundwork/shutter.webp"></button>
 <output id="complete" hidden></output>
 
 <!-- 檢修護照集章視窗 -->
@@ -61,6 +71,6 @@
 
 <script src="../mission.js?v=3"></script>
 <script src="js/webar-core.js?v=5"></script>
-<script src="js/scene.js?v=5"></script>
+<script src="js/scene.js?v=6"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
   const finishing = ui('finishing');
   let matte, processing = false;
   let zone;
-  let zoneIdentity;
+  let zoneIdentity, drawScene;
   let testVideo;
   let facePromise, foregroundPromise, foreground;
   let face;
@@ -277,6 +277,15 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
       const w = source.videoWidth * scale;
       const h = source.videoHeight * scale;
       ctx.drawImage(source, (output.width-w)/2, (output.height-h)/2, w,h);
+      if (drawScene) {
+        try { drawScene(ctx,output.width,output.height); }
+        catch(error){
+          console.warn('Scene capture failed',error);
+          shooting=false;
+          updateButton();
+          return;
+        }
+      }
       if (zone === 'face') ctx.drawImage(overlay,0,0,output.width,output.height);
     }
     output.toBlob(blob => {
@@ -323,7 +332,8 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
     prepareFace,
     openTestCamera,
     getCameraVideo() { return testVideo; },
-    enter(next, identity = next) {
+    get busy(){return shooting;},
+    enter(next, identity = next, draw = null) {
       if (zone === next && zoneIdentity === identity) return;
       matte?.close();
       matte = null;
@@ -335,6 +345,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
       }
       zone = next;
       zoneIdentity = identity;
+      drawScene = draw;
       generation++;
       captureError = false;
       clearTimeout(timer);

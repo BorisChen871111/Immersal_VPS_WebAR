@@ -1,5 +1,5 @@
 import {award,renderPassport} from './engineering/passport.js?v=3';
-import {setupZonePhotos} from '../js/zone-photos.js?v=18';
+import {setupZonePhotos} from '../js/zone-photos.js?v=19';
 
 import {prepareMatte} from './photo-matte.js?v=2';
 
@@ -382,6 +382,14 @@ window.engineerSession={
     if (child===experience?.contentWindow && id===engineeringIds[active-3]) return award(id);
   },
   render:renderPassport,
+  takeBridgePhoto(child,draw){
+    if(child!==experience?.contentWindow || engineeringIds[active-3]!=='06' || result.open) return;
+    photos.enter('photo',child,draw);
+    byId('takePhoto').click();
+  },
+  resetBridgePhoto(child){
+    if(child===experience?.contentWindow && engineeringIds[active-3]==='06') photos.enter(null);
+  },
   exit(child){
     if (child!==experience?.contentWindow) return;
     dismissed=tracked;
@@ -422,7 +430,7 @@ function enter(index) {
     experience=document.createElement('iframe');
     experience.id='experience';
     experience.title='高鐵小小工程師 · '+engineeringIds[index-3];
-    experience.src='./scan/engineering/'+engineeringIds[index-3]+'/index.html?v=8';
+    experience.src='./scan/engineering/'+engineeringIds[index-3]+'/index.html?v=9';
     document.body.append(experience);
   }
   models.hidden = true; // Show only after the first valid projection.
@@ -532,6 +540,7 @@ const stations = [0,1,2,2,1,2,3,4,5,6];
 let tracked = -1, candidate = -1, sightings = 0;
 function update({type,targetIndex,worldMatrix}) {
   if (type !== 'updateMatrix') return;
+  if (engineeringIds[active-3]==='06' && (photos.busy || result.open)) return;
   if (trainView.open && targetIndex !== 0) return;
   if (!worldMatrix) {
     if (candidate===targetIndex) candidate=-1;

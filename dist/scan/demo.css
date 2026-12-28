@@ -159,3 +159,5 @@ body:not(.live) #stampBtn{display:none}
 #experience{color-scheme:light}
 
 #stampBtn{display:flex;gap:5px;align-items:center}
+
+.engineering #photoCountdown,.engineering #photoFlash{z-index:12}

@@ -104,7 +104,7 @@ window.__FALLBACK_CFG = {"id":"06","title":"橋梁盤式支承墊｜台灣高鐵
   let currentStep = 0, explodeFactor = 0.35, bearingMode = 'load', settlementMm = 0;
 
   // Short, gesture-triggered cues. Don't loop audio with the model animation.
-  const cues=new Map(['ratchet','release','load','turn','move','bridge','rumble','settled']
+  const cues=new Map(['engage','ratchet','release','load','turn','move','bridge','rumble','settled']
     .map(key=>[key,new Audio('assets/audio/'+key+'.wav')]));
   let playing, lastTick=-Infinity;
   function cue(key){
@@ -123,6 +123,34 @@ window.__FALLBACK_CFG = {"id":"06","title":"橋梁盤式支承墊｜台灣高鐵
   }
   window.addEventListener('pagehide',()=>playing?.pause());
 
+  function bridgeSlider(id,update){
+    Mission.slider(id,0,100,0,update);
+    const range=document.getElementById(id);
+    const percent=document.createElement('output');
+    percent.className='percent';
+    percent.htmlFor.add(id);
+    range.after(percent);
+    function display(){
+      const value=Number(range.value)>=90?100:range.value;
+      percent.textContent=value+'%';
+      range.setAttribute('aria-valuetext',percent.textContent);
+    }
+    display();
+    range.addEventListener('input',display,{capture:true});
+    range.addEventListener('pointerdown',()=>{
+      lastTick=performance.now();
+      cue(id==='explodeSlider'?'engage':'rumble');
+    });
+  }
+  const shutter=document.getElementById('bridgePhoto');
+  function drawBridge(ctx,w,h){
+    // Read WebGL synchronously before the browser clears its drawing buffer.
+    renderer.render(scene,camera);
+    ctx.drawImage(canvas,0,0,w,h);
+  }
+  shutter.onclick=()=>parent.engineerSession.takeBridgePhoto(window,drawBridge);
+  window.addEventListener('pagehide',()=>parent.engineerSession?.resetBridgePhoto(window));
+
   Mission.init(orbit,cfg,'橋梁支承墊');
   function renderStep(step){
     currentStep=step;
@@ -133,12 +161,12 @@ window.__FALLBACK_CFG = {"id":"06","title":"橋梁盤式支承墊｜台灣高鐵
       explodeFactor=0;
       orbit.setView(6.6,.56,1.08,new THREE.Vector3(0,1.45,0));
       Mission.show(0,1,5,'向右拖曳，拆開支承墊',null);
-      Mission.slider('explodeSlider',0,100,0,value=>{
+      bridgeSlider('explodeSlider',value=>{
         dragCue(value,'ratchet','release');
         explodeFactor=value/100;
         if(value>=90){
           explodeFactor=1;
-          Mission.show(0,1,5,'中間的橡膠盤能承受壓力','測試承重',()=>renderStep(1),'layers');
+          Mission.show(0,1,5,'拆解 100%・橡膠盤能承受壓力','測試承重',()=>renderStep(1),'layers');
         }
       });
     }else if(step===1){
@@ -158,12 +186,12 @@ window.__FALLBACK_CFG = {"id":"06","title":"橋梁盤式支承墊｜台灣高鐵
       cue('bridge');
       orbit.setView(8.4,.22,1.15,new THREE.Vector3(0,1.4,0));
       Mission.show(2,5,5,'向右拖曳，讓中間的橋墩下沉',null);
-      Mission.slider('settleSlider',0,100,0,value=>{
+      bridgeSlider('settleSlider',value=>{
         dragCue(value,'rumble','settled');
         settlementMm=value;
         if(value>=90){
           settlementMm=100;
-          Mission.show(2,5,5,'橋面出現高低差，需要持續監測','完成觀察',()=>renderStep(3),'check',cfg.steps[3].desc);
+          Mission.show(2,5,5,'模擬 100%・橋面出現高低差','完成觀察',()=>renderStep(3),'check',cfg.steps[3].desc);
         }
       });
     }else{
@@ -171,6 +199,7 @@ window.__FALLBACK_CFG = {"id":"06","title":"橋梁盤式支承墊｜台灣高鐵
       explodeFactor=.15;
       orbit.setView(6.6,.56,1.08,new THREE.Vector3(0,1.45,0));
       Mission.finish('橋梁觀察完成');
+      shutter.hidden=false;
     }
     orbit.resetPosition();
   }
