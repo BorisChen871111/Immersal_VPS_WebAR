@@ -1,5 +1,5 @@
 [hidden]{display:none!important}
-body{overflow:hidden;background:#fffaf3;text-align:center}
+body{overflow:hidden;background:#f8faf9;text-align:center}
 #feed{position:fixed;overflow:hidden;height:100dvh!important;pointer-events:none}
 /* The native video is input only, including while Safari changes its dimensions. */
 #feed>video{opacity:0}
@@ -11,11 +11,11 @@ body{overflow:hidden;background:#fffaf3;text-align:center}
 @keyframes spin{to{transform:rotate(360deg)}}
 main{position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:3vh;pointer-events:none;padding:max(14px,env(safe-area-inset-top)) 12px max(20px,env(safe-area-inset-bottom))}
 button,footer{pointer-events:auto;touch-action:manipulation}
-body:not(.live){color:#362f29}
+body:not(.live){color:#123544}
 body:not(.live) main{padding-block:max(var(--top),var(--bottom));gap:clamp(12px,3dvh,28px)}
 body:not(.live) footer{position:static}
 .museum{display:block;margin:auto;width:min(85vw,520px);max-height:42dvh;object-fit:contain}
-#start{background:#c6460d;border:0;color:white;border-radius:32px;font-size:18px;font-weight:400;letter-spacing:.06em}
+#start{background:#123544;border:0;color:white;border-radius:32px;font-size:18px;font-weight:400;letter-spacing:.06em}
 @media(min-height:501px){
   body:not(.live) #hint{font-size:clamp(17px,5.4vw,21px);letter-spacing:.03em}
 }
@@ -28,7 +28,7 @@ footer button{min-width:110px}
 .live main{justify-content:flex-start}
 #scanIcon,.live:not(.scanning) header,.scanning section{display:none}
 .scanning #scanIcon{display:block;position:absolute;left:50%;transform:translateX(-50%);bottom:var(--bottom);width:clamp(64px,22vmin,112px)}
-.scanning .museum{max-height:24dvh;width:auto;max-width:min(85vw,520px);border-radius:18px;background:#fffaf3e8}
+.scanning .museum{max-height:24dvh;width:auto;max-width:min(85vw,520px);border-radius:18px;background:#f8faf9e8}
 .live section{align-self:center;background:#081923dd;border-radius:16px;padding:9px 16px;font-size:14px}
 #hint{margin:0}
 #projectionLayer{position:fixed;inset:0;overflow:hidden;pointer-events:none}
@@ -52,7 +52,7 @@ footer button{min-width:110px}
   font-size:3.95cqw;line-height:1.1;font-weight:400;color:white;white-space:nowrap;
 }
 #showcase button::after{content:'';position:absolute;inset:-2cqw 0}
-#showcase button[aria-pressed=true]{color:#ffbb70;box-shadow:0 0 0 .45cqw #ff872a}
+#showcase button[aria-pressed=true]{color:#c9e8f2;box-shadow:0 0 0 .45cqw #32677d}
 #photoFlash{pointer-events:none}
 @media(max-height:500px){main{gap:4px}#hint{font-size:13px}footer{bottom:max(8px,env(safe-area-inset-bottom))}#start{min-height:44px}}
 
@@ -127,7 +127,7 @@ body.viewing-train main{visibility:hidden}
 #showcase,#trainView{touch-action:none;-webkit-user-select:none;user-select:none}
 #trainView[aria-busy="true"]::before{
   content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-16px;
-  border:3px solid #ffffff99;border-top-color:#c6460d;border-radius:50%;animation:spin .8s linear infinite
+  border:3px solid #ffffff99;border-top-color:#123544;border-radius:50%;animation:spin .8s linear infinite
 }
 #trainCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
 #trainCanvas:active{cursor:grabbing}
@@ -146,7 +146,7 @@ body:not(.live) #stampBtn{display:none}
 #passportModal p{font-size:14px;color:#46656f;margin:10px 0}
 #stampGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
 .stamp-item{padding:10px;border-radius:14px;background:white;border:1px dashed #9db4bc;font-size:14px}
-.stamp-item.unlocked{border:1px solid #ff8634;background:#fff6eb}
+.stamp-item.unlocked{border:1px solid #32677d;background:#e6f1f5}
 .stamp-item{display:flex;align-items:center}
 #passportModal button{width:100%;color:#fff;background:#123544;border-radius:24px}
 #experience{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:10;background:transparent;pointer-events:auto}
@@ -155,7 +155,7 @@ body:not(.live) #stampBtn{display:none}
 
 .engineering #feed>video{opacity:1}
 .engineering #preview,.engineering #stampBtn,.engineering main{visibility:hidden}
-#stampCount{color:#ffbe85}
+#stampCount{color:#c9e8f2}
 #experience{color-scheme:light}
 
 #stampBtn{display:flex;gap:5px;align-items:center}

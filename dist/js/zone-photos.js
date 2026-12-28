@@ -1,3 +1,4 @@
+import {armShutter,playShutter} from '../scan/shutter.js?v=1';
 import {bindPhotoSave} from '../scan/save-photo.js?v=1';
 import { createZoneFace, createForeground } from './zone-face.js?v=13';
 
@@ -231,6 +232,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
     flash.classList.remove('firing');
     void flash.offsetWidth;
     flash.classList.add('firing');
+    playShutter();
     let output;
     if (zone === 'face' && portrait) {
       processing = true;
@@ -280,6 +282,7 @@ export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, cre
 
   function beginCountdown(){
     if (shoot.disabled || !hasPhoto() || shooting || !(video()?.readyState >= 2)) return;
+    armShutter();
     captureError = false;
     shooting = true;
     updateButton();

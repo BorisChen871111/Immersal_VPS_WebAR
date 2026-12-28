@@ -9,7 +9,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; }
 main { width: min(65rem, 100%); margin: auto; padding: clamp(1rem, 4vw, 3rem); }
-header p { color: #ffac79; margin: 0 0 .35rem; font-weight: 700; }
+header p { color: #c9e8f2; margin: 0 0 .35rem; font-weight: 700; }
 h1 { margin: 0 0 1.35rem; font-size: clamp(2rem, 6vw, 3.6rem); letter-spacing: -.035em; }
 nav, .choices, .controls { display: flex; flex-wrap: wrap; gap: .6rem; }
 nav { margin-bottom: .85rem; }
@@ -17,8 +17,8 @@ nav { margin-bottom: .85rem; }
 button, a, input, select, textarea { font: inherit; }
 button, nav a, #download { border: 1px solid #53616a; border-radius: .65rem; padding: .65rem .85rem; color: inherit; background: #182730; cursor: pointer; text-decoration: none; min-height: 44px; }
 button:disabled { opacity: .5; cursor: default; }
-[aria-current], [aria-pressed="true"] { border-color: #ffac79; color: #ffbc94; }
-.primary, #download { background: #ffac79; color: #17140f; border-color: #ffac79; font-weight: 700; }
+[aria-current], [aria-pressed="true"] { border-color: #c9e8f2; color: #c9e8f2; }
+.primary, #download { background: #123544; color: white; border-color: #123544; font-weight: 700; }
 .viewer { position: relative; isolation: isolate; overflow: hidden; height: clamp(18rem, 56svh, 36rem); background: #101e27; border: 1px solid #374954; border-radius: 1rem; }
 #feed, #overlay, #feed > * { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
 #feed > *, #overlay { object-fit: cover; }

@@ -1,3 +1,4 @@
+import {armShutter,playShutter} from '../scan/shutter.js?v=1';
 import {bindPhotoSave} from '../scan/save-photo.js?v=1';
 import { sequences } from './sequences.js';
 
@@ -240,6 +241,7 @@ function frame(time) {
 requestAnimationFrame(frame);
 
 shoot.onclick = () => {
+  armShutter();
   const cameraVideo = world?.video ?? video;
   const output = document.createElement('canvas');
   const scale = Math.min(2, devicePixelRatio || 1);
@@ -255,6 +257,7 @@ shoot.onclick = () => {
   const renderCanvas = world?.capture();
   if (renderCanvas) drawCover(ctx, renderCanvas, renderCanvas.width, renderCanvas.height, overlay.width, overlay.height);
   ctx.drawImage(overlay, 0, 0);
+  playShutter();
   output.toBlob(blob => {
     if (!blob) return;
     photoUrl = URL.createObjectURL(blob);

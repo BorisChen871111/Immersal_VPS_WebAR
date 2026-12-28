@@ -1,38 +1,38 @@
 @font-face{font-family:Huninn;src:url("../../assets/fonts/huninn-ui.woff2?v=4") format("woff2");font-display:swap}
-:root{--navy:#123544;--orange:#c6460d;--paper:#fffaf3;--edge:max(14px,env(safe-area-inset-left),env(safe-area-inset-right))}
+:root{--navy:#123544;--orange:var(--navy);--paper:#f8faf9;--edge:max(14px,env(safe-area-inset-left),env(safe-area-inset-right))}
 html,body{background:transparent;color:var(--navy);font-family:Huninn,system-ui,sans-serif}
 [hidden]{display:none!important}
 button,a,b,.stamp-item span{font:inherit;color:inherit}
 button,a{cursor:pointer;touch-action:manipulation;border:0}
-button:focus-visible,a:focus-visible{outline:3px solid #ffad5e;outline-offset:2px}
+button:focus-visible,a:focus-visible{outline:3px solid #c9e8f2;outline-offset:2px}
 button:active{filter:brightness(.9)}
 svg{display:block;width:22px;height:22px;flex:none}
 .hud-top.gesture-bar{position:fixed;inset:max(12px,env(safe-area-inset-top)) var(--edge) auto;display:flex;justify-content:flex-end;gap:8px;padding:0}
 .hud-top button,#complete{display:flex;align-items:center;justify-content:center;gap:5px;border-radius:24px;background:var(--paper);color:var(--navy);box-shadow:0 2px 12px #0b233537;min-width:44px;min-height:44px;pointer-events:auto}
-#stampBtn{margin-right:auto;background:#123544f2;color:#ffbe85;font-size:14px;padding:0 11px;border:1px solid #ffffff4d}
+#stampBtn{margin-right:auto;background:#123544f2;color:#c9e8f2;font-size:14px;padding:0 11px;border:1px solid #ffffff4d}
 #stampBtn svg{color:white}
 .hud-bottom{padding:0 var(--edge) max(16px,env(safe-area-inset-bottom))}
 .hud-sheet{background:var(--paper);color:var(--navy);padding:17px 18px 16px;border:0;border-radius:24px;max-height:50dvh;width:min(100%,440px);display:block;overflow:auto;touch-action:pan-y;box-shadow:0 5px 25px #13273038}
 #stepBody{overflow:visible}
-.line{display:flex;align-items:center;gap:12px;color:#8f390d;font-size:14px}
-.track{flex:1;height:4px;border-radius:4px;background:#ebdfd2;overflow:hidden}
-#bar{display:block;background:var(--orange);height:100%;transition:width .25s;width:0}
+.line{display:flex;align-items:center;gap:12px;color:var(--navy);font-size:14px}
+.track{flex:1;height:4px;border-radius:4px;background:#d9e4e7;overflow:hidden}
+#bar{display:block;background:var(--navy);height:100%;transition:width .25s;width:0}
 #prompt{margin:11px 0 0;font-size:clamp(17px,4.6vw,20px);line-height:1.38;font-weight:400;text-wrap:balance}
-#nextBtn,#interaction button{display:flex;justify-content:center;align-items:center;gap:9px;min-height:48px;border-radius:28px;background:var(--orange);color:white;font-size:17px}
+#nextBtn,#interaction button{display:flex;justify-content:center;align-items:center;gap:9px;min-height:48px;border-radius:28px;background:var(--navy);color:white;font-size:17px}
 #nextBtn{margin-top:14px;width:100%}
 #interaction:not(:empty){display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-#interaction button{background:#fff;border:1.5px solid #c6460d;color:#a33707}
-#interaction input{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--orange);touch-action:none;cursor:grab}
+#interaction button{background:#fff;border:1.5px solid var(--navy);color:var(--navy)}
+#interaction input{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--navy);touch-action:none;cursor:grab}
 #interaction input::-webkit-slider-thumb{transform:scale(1.5)}
 #interaction .waves{grid-column:1/-1;width:100%;height:auto;max-height:68px;fill:none;stroke-width:3;stroke-linejoin:round}
 #complete{position:fixed;bottom:max(26px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:12px 20px;gap:9px;white-space:nowrap;pointer-events:none}
-#complete svg{color:var(--orange)}
+#complete svg{color:var(--navy)}
 #utilities{border:none;border-radius:22px;padding:0;margin:auto;width:min(92vw,394px);background:var(--paper);color:var(--navy);max-height:85dvh;overflow:auto;touch-action:pan-y}
 #utilities::backdrop{background:#071e2e88}
 #utilities article{padding:22px 18px}
 #toolTitle{font-size:20px;margin:0 40px 12px 0;font-weight:400}
 #toolText{line-height:1.6;font-size:15px}
-#utilities button,#utilities a{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:22px;background:#fff;min-height:44px;font-size:15px;text-decoration:none;border:1px solid #ddd2c4}
+#utilities button,#utilities a{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:22px;background:#fff;min-height:44px;font-size:15px;text-decoration:none;border:1px solid #d9e4e7}
 #utilities .active{background:var(--navy);color:white}
 #utilities .dismiss{position:absolute;right:12px;top:12px;width:44px}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
@@ -54,7 +54,7 @@ svg{display:block;width:22px;height:22px;flex:none}
 
 #hudSheet:has(#toggleArms){display:grid;grid-template-columns:1fr 1.15fr;column-gap:10px}
 #hudSheet:has(#toggleArms) #stepBody{grid-column:1/-1}
-#toggleArms{border-radius:28px;background:white;border:1px solid var(--orange);color:#a33707;margin-top:14px;font-size:15px}
+#toggleArms{border-radius:28px;background:white;border:1px solid var(--navy);color:var(--navy);margin-top:14px;font-size:15px}
 #toggleArms+#nextBtn{font-size:15px;gap:5px;padding-inline:6px}
 #prompt:is(.correct,.incorrect){display:flex;align-items:center;gap:10px}
 #prompt svg{width:32px;height:32px;padding:4px;color:white;border-radius:50%;stroke-width:3}
@@ -79,7 +79,7 @@ body:has(#passportModal.open) #exhibitPhoto{display:none}
 #exhibitPhoto img{pointer-events:none;-webkit-user-drag:none}
 #railMode{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;z-index:12;padding:4px;border-radius:28px;background:var(--paper);box-shadow:0 2px 10px #0003}
 #railMode button{background:transparent;border-radius:23px;min-width:76px;height:44px}
-#railMode [aria-pressed=true]{background:var(--orange);color:white}
+#railMode [aria-pressed=true]{background:var(--navy);color:white}
 body:has(#railMode) #complete{bottom:calc(146px + env(safe-area-inset-bottom))}
 body:has(#passportModal.open) #railMode,.taking-photo #railMode,.taking-photo #exhibitPhoto{visibility:hidden}
 .taking-photo #arCanvas,.taking-photo .hud-top button{pointer-events:none}
@@ -92,17 +92,18 @@ body:has(#passportModal.open) #railMode,.taking-photo #railMode,.taking-photo #e
 .hud-top button,#complete,#utilities .dismiss{
   background:#123544f2;color:white;border:1px solid #ffffff4d
 }
-#complete svg{color:#ffbe85}
+#complete svg{color:#c9e8f2}
 .hud-sheet,#utilities,#railMode,#passportModal .modal-card{
   background:#f8faf9;color:var(--navy)
 }
 .line,#passportModal p{color:#46656f}
 .track{background:#d9e4e7}
 #interaction button,#toggleArms,#passportModal .nav-next{
+  box-shadow:none;
   background:var(--navy);color:white;border:0
 }
 #utilities button,#utilities a{border-color:#9db4bc}
-#utilities .active{background:var(--orange);border-color:var(--orange)}
+#utilities .active{background:var(--navy);border-color:var(--navy)}
 #passportModal .stamp-item{color:var(--navy);background:white;border:1px dashed #9db4bc}
-#passportModal .stamp-item.unlocked{background:#fff6eb;border:1px solid #ff8634}
+#passportModal .stamp-item.unlocked{background:#e6f1f5;border:1px solid #32677d}
 #passportModal .stamp-item b,#passportModal h3{color:var(--navy)}
