@@ -145,10 +145,10 @@ window.__FALLBACK_CFG={"id":"09","title":"整列頂升 12 節車廂｜台灣高�
 
   }
 
-  const raiseSound=new Audio('assets/audio/raise.wav?v=3');
+  const raiseSound=new Audio('assets/audio/raise.wav?v=4');
   const lowerSound=new Audio('assets/audio/lower.wav?v=2');
-  const bogieOutSound=new Audio('assets/audio/bogie-out.wav');
-  const bogieInSound=new Audio('assets/audio/bogie-in.wav');
+  const bogieOutSound=new Audio('assets/audio/bogie-out.wav?v=2');
+  const bogieInSound=new Audio('assets/audio/bogie-in.wav?v=2');
   let activeSound;
   function playMotionSound(sound){
     activeSound?.pause();
