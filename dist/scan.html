@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="./visit.css?v=11">
 <link rel="stylesheet" href="./scan/engineering/license.css?v=4">
 <link rel="stylesheet" href="./scan/demo.css?v=45">
-<link rel="stylesheet" href="./scan/ticket.css?v=1">
+<link rel="stylesheet" href="./scan/ticket.css?v=2">
 <body>
 <div id="feed"><canvas id="preview" aria-hidden="true"></canvas></div>
 <div id="projectionLayer">
@@ -40,12 +40,70 @@
 <div id="ticketHome">
 <header><img src="./scan/groundwork/logo.webp" alt="台灣高鐵探索館">
 <h1>高鐵 <span style="color:#c6460d">AR</span> 探索之旅</h1><p id="entryStatus" role="status">掃描展區，開啟互動體驗</p></header>
-<article class="ticket idle">
+<article class="ticket">
 <div class="top"><div class="row"><b>探索通行票</b><div class="route" aria-hidden="true"><i></i><span></span><i></i><span></span><i></i><span></span><i></i><span></span><i></i><span></span><i></i><span></span><i></i><span></span><i></i><span></span><i></i><span></span><i></i></div><small>全程 10 站</small></div>
-<div class="track" aria-hidden="true"><span class="line"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="scissor"><svg viewBox="0 0 28 20" fill="none" stroke="#f97928" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="4.5" r="3" fill="#fff"/><circle cx="5" cy="15.5" r="3" fill="#fff"/><path d="M7.5 6 L26 14 M7.5 14 L26 6"/></svg></span></div></div>
+</div>
 <div class="stub"><button id="start" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h2l2-3h6l2 3h2q3 0 3 3v9q0 3-3 3H5q-3 0-3-3V9q0-3 3-3Z"/><circle cx="12" cy="13" r="4"/></svg><span>開啟相機</span></button></div>
 </article>
 </div>
+<div id="stage" aria-hidden="true">
+<svg viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="steel"><stop stop-color="#91aab5"/><stop offset=".18" stop-color="#dbe5e7"/><stop offset=".75" stop-color="#f1f5f5"/><stop offset="1" stop-color="#a9bfc7"/></linearGradient>
+ <linearGradient id="side" x2="0" y2="1"><stop stop-color="#526f7b"/><stop offset="1" stop-color="#203d4a"/></linearGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#d5e4e3"/><stop offset="1" stop-color="#fffaf3"/></linearGradient>
+ <linearGradient id="flap"><stop stop-color="#de5216"/><stop offset="1" stop-color="#ff924e"/></linearGradient>
+ <g id="unit">
+  <path d="M19 182L56 107Q60 98 71 98H111Q122 98 120 112L107 347L98 374H19Z" fill="url(#side)"/>
+  <path d="M107 184L120 111V293L107 347Z" fill="#718a94"/>
+  <path d="M16 185L56 105Q60 96 70 96H111Q123 96 120 113L107 191Z" fill="url(#steel)"/>
+  <path d="M23 184L60 109Q63 103 70 103H109Q116 103 114 113L100 184Z" fill="#173747"/>
+  <path d="M16 183H107V359Q107 375 92 375H30Q16 375 16 358Z" fill="url(#steel)"/>
+  <rect x="16" y="176" width="91" height="89" rx="13" fill="#123544"/>
+  <rect x="16" y="263" width="91" height="5" fill="#f97928"/>
+  <path d="M34 347H88M34 352H88M34 357H88" stroke="#8298a0" stroke-width="2"/>
+  <path d="M31 286H90" stroke="#fff" stroke-width="2"/>
+  <rect x="27" y="188" width="69" height="64" rx="9" fill="#0a202b"/>
+ </g>
+ <g id="wing">
+  <path d="M100 205L177 220Q196 224 196 243V316Q196 330 182 330H100Z" fill="url(#flap)"/>
+  <path d="M113 214L179 227Q189 229 189 242V313" stroke="#ffa268" stroke-width="2" fill="none"/>
+  <path d="M119 317L165 231L174 233L130 317ZM140 317L182 238V263L153 317Z" fill="#fff" opacity=".19"/>
+ </g>
+ <g id="go"><path d="M-17 1L0-16L17 1M0-14V17" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+</defs>
+<g id="station">
+ <path d="M0 205H400V420H0Z" fill="url(#floor)"/>
+ <path d="M179 205L46 420M221 205L354 420M0 247H400M0 312H400M0 394H400" stroke="#a5bfc2" fill="none" opacity=".5"/>
+ <path d="M200 0V30M143 0V30M257 0V30" stroke="#8da5aa" stroke-width="4"/>
+ <rect x="108" y="23" width="184" height="56" rx="8" fill="#123544"/>
+ <path d="M109 66V36Q109 24 119 24H125V78H119Q109 78 109 66" fill="#f97928"/>
+ <text x="147" y="59" fill="#fffaf3" font-size="22" font-family="Huninn,sans-serif">進站</text>
+ <text x="211" y="57" fill="#ffd3af" font-size="13" font-family="Huninn,sans-serif">ENTRY</text>
+ <path d="M258 50l8-8 8 8m-8-8v18" stroke="white" stroke-width="2" fill="none"/>
+ <g id="floorMarks" fill="none" stroke="#2da880" stroke-width="7" stroke-linejoin="round">
+  <path d="M181 296l19-13 19 13M175 326l25-16 25 16M169 361l31-19 31 19"/>
+ </g>
+</g>
+<g id="machine">
+ <g id="leftWing"><use href="#wing"/></g><g id="rightWing"><use href="#wing" transform="translate(400) scale(-1 1)"/></g>
+ <use href="#unit"/><use href="#unit" transform="translate(400) scale(-1 1)"/>
+ <path d="M36 160L61 112H105L95 160Z" fill="#294e5f"/>
+ <path d="M51 148L67 119M61 148L75 119M71 148L83 119" stroke="#789aa8" stroke-width="2"/>
+ <path id="reader" d="M302 163L293 115Q292 110 298 110H333Q339 110 341 115L364 163Z" fill="#0d2330" stroke="#ffbe85" stroke-width="2"/>
+ <g id="tap" stroke="#ffbe85" fill="none" stroke-width="2.5" stroke-linecap="round" transform="translate(325 136) skewX(17)">
+  <path d="M-4 6q4-4 8 0M-9 1q9-9 18 0M-14-4q14-14 28 0"/>
+  <circle cy="10" r="1.4"/>
+ </g>
+ <g id="idleLights" stroke="#ffbe85" stroke-width="6" stroke-linecap="round"><path d="M46 220H77M323 220H354"/></g>
+ <g id="activeLights" color="#58f5b2">
+  <use href="#go" x="61" y="220"/><use href="#go" x="339" y="220"/>
+  <path d="M302 163L293 115Q292 110 298 110H333Q339 110 341 115L364 163Z" fill="#58f5b2" opacity=".6"/>
+ </g>
+</g>
+</svg>
+</div>
+<output hidden id="gateStatus" role="status"></output>
 <main>
   <header>
     <img class="museum" src="./scan/groundwork/logo.webp" alt="台灣高鐵探索館">
@@ -78,6 +136,6 @@
   <img id="capturedPhoto" alt="合照">
   <button type="button" id="savePhoto">儲存至相簿</button>
 </dialog>
-<script type="module" src="./scan/demo.js?v=66"></script>
+<script type="module" src="./scan/demo.js?v=67"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-import {cutTicket,resetTicket} from './ticket.js?v=1';
+import {enterGate,resetGate} from './ticket.js?v=2';
 import {award,renderPassport} from './engineering/passport.js?v=8';
 import {setupZonePhotos} from '../js/zone-photos.js?v=22';
 
@@ -641,18 +641,19 @@ async function revealCamera() {
   }
   start.hidden = true;
   document.body.classList.add('live','scanning');
+  resetGate();
 }
 
 start.onclick = async () => {
   start.disabled = true;
   entryStatus.textContent = '正在開啟後鏡頭…';
-  const cutting=cutTicket();
+  const entering=enterGate();
   try {
-    // Request camera access in the tap handler, defer heavy work until the cut finishes.
-    const [opened]=await Promise.all([photos.openTestCamera(),cutting]);
+    // Request camera access in the tap handler, defer heavy work until the gates open.
+    const [opened]=await Promise.all([photos.openTestCamera(),entering]);
     if (!opened) throw new Error('camera_unavailable');
     video = photos.getCameraVideo();
-    entryStatus.textContent = '正在準備展圖辨識…';
+    byId('gateStatus').textContent = entryStatus.textContent = '正在準備展圖辨識…';
     const ratio = Math.min(1,960/Math.max(video.videoWidth,video.videoHeight));
     video.width = Math.round(video.videoWidth*ratio);
     video.height = Math.round(video.videoHeight*ratio);
@@ -683,8 +684,8 @@ start.onclick = async () => {
     hint.textContent = scanHint;
     requestAnimationFrame(render);
   } catch (error) {
-    await cutting;
-    resetTicket();
+    await entering;
+    resetGate();
     controller?.dispose();
     entryStatus.textContent = error.name === 'NotAllowedError' ? '請允許瀏覽器使用相機' :
       video ? '辨識載入失敗，請確認網路及 WebGL 後重試' : '無法開啟後鏡頭，請使用手機瀏覽器';
