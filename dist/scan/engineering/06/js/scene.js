@@ -142,15 +142,6 @@ window.__FALLBACK_CFG = {"id":"06","title":"橋梁盤式支承墊｜台灣高鐵
       cue(id==='explodeSlider'?'engage':'rumble');
     });
   }
-  const shutter=document.getElementById('bridgePhoto');
-  function drawBridge(ctx,w,h){
-    // Read WebGL synchronously before the browser clears its drawing buffer.
-    renderer.render(scene,camera);
-    ctx.drawImage(canvas,0,0,w,h);
-  }
-  shutter.onclick=()=>parent.engineerSession.takeBridgePhoto(window,drawBridge);
-  window.addEventListener('pagehide',()=>parent.engineerSession?.resetBridgePhoto(window));
-
   Mission.init(orbit,cfg,'橋梁支承墊');
   function renderStep(step){
     currentStep=step;
@@ -199,7 +190,7 @@ window.__FALLBACK_CFG = {"id":"06","title":"橋梁盤式支承墊｜台灣高鐵
       explodeFactor=.15;
       orbit.setView(6.6,.56,1.08,new THREE.Vector3(0,1.45,0));
       Mission.finish('橋梁觀察完成');
-      shutter.hidden=false;
+      Mission.enablePhoto(renderer,scene,camera,canvas);
     }
     orbit.resetPosition();
   }

@@ -63,6 +63,17 @@ const Mission = (() => {
       get('interaction').append(b);
     }
   }
+  function enablePhoto(renderer,scene,camera,canvas){
+    const shutter=get('exhibitPhoto');
+    // Copy the WebGL frame before the browser clears the drawing buffer.
+    function draw(ctx,w,h){
+      renderer.render(scene,camera);
+      ctx.drawImage(canvas,0,0,w,h);
+    }
+    shutter.onclick=()=>parent.engineerSession.takeExhibitPhoto(window,draw);
+    window.addEventListener('pagehide',()=>parent.engineerSession?.resetExhibitPhoto(window));
+    shutter.hidden=false;
+  }
   function finish(message){
     body.dataset.step=3;
     get("toolText").textContent=config.steps[3].desc;
@@ -89,5 +100,5 @@ const Mission = (() => {
     effect.currentTime=0;
     effect.play().catch(()=>THSRWebAR.playSound(correct?'click':'alert'));
   }
-  return {init,show,slider,choose,finish,icon,feedback};
+  return {init,show,enablePhoto,slider,choose,finish,icon,feedback};
 })();

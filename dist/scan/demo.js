@@ -377,18 +377,19 @@ wave.onerror = () => {
 
 const engineeringIds=['04','06','08','09'];
 let experience, dismissed=-1;
+const supportsPhoto=()=>['06','08'].includes(engineeringIds[active-3]);
 window.engineerSession={
   complete(child,id){
     if (child===experience?.contentWindow && id===engineeringIds[active-3]) return award(id);
   },
   render:renderPassport,
-  takeBridgePhoto(child,draw){
-    if(child!==experience?.contentWindow || engineeringIds[active-3]!=='06' || result.open) return;
+  takeExhibitPhoto(child,draw){
+    if(child!==experience?.contentWindow || !supportsPhoto() || result.open) return;
     photos.enter('photo',child,draw);
     byId('takePhoto').click();
   },
-  resetBridgePhoto(child){
-    if(child===experience?.contentWindow && engineeringIds[active-3]==='06') photos.enter(null);
+  resetExhibitPhoto(child){
+    if(child===experience?.contentWindow && supportsPhoto()) photos.enter(null);
   },
   exit(child){
     if (child!==experience?.contentWindow) return;
@@ -430,7 +431,7 @@ function enter(index) {
     experience=document.createElement('iframe');
     experience.id='experience';
     experience.title='高鐵小小工程師 · '+engineeringIds[index-3];
-    experience.src='./scan/engineering/'+engineeringIds[index-3]+'/index.html?v=13';
+    experience.src='./scan/engineering/'+engineeringIds[index-3]+'/index.html?v=14';
     document.body.append(experience);
   }
   models.hidden = true; // Show only after the first valid projection.
@@ -540,7 +541,7 @@ const stations = [0,1,2,2,1,2,3,4,5,6];
 let tracked = -1, candidate = -1, sightings = 0;
 function update({type,targetIndex,worldMatrix}) {
   if (type !== 'updateMatrix') return;
-  if (engineeringIds[active-3]==='06' && (photos.busy || result.open)) return;
+  if (supportsPhoto() && (photos.busy || result.open)) return;
   if (trainView.open && targetIndex !== 0) return;
   if (!worldMatrix) {
     if (candidate===targetIndex) candidate=-1;

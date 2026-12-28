@@ -112,7 +112,10 @@ window.__FALLBACK_CFG = {"id":"08","title":"鋼軌內部傷損｜台灣高鐵探
         if(isDefectDetected(probeZ)){
           probeZ=1.22;
           updateProbePhysics();
-          Mission.show(1,2,4,'找到異常回波了','比較兩段波形',()=>renderStep(2),'wave');
+          Mission.show(1,2,4,'偵測到異常','比較兩段波形',()=>renderStep(2),'wave');
+          const status=document.getElementById('prompt');
+          status.classList.add('detected');
+          status.insertAdjacentHTML('afterbegin',Mission.icon('wave'));
         }
       });
     }else if(step===2){
@@ -127,6 +130,7 @@ window.__FALLBACK_CFG = {"id":"08","title":"鋼軌內部傷損｜台灣高鐵探
     }else{
       orbit.setView(6.2,.75,1.08,new THREE.Vector3(0,.85,.2));
       Mission.finish('鋼軌探傷完成');
+      Mission.enablePhoto(renderer,scene,camera,canvas);
     }
     orbit.resetPosition();
   }

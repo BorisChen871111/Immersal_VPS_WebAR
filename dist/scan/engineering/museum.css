@@ -66,3 +66,11 @@ svg{display:block;width:22px;height:22px;flex:none}
 #stampBtn,#stampBtn *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 #stampBtn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #stampBtn *{pointer-events:none}
+
+#exhibitPhoto{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:52px;height:52px;background:transparent;padding:5px;z-index:12}
+#exhibitPhoto img{width:100%;display:block}
+body:has(#exhibitPhoto) #complete{bottom:calc(78px + env(safe-area-inset-bottom))}
+body:has(#passportModal.open) #exhibitPhoto{display:none}
+
+#prompt.detected{display:flex;align-items:center;gap:8px;color:#b93214}
+#prompt.detected svg{background:#b93214}
