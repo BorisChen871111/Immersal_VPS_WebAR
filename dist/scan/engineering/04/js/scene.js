@@ -201,6 +201,17 @@ window.__FALLBACK_CFG = {"id":"04","title":"花魁車的測量臂｜台灣高鐵
 
   let currentStep = 0, armExpanded = false, envelopeMode = 'both', quizIndex = 0, quizScore = 0;
 
+  const openSound=new Audio('../arm-open.wav');
+  const closeSound=new Audio('../arm-close.wav');
+  function setArms(expanded){
+    if(armExpanded===expanded)return;
+    armExpanded=expanded;
+    const sound=expanded?openSound:closeSound;
+    (expanded?closeSound:openSound).pause();
+    sound.currentTime=0;
+    sound.play().catch(()=>THSRWebAR.playSound('click'));
+  }
+
   function updateVisibility(){
     envelopeGroup.visible = (currentStep === 1 || currentStep === 2);
     innerShell.visible = (currentStep === 1 || currentStep === 2);
@@ -227,19 +238,19 @@ window.__FALLBACK_CFG = {"id":"04","title":"花魁車的測量臂｜台灣高鐵
     if(step===0){
       orbit.setView(10.6,.39,1.015,new THREE.Vector3(0,1.11,.20));
       Mission.show(0,1,5,'測量臂能檢查列車周圍的空間','展開測量臂',()=>{
-        armExpanded=true;
+        setArms(true);
         renderStep(1);
       },'scan');
     }else if(step===1){
       orbit.setView(10.2,.28,1.07,new THREE.Vector3(0,1.2,.4));
-      Mission.show(1,2,5,'橘色網格內要留空，讓列車通過','開始巡檢',()=>{armExpanded=true;renderStep(2)},'scan');
+      Mission.show(1,2,5,'橘色網格內要留空，讓列車通過','開始巡檢',()=>{setArms(true);renderStep(2)},'scan');
       const toggle=document.createElement('button');
       toggle.id='toggleArms';
       toggle.type='button';
       function label(){
         toggle.textContent=armExpanded?'收合測量臂':'展開測量臂';
       }
-      toggle.onclick=()=>{armExpanded=!armExpanded;label()};
+      toggle.onclick=()=>{setArms(!armExpanded);label()};
       label();
       document.getElementById('nextBtn').before(toggle);
     }else if(step===2){

@@ -27,7 +27,7 @@ const Mission = (() => {
   const effects=new Map();
   function init(ctrl,cfg,title){
     if(['04','08'].includes(cfg.id)){
-      for(const key of ['correct','incorrect']) effects.set(key,new Audio('../'+key+'.wav?v=fx1'));
+      for(const key of ['correct','incorrect']) effects.set(key,new Audio('../'+key+'.wav?v=fx2'));
     }
     orbit=ctrl; config=cfg; heading=title;
     get('toolTitle').textContent=title;
