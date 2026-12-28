@@ -646,10 +646,11 @@ async function revealCamera() {
 
 start.onclick = async () => {
   start.disabled = true;
-  entryStatus.textContent = '正在開啟後鏡頭…';
+  entryStatus.textContent = '正在感應票卡…';
   try {
     // Let the last gate frame clear before the browser opens its permission prompt.
     await enterGate();
+    byId('gateStatus').textContent = entryStatus.textContent = '進站成功，正在開啟相機…';
     await nextPaint();
     if (!await photos.openTestCamera()) throw new Error('camera_unavailable');
     video = photos.getCameraVideo();
