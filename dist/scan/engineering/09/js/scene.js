@@ -146,13 +146,18 @@ window.__FALLBACK_CFG={"id":"09","title":"整列頂升 12 節車廂｜台灣高�
 
   }
 
-  const raiseSound=new Audio('assets/audio/raise.wav?v=2');
+  const raiseSound=new Audio('assets/audio/raise.wav?v=3');
   const lowerSound=new Audio('assets/audio/lower.wav?v=2');
-  function pressureSound(sound){
+  const bogieOutSound=new Audio('assets/audio/bogie-out.wav');
+  const bogieInSound=new Audio('assets/audio/bogie-in.wav');
+  let activeSound;
+  function playMotionSound(sound){
+    activeSound?.pause();
+    activeSound=sound;
     sound.currentTime=0;
     sound.play().catch(()=>{});
   }
-  window.addEventListener('pagehide',()=>{raiseSound.pause();lowerSound.pause()});
+  window.addEventListener('pagehide',()=>activeSound?.pause());
 
   function startLift(){
     if(motion)return;
@@ -168,9 +173,9 @@ window.__FALLBACK_CFG={"id":"09","title":"整列頂升 12 節車廂｜台灣高�
   function run(stages,done){
     if(motion)return;
     motion={stages,done,start:performance.now(),y:height,x:shift};
-    const finalHeight=stages[stages.length-1][0];
-    if(finalHeight!==height)pressureSound(finalHeight>height?raiseSound:lowerSound);
-    else api.playSound('scan',440);
+    const [finalHeight,finalShift]=stages[stages.length-1];
+    if(finalHeight!==height)playMotionSound(finalHeight>height?raiseSound:lowerSound);
+    else if(finalShift!==shift)playMotionSound(finalShift>shift?bogieOutSound:bogieInSound);
     renderStep();
   }
   function go(i){
