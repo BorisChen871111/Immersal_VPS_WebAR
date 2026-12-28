@@ -20,6 +20,10 @@ svg{display:block;width:22px;height:22px;flex:none}
 #prompt{margin:11px 0 0;font-size:clamp(17px,4.6vw,20px);line-height:1.38;font-weight:400;text-wrap:balance}
 #nextBtn,#interaction button{display:flex;justify-content:center;align-items:center;gap:9px;min-height:48px;border-radius:28px;background:var(--navy);color:white;font-size:17px}
 #nextBtn{margin-top:14px;width:100%}
+#hudSheet.next-stop{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:12px;align-items:end}
+.next-stop #nextBtn{width:44px;min-height:44px;height:44px;margin:0;padding:0;border-radius:50%}
+.next-stop #nextBtn svg{width:24px;height:24px}
+.next-stop #nextBtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #interaction:not(:empty){display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 #interaction button{background:#fff;border:1.5px solid var(--navy);color:var(--navy)}
 #interaction input{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--navy);touch-action:none;cursor:grab}

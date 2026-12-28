@@ -233,6 +233,7 @@ window.__FALLBACK_CFG = {"id":"04","title":"花魁車的測量臂｜台灣高鐵
 
   Mission.init(orbit,cfg,'花魁車巡檢');
   function renderStep(step){
+    document.getElementById('hudSheet').classList.remove('next-stop');
     currentStep=step;
     updateVisibility();
     if(step===0){
@@ -268,6 +269,7 @@ window.__FALLBACK_CFG = {"id":"04","title":"花魁車的測量臂｜台灣高鐵
           if(last) renderStep(3);
           else { quizIndex++;renderStep(2); }
         },last?'check':'arrow',correct?c.okMsg:c.badMsg);
+        if(!last) document.getElementById('hudSheet').classList.add('next-stop');
         Mission.feedback(correct);
       });
     }else{
