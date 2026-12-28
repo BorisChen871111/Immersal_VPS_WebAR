@@ -232,7 +232,16 @@ window.__FALLBACK_CFG = {"id":"04","title":"花魁車的測量臂｜台灣高鐵
       },'scan');
     }else if(step===1){
       orbit.setView(10.2,.28,1.07,new THREE.Vector3(0,1.2,.4));
-      Mission.show(1,2,5,'橘色網格內要留空，讓列車通過','開始巡檢',()=>renderStep(2),'scan');
+      Mission.show(1,2,5,'橘色網格內要留空，讓列車通過','開始巡檢',()=>{armExpanded=true;renderStep(2)},'scan');
+      const toggle=document.createElement('button');
+      toggle.id='toggleArms';
+      toggle.type='button';
+      function label(){
+        toggle.textContent=armExpanded?'收合測量臂':'展開測量臂';
+      }
+      toggle.onclick=()=>{armExpanded=!armExpanded;label()};
+      label();
+      document.getElementById('nextBtn').before(toggle);
     }else if(step===2){
       orbit.setView(7.4,.18,1.22,new THREE.Vector3(.34,1.16,3.1));
       const c=cfg.quizCases[quizIndex];
@@ -241,13 +250,14 @@ window.__FALLBACK_CFG = {"id":"04","title":"花魁車的測量臂｜台灣高鐵
       Mission.choose([['ansSafe','沒有','safe'],['ansCheck','有','check']],choice=>{
         const correct=choice===c.answer;
         if(correct) quizScore++;
-        THSRWebAR.playSound(correct?'click':'alert',correct?720:220);
+
         const last=quizIndex===2;
         const why=['月台在網格外','側牆碰到右側測量臂','拱壁碰到多支測量臂'][quizIndex];
-        Mission.show(2,quizIndex+3,5,(correct?'答對了，':'再看一下，')+why,last?'完成巡檢':'下一處',()=>{
+        Mission.show(2,quizIndex+3,5,(correct?'答對了，':'答錯了，')+why,last?'完成巡檢':'下一處',()=>{
           if(last) renderStep(3);
           else { quizIndex++;renderStep(2); }
         },last?'check':'arrow',correct?c.okMsg:c.badMsg);
+        Mission.feedback(correct);
       });
     }else{
       orbit.setView(10.6,.36,1.03,new THREE.Vector3(0,1.1,.2));
@@ -261,7 +271,7 @@ window.__FALLBACK_CFG = {"id":"04","title":"花魁車的測量臂｜台灣高鐵
   function animate(){
     requestAnimationFrame(animate);
     const t = clock.getElapsedTime();
-    const targetScale=(currentStep!==0 || armExpanded)?1:0;
+    const targetScale=armExpanded?1:0;
     const moving=Math.abs(extension-targetScale)>.0001;
     if(moving){
       extension+=(targetScale-extension)*.16;

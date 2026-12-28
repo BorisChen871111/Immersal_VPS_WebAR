@@ -24,11 +24,17 @@ const Mission = (() => {
   get('restart').onclick=()=>location.reload();
   let orbit,config,heading,timer;
   const sheet=get('hudSheet'),body=get('stepBody'),next=get('nextBtn');
+  const voices=new Map();
   function init(ctrl,cfg,title){
+    if(['04','08'].includes(cfg.id)){
+      for(const key of ['correct','incorrect']) voices.set(key,new Audio('../'+key+'.wav'));
+    }
     orbit=ctrl; config=cfg; heading=title;
     get('toolTitle').textContent=title;
   }
   function show(step,n,total,title,label,action,glyph='arrow',detail){
+    get('toggleArms')?.remove();
+    get('prompt').removeAttribute('class');
     body.dataset.step=step;
     get('toolText').textContent=detail||config.steps[step].desc;
     get('progress').textContent=n+' / '+total;
@@ -72,5 +78,16 @@ const Mission = (() => {
     timer=setTimeout(()=>toast.hidden=true,3200);
     orbit.fitView();
   }
-  return {init,show,slider,choose,finish,icon};
+  function feedback(correct){
+    const key=correct?'correct':'incorrect';
+    const prompt=get('prompt');
+    prompt.className=key;
+    prompt.insertAdjacentHTML('afterbegin',icon(correct?'check':'close'));
+    for(const audio of voices.values()) audio.pause();
+    const voice=voices.get(key);
+    if(!voice)return;
+    voice.currentTime=0;
+    voice.play().catch(()=>THSRWebAR.playSound(correct?'click':'alert'));
+  }
+  return {init,show,slider,choose,finish,icon,feedback};
 })();

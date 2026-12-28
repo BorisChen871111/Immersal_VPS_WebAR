@@ -49,5 +49,16 @@ svg{display:block;width:22px;height:22px;flex:none}
 }
 @media(prefers-reduced-motion:reduce){#bar,.hud-sheet{transition:none}}
 .tools a:last-child{grid-column:1/-1}
-.stamp-item.unlocked{display:flex;align-items:center}
-.stamp-item.unlocked b{margin:0}
+.stamp-item{display:flex;align-items:center}
+.stamp-item b{margin:0}
+
+#hudSheet:has(#toggleArms){display:grid;grid-template-columns:1fr 1.15fr;column-gap:10px}
+#hudSheet:has(#toggleArms) #stepBody{grid-column:1/-1}
+#toggleArms{border-radius:28px;background:white;border:1px solid var(--orange);color:#a33707;margin-top:14px;font-size:15px}
+#toggleArms+#nextBtn{font-size:15px;gap:5px;padding-inline:6px}
+#prompt:is(.correct,.incorrect){display:flex;align-items:center;gap:10px}
+#prompt svg{width:32px;height:32px;padding:4px;color:white;border-radius:50%;stroke-width:3}
+.correct svg{background:#15814e}
+.incorrect svg{background:#c5262b;animation:shake .52s ease-in-out}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.incorrect svg{animation:none}}

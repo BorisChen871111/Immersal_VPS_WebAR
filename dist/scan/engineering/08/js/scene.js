@@ -120,6 +120,7 @@ window.__FALLBACK_CFG = {"id":"08","title":"鋼軌內部傷損｜台灣高鐵探
       Mission.show(2,3,4,'哪一段多了中間的回波？',null);
       Mission.choose([['wBtnA','A 段','A'],['wBtnB','B 段','B']],choice=>{
         Mission.show(2,4,4,choice==='B'?'答對了！B 段可能有內部傷損':'B 段多了一道回波，可能有傷損','完成探傷',()=>renderStep(3),'check');
+        Mission.feedback(choice==='B');
         waves(true);
       });
       waves(false);
