@@ -24,10 +24,10 @@ const Mission = (() => {
   get('restart').onclick=()=>location.reload();
   let orbit,config,heading,timer;
   const sheet=get('hudSheet'),body=get('stepBody'),next=get('nextBtn');
-  const voices=new Map();
+  const effects=new Map();
   function init(ctrl,cfg,title){
     if(['04','08'].includes(cfg.id)){
-      for(const key of ['correct','incorrect']) voices.set(key,new Audio('../'+key+'.wav'));
+      for(const key of ['correct','incorrect']) effects.set(key,new Audio('../'+key+'.wav?v=fx1'));
     }
     orbit=ctrl; config=cfg; heading=title;
     get('toolTitle').textContent=title;
@@ -83,11 +83,11 @@ const Mission = (() => {
     const prompt=get('prompt');
     prompt.className=key;
     prompt.insertAdjacentHTML('afterbegin',icon(correct?'check':'close'));
-    for(const audio of voices.values()) audio.pause();
-    const voice=voices.get(key);
-    if(!voice)return;
-    voice.currentTime=0;
-    voice.play().catch(()=>THSRWebAR.playSound(correct?'click':'alert'));
+    for(const audio of effects.values()) audio.pause();
+    const effect=effects.get(key);
+    if(!effect)return;
+    effect.currentTime=0;
+    effect.play().catch(()=>THSRWebAR.playSound(correct?'click':'alert'));
   }
   return {init,show,slider,choose,finish,icon,feedback};
 })();
