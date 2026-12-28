@@ -1,4 +1,4 @@
-import {award,renderPassport} from './engineering/passport.js?v=7';
+import {award,renderPassport} from './engineering/passport.js?v=8';
 import {setupZonePhotos} from '../js/zone-photos.js?v=21';
 
 import {prepareMatte} from './photo-matte.js?v=2';

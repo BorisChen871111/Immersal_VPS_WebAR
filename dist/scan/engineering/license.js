@@ -54,6 +54,26 @@ function draw(canvas,name,photo){
   text('THSR     •     07 / 07',737,678,28,'#ffbe85',294,true);
 }
 
+// Keep only the finished PNG, scoped to this site's installation.
+function storedCard(blob){
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open('thsr-license:'+new URL('.',location.href).pathname,1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('cards');
+    request.onerror=request.onblocked=()=>reject();
+    request.onsuccess=()=>{
+      const db=request.result;
+      try{
+        const tx=db.transaction('cards',blob?'readwrite':'readonly');
+        const store=tx.objectStore('cards');
+        const op=blob?store.put(blob,'issued'):store.get('issued');
+        tx.oncomplete=()=>resolve(op.result);
+        tx.onabort=()=>reject(tx.error);
+      }catch(e){reject(e)}
+      finally{db.close()}
+    };
+  });
+}
+
 let dialog;
 export function openLicense(){
   if(!dialog) dialog=createDialog();
@@ -64,14 +84,13 @@ function createDialog(){
   modal.id='license';
   modal.setAttribute('aria-labelledby','licenseTitle');
   modal.innerHTML=`
-    <div class="licenseHeader"><h2 id="licenseTitle">集滿七章！製作你的執照</h2>
+    <div class="licenseHeader"><h2 id="licenseTitle">讀取執照中…</h2>
       <button type="button" class="close" aria-label="關閉">×</button></div>
-    <canvas width="2160" height="1408" aria-label="執照預覽"></canvas>
-    <form>
+    <canvas hidden width="2160" height="1408" aria-label="執照預覽"></canvas>
+    <form hidden>
       <label>姓名<input name="holder" maxlength="16" placeholder="輸入你的名字" required autocomplete="off"></label>
       <label>證件照<input type="file" accept="image/*" required></label>
       <div class="processing" role="status" hidden><span></span><progress aria-label="照片處理進度"></progress></div>
-      <p>姓名與照片只在這台裝置處理。</p>
       <button type="submit">送出並製作執照</button>
     </form>
     <div class="result" hidden>
@@ -83,7 +102,7 @@ function createDialog(){
   const get=s=>modal.querySelector(s);
   const canvas=get('canvas'),form=get('form'),holder=get('[name=holder]'),file=get('[type=file]');
   const error=get('[role=alert]'),submit=get('[type=submit]'),result=get('.result');
-  let photo, revision=0, url;
+  let photo, revision=0;
   const processing=get('.processing');
   function status(message){
     processing.hidden=!message;
@@ -118,10 +137,17 @@ function createDialog(){
       if(current===revision){submit.disabled=false;status()}
     }
   };
-  function finished(done){
+  function showCard(blob){
     error.textContent='';
-    canvas.hidden=form.hidden=done;result.hidden=!done;
-    get('h2').textContent=done?'你的專屬執照':'集滿七章！製作你的執照';
+    const url=URL.createObjectURL(blob);
+    get('img').src=url;
+    bindPhotoSave(get('.savePhoto'),blob,url,'高鐵小小工程師執照.png');
+    canvas.hidden=form.hidden=true;
+    form.reset();
+    photo=null;
+    canvas.width=0;
+    result.hidden=false;
+    get('h2').textContent='你的專屬執照';
     modal.scrollTop=0;
   }
   form.onsubmit=event=>{
@@ -135,14 +161,17 @@ function createDialog(){
       status();
       submit.disabled=file.disabled=holder.disabled=false;
       if(!blob){error.textContent='製作失敗，請再試一次。';return}
-      if(url)URL.revokeObjectURL(url);
-      url=URL.createObjectURL(blob);
-      get('img').src=url;
-      bindPhotoSave(get('.savePhoto'),blob,url,'高鐵小小工程師執照.png');
-      finished(true);
+      showCard(blob);
+      storedCard(blob).catch(()=>{
+        error.textContent='此瀏覽器無法保留執照，請先儲存至相簿。';
+      });
     },'image/png');
   };
-  modal.onclose=()=>{if(!result.hidden)finished(false)};
-  preview();
+  storedCard().catch(()=>null).then(blob=>{
+    if(blob instanceof Blob && blob.type==='image/png')return showCard(blob);
+    get('h2').textContent='集滿七章！製作你的執照';
+    canvas.hidden=form.hidden=false;
+    preview();
+  });
   return modal;
 }

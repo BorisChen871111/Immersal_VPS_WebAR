@@ -1,4 +1,4 @@
-import {openLicense} from './license.js?v=3';
+import {openLicense} from './license.js?v=4';
 const tasks = [
   ['01','動土第一鏟'],
   ['02','列車模型'],
