@@ -1,4 +1,4 @@
-import {enterGate,resetGate} from './ticket.js?v=2';
+import {enterGate,resetGate} from './ticket.js?v=3';
 import {award,renderPassport} from './engineering/passport.js?v=8';
 import {setupZonePhotos} from '../js/zone-photos.js?v=22';
 

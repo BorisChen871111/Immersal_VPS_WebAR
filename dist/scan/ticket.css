@@ -34,8 +34,16 @@ body.entering .ticket{will-change:transform}
 #stage,#gateStatus{position:fixed;inset:0;margin:auto;pointer-events:none}
 #stage{width:min(100%,490px,90vh);width:min(100%,490px,90dvh);aspect-ratio:400/420;height:fit-content;opacity:0;transform-origin:50% 59%}
 #stage svg{display:block;width:100%;height:auto;overflow:visible}
-#idleLights,#activeLights,#floorMarks,#machine,#station,#leftWing,#rightWing{transform-box:fill-box;transform-origin:center}
-#activeLights,#floorMarks{opacity:0}
+#activeLights,#floorMarks,#gatePass{opacity:0}
+#stage{transform-origin:50% 46%}
+#leftWing,#rightWing{transform-origin:0 0;transform-box:view-box}
+body.entering #start{visibility:hidden}
+body.entering .stub{position:relative}
+body.entering .stub::after{content:"AR   /   EXPLORER PASS";position:absolute;inset:0;display:grid;place-items:center;font-size:5cqw;letter-spacing:.14em;color:white}
 #gateStatus{height:fit-content;color:#123544;font-size:18px}
 .live #stage,.live #gateStatus{display:none}
 @media(max-height:540px) and (orientation:landscape){#stage{width:min(92dvh,480px)}}
+
+/* Pivot the panel at the seam with the vertical front when pulling back. */
+#readerAngle{transform-box:view-box;transform-origin:0 366px}
+#sideView{opacity:0}

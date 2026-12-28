@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="./visit.css?v=11">
 <link rel="stylesheet" href="./scan/engineering/license.css?v=4">
 <link rel="stylesheet" href="./scan/demo.css?v=45">
-<link rel="stylesheet" href="./scan/ticket.css?v=2">
+<link rel="stylesheet" href="./scan/ticket.css?v=3">
 <body>
 <div id="feed"><canvas id="preview" aria-hidden="true"></canvas></div>
 <div id="projectionLayer">
@@ -47,60 +47,130 @@
 </article>
 </div>
 <div id="stage" aria-hidden="true">
-<svg viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="0 0 800 840" xmlns="http://www.w3.org/2000/svg" font-family="Huninn,system-ui,sans-serif">
 <defs>
- <linearGradient id="steel"><stop stop-color="#91aab5"/><stop offset=".18" stop-color="#dbe5e7"/><stop offset=".75" stop-color="#f1f5f5"/><stop offset="1" stop-color="#a9bfc7"/></linearGradient>
- <linearGradient id="side" x2="0" y2="1"><stop stop-color="#526f7b"/><stop offset="1" stop-color="#203d4a"/></linearGradient>
- <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#d5e4e3"/><stop offset="1" stop-color="#fffaf3"/></linearGradient>
- <linearGradient id="flap"><stop stop-color="#de5216"/><stop offset="1" stop-color="#ff924e"/></linearGradient>
- <g id="unit">
-  <path d="M19 182L56 107Q60 98 71 98H111Q122 98 120 112L107 347L98 374H19Z" fill="url(#side)"/>
-  <path d="M107 184L120 111V293L107 347Z" fill="#718a94"/>
-  <path d="M16 185L56 105Q60 96 70 96H111Q123 96 120 113L107 191Z" fill="url(#steel)"/>
-  <path d="M23 184L60 109Q63 103 70 103H109Q116 103 114 113L100 184Z" fill="#173747"/>
-  <path d="M16 183H107V359Q107 375 92 375H30Q16 375 16 358Z" fill="url(#steel)"/>
-  <rect x="16" y="176" width="91" height="89" rx="13" fill="#123544"/>
-  <rect x="16" y="263" width="91" height="5" fill="#f97928"/>
-  <path d="M34 347H88M34 352H88M34 357H88" stroke="#8298a0" stroke-width="2"/>
-  <path d="M31 286H90" stroke="#fff" stroke-width="2"/>
-  <rect x="27" y="188" width="69" height="64" rx="9" fill="#0a202b"/>
- </g>
- <g id="wing">
-  <path d="M100 205L177 220Q196 224 196 243V316Q196 330 182 330H100Z" fill="url(#flap)"/>
-  <path d="M113 214L179 227Q189 229 189 242V313" stroke="#ffa268" stroke-width="2" fill="none"/>
-  <path d="M119 317L165 231L174 233L130 317ZM140 317L182 238V263L153 317Z" fill="#fff" opacity=".19"/>
- </g>
- <g id="go"><path d="M-17 1L0-16L17 1M0-14V17" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <linearGradient id="steel">
+    <stop stop-color="#84929f"/><stop offset=".13" stop-color="#f4f4f0"/><stop offset=".33" stop-color="#c9ced2"/><stop offset=".53" stop-color="#fbfbf9"/><stop offset=".8" stop-color="#b5bcc0"/><stop offset="1" stop-color="#89949d"/>
+  </linearGradient>
+  <linearGradient id="pipe">
+    <stop stop-color="#586776"/><stop offset=".14" stop-color="#b5c1c8"/><stop offset=".25" stop-color="#faf8f0"/><stop offset=".46" stop-color="#c8c7c5"/><stop offset=".68" stop-color="#8a949d"/><stop offset=".82" stop-color="#e2e4e0"/><stop offset="1" stop-color="#616c75"/>
+  </linearGradient>
+  <linearGradient id="edge" x2="0" y2="1">
+    <stop stop-color="#7f8d98"/><stop offset=".12" stop-color="#fff"/><stop offset=".52" stop-color="#d3d4d1"/><stop offset=".84" stop-color="#939aa0"/><stop offset="1" stop-color="#576571"/>
+  </linearGradient>
+  <linearGradient id="bezel" x2=".36" y2="1">
+    <stop stop-color="#778492"/><stop offset=".16" stop-color="#3a424d"/><stop offset=".51" stop-color="#515b64"/><stop offset=".54" stop-color="#a9b4be"/><stop offset=".57" stop-color="#414951"/><stop offset="1" stop-color="#222933"/>
+  </linearGradient>
+  <linearGradient id="screen" x2=".4" y2="1">
+    <stop stop-color="#101722"/><stop offset=".52" stop-color="#233a49"/><stop offset="1" stop-color="#111e2b"/>
+  </linearGradient>
+  <linearGradient id="slot" x2="0" y2="1"><stop stop-color="#660e1a"/><stop offset=".44" stop-color="#e4212f"/><stop offset="1" stop-color="#9a1523"/></linearGradient>
+  <radialGradient id="floorFade"><stop offset=".46" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+  <mask id="floorMask"><ellipse cx="488" cy="487" rx="690" ry="534" fill="url(#floorFade)"/></mask>
+<linearGradient id="flap" x2="1" y2=".65">
+    <stop stop-color="#881d2d"/><stop offset=".36" stop-color="#b82a37"/><stop offset="1" stop-color="#de4650"/>
+  </linearGradient>
+  <linearGradient id="wall" x2=".9" y2="1"><stop stop-color="#485765"/><stop offset=".43" stop-color="#9da5a8"/><stop offset=".74" stop-color="#636d77"/><stop offset="1" stop-color="#394956"/></linearGradient>
+  <g id="housingSide">
+    <path d="M218 364V778L298 462V134L252 202Z" fill="url(#wall)" stroke="#667582" stroke-width="2"/>
+    <path d="M221 398L297 165M247 302V660M284 188V511" stroke="#485767" stroke-width="2" fill="none"/>
+    <path d="M224 430L244 366V618L224 695Z" fill="#edc151"/>
+    <path d="M227 482L240 438M227 497L240 453M227 517L240 474" stroke="#414345" stroke-width="4"/>
+  </g>
+  <g id="housingTop">
+    <path d="M82 368L133 194L194 123Q202 111 218 111H283Q298 111 298 134L254 211L219 368Z" fill="url(#steel)" stroke="#99a3ae" stroke-width="2"/>
+    <path d="M140 201H254L218 369H83Z" fill="#a6b1b9"/>
+    <path d="M142 196L198 127Q204 120 218 120H283L243 196Z" fill="#e2e6e7"/>
+    <path d="M144 197H249M104 314H228" fill="none" stroke="white" stroke-width="3"/>
+    <path d="M121 323H196L184 360H102Z" fill="url(#slot)" stroke="#822033" stroke-width="2"/>
+    <path d="M119 328H191" stroke="#2c1c25" stroke-width="6"/>
+    <path d="M152 334L158 352H138Z" fill="#ffca47"/>
+    <path d="M113 365H185" stroke="#e44c28" stroke-width="5"/>
+  </g>
+  <g id="housingFront">
+    <path d="M82 366H218V764Q218 782 204 782H95Q82 782 82 764Z" fill="url(#steel)" stroke="#87949f" stroke-width="2"/>
+    <path d="M82 747H218V769Q218 782 204 782H95Q82 782 82 769Z" fill="#384854"/>
+    <path d="M82 366H218V388H82Z" fill="url(#edge)"/>
+    <path d="M89 406V728M210 406V728" stroke="#77808a" stroke-width="2"/>
+    <rect x="103" y="423" width="94" height="117" rx="13" fill="#5f717c" stroke="#edf0f2" stroke-width="3"/>
+    <rect x="107" y="427" width="86" height="109" rx="10" fill="#10212a"/>
+    <path d="M108 438Q108 428 120 428H182L108 496Z" fill="white" opacity=".08"/>
+    <path d="M116 690H184M116 698H184M116 706H184" stroke="#768590" stroke-width="3"/>
+  </g>
+  <g id="consolePanel">
+    <rect x="58" y="-80" width="196" height="42" rx="7" fill="#bd2d34"/>
+    <rect x="47" y="-32" width="218" height="16" rx="6" fill="#17202a" stroke="white" stroke-width="4"/>
+    <text x="156" y="-51" fill="white" text-anchor="middle" font-size="24">車票取出口</text>
+    <rect width="311" height="332" rx="21" fill="url(#bezel)" stroke="#525968" stroke-width="5"/>
+    <rect x="28" y="17" width="255" height="158" rx="7" fill="url(#screen)" stroke="#121821" stroke-width="7"/>
+    <path d="M34 23H181L65 170H34ZM201 23H227L108 170H84Z" fill="white" opacity=".10"/>
+    <path d="M8 194Q76 179 304 193V310Q297 332 22 318Z" fill="#292d35"/>
+    <path d="M24 202Q24 192 38 192H167Q180 192 180 206V299Q179 311 163 310L52 300Q32 298 31 284Z" fill="#ec510e" stroke="#181c20" stroke-width="3"/>
+    <rect x="51" y="201" width="29" height="36" rx="2" fill="#d4eee5"/>
+    <rect x="87" y="201" width="29" height="36" rx="2" fill="#ffba4f"/>
+    <rect x="123" y="201" width="29" height="36" rx="2" fill="#e3e4e9"/>
+    <path d="M51 209H80M87 209H116M123 209H152" stroke="#fffaf3" stroke-width="9"/>
+    <path d="M56 218H72M92 218H108M128 218H144" stroke="#756665" stroke-width="2.5"/>
+    <text x="103" y="263" text-anchor="middle" font-size="23" fill="white">票卡感應區</text>
+    <text x="104" y="285" text-anchor="middle" font-size="15" font-weight="bold" fill="white">Ticket Sensor</text>
+    <rect x="192" y="193" width="102" height="90" rx="7" fill="#13171d" stroke="#d8d8d6" stroke-width="4"/>
+    <path d="M197 197H283L197 257Z" fill="#343a46"/>
+    <path d="M21 304Q127 325 304 294L304 316Q284 337 44 322Q22 321 21 304Z" fill="#fffaf3"/>
+    <text x="201" y="322" font-size="15" fill="#c6460d">條碼感應區</text>
+    <path d="M283 316v-12m-6 5 6-6 6 6" stroke="#e56618" stroke-width="3" fill="none"/>
+  </g>
+  <g id="fin">
+    <path d="M0 0Q29 1 61 18L119 59Q136 72 123 90L15 219Q6 229 0 223Z" fill="#791b28"/>
+    <path d="M3 1Q31 3 61 20L117 60Q129 70 118 84L4 218Z" fill="url(#flap)" stroke="#a72432" stroke-width="3"/>
+    <path d="M12 7Q33 8 58 23L114 62" fill="none" stroke="#ff8b85" stroke-width="4"/>
+    <path d="M18 14L22 180M28 14L31 167" stroke="#741c2b" stroke-width="2" opacity=".52"/>
+  </g>
+  <g id="passArrow">
+    <path d="M-24 22L23-25M-13-25H23V11" stroke="#73ff83" stroke-width="13" fill="none" stroke-linejoin="round"/>
+  </g>
 </defs>
-<g id="station">
- <path d="M0 205H400V420H0Z" fill="url(#floor)"/>
- <path d="M179 205L46 420M221 205L354 420M0 247H400M0 312H400M0 394H400" stroke="#a5bfc2" fill="none" opacity=".5"/>
- <path d="M200 0V30M143 0V30M257 0V30" stroke="#8da5aa" stroke-width="4"/>
- <rect x="108" y="23" width="184" height="56" rx="8" fill="#123544"/>
- <path d="M109 66V36Q109 24 119 24H125V78H119Q109 78 109 66" fill="#f97928"/>
- <text x="147" y="59" fill="#fffaf3" font-size="22" font-family="Huninn,sans-serif">進站</text>
- <text x="211" y="57" fill="#ffd3af" font-size="13" font-family="Huninn,sans-serif">ENTRY</text>
- <path d="M258 50l8-8 8 8m-8-8v18" stroke="white" stroke-width="2" fill="none"/>
- <g id="floorMarks" fill="none" stroke="#2da880" stroke-width="7" stroke-linejoin="round">
-  <path d="M181 296l19-13 19 13M175 326l25-16 25 16M169 361l31-19 31 19"/>
- </g>
+<g mask="url(#floorMask)">
+  <path fill="#ebe9e3" d="M-250 30H1200V1050H-250Z"/>
+  <path d="M400-200L-200 1050M400-200L130 1050M400-200L670 1050M400-200L1000 1050M-100 172H900M-100 225H900M-100 296H900M-100 388H900M-100 510H900M-100 678H900M-100 893H900" stroke="#c6c7c3" fill="none" stroke-width="2"/>
+  <path d="M-10 783L195 452H305L229 795ZM810 783L605 452H495L571 795Z" fill="#213445" opacity=".17"/>
 </g>
-<g id="machine">
- <g id="leftWing"><use href="#wing"/></g><g id="rightWing"><use href="#wing" transform="translate(400) scale(-1 1)"/></g>
- <use href="#unit"/><use href="#unit" transform="translate(400) scale(-1 1)"/>
- <path d="M36 160L61 112H105L95 160Z" fill="#294e5f"/>
- <path d="M51 148L67 119M61 148L75 119M71 148L83 119" stroke="#789aa8" stroke-width="2"/>
- <path id="reader" d="M302 163L293 115Q292 110 298 110H333Q339 110 341 115L364 163Z" fill="#0d2330" stroke="#ffbe85" stroke-width="2"/>
- <g id="tap" stroke="#ffbe85" fill="none" stroke-width="2.5" stroke-linecap="round" transform="translate(325 136) skewX(17)">
-  <path d="M-4 6q4-4 8 0M-9 1q9-9 18 0M-14-4q14-14 28 0"/>
-  <circle cy="10" r="1.4"/>
- </g>
- <g id="idleLights" stroke="#ffbe85" stroke-width="6" stroke-linecap="round"><path d="M46 220H77M323 220H354"/></g>
- <g id="activeLights" color="#58f5b2">
-  <use href="#go" x="61" y="220"/><use href="#go" x="339" y="220"/>
-  <path d="M302 163L293 115Q292 110 298 110H333Q339 110 341 115L364 163Z" fill="#58f5b2" opacity=".6"/>
- </g>
+<g id="floorMarks" fill="none" stroke="#348e79" stroke-width="14" stroke-linejoin="round">
+  <path d="M363 418L400 394L437 418M352 501L400 471L448 501M341 597L400 560L459 597"/>
 </g>
+<use href="#housingSide"/><use href="#housingTop"/><use href="#housingFront"/>
+<g id="sideView"><path d="M502 134Q502 111 520 111H550L571 230L536 248Z" fill="url(#steel)"/><use href="#housingSide" transform="translate(800) scale(-1 1)"/></g>
+<use href="#consolePanel" transform="matrix(.32 0 -.122 .31 147 210)"/>
+<path d="M171 224h42m-48 13h42m-47 9h42" stroke="#94bdc9" stroke-width="4"/>
+<g id="readerAngle">
+<path d="M582 367L582 139Q582 111 612 111H688Q718 111 718 139V367Z" fill="url(#steel)" stroke="#99a3ae" stroke-width="2"/>
+<path d="M583 201H717V365H583Z" fill="#a6b1b9"/>
+<path d="M591 196L596 133Q596 121 610 121H690Q704 121 704 133L709 196Z" fill="#e2e6e7"/>
+<path d="M590 197H710M584 314H716" stroke="white" stroke-width="3"/>
+<path d="M606 324H694L687 359H613Z" fill="url(#slot)" stroke="#822033" stroke-width="2"/>
+<path d="M610 327H690" stroke="#2c1c25" stroke-width="6"/>
+<path d="M650 334L661 352H639Z" fill="#ffca47"/>
+<path d="M612 364H688" stroke="#e44c28" stroke-width="5"/>
+<g transform="matrix(.32 0 0 .31 600.24 210)">
+  <use href="#consolePanel"/>
+  <rect id="reader" x="28" y="192" width="150" height="112" fill="transparent"/>
+  <g id="idleLights">
+    <text x="156" y="93" fill="white" text-anchor="middle" font-size="43">請感應</text>
+    <path d="M90 123H220" stroke="#ffbd73" stroke-width="9"/>
+  </g>
+  <g id="gatePass">
+    <rect x="31" y="21" width="249" height="151" fill="#156251"/>
+    <path d="M108 88l35 36 66-69" stroke="#afffc2" fill="none" stroke-width="16"/>
+  </g>
+</g>
+</g>
+<use href="#housingFront" transform="translate(800) scale(-1 1)"/>
+<g id="activeLights">
+  <use href="#passArrow" x="150" y="481"/>
+  <use href="#passArrow" transform="translate(650 481) scale(-1 1)"/>
+</g>
+<g transform="translate(264 234)"><g id="leftWing"><use href="#fin"/></g></g>
+<g transform="translate(536 234) scale(-1 1)"><g id="rightWing"><use href="#fin"/></g></g>
+<path d="M260 237V454M540 237V454" stroke="#43272c" stroke-width="10" stroke-linecap="round"/>
 </svg>
 </div>
 <output hidden id="gateStatus" role="status"></output>
@@ -136,6 +206,6 @@
   <img id="capturedPhoto" alt="合照">
   <button type="button" id="savePhoto">儲存至相簿</button>
 </dialog>
-<script type="module" src="./scan/demo.js?v=67"></script>
+<script type="module" src="./scan/demo.js?v=68"></script>
 </body>
 </html>
