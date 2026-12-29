@@ -1,6 +1,6 @@
 import {enterGate,resetGate} from './ticket.js?v=3';
 import {award,renderPassport} from './engineering/passport.js?v=8';
-import {setupZonePhotos} from '../js/zone-photos.js?v=22';
+import {setupZonePhotos} from '../js/zone-photos.js?v=23';
 
 import {prepareMatte} from './photo-matte.js?v=2';
 
@@ -8,7 +8,7 @@ const byId = id => document.getElementById(id);
 const feed = byId('feed');
 const photos = setupZonePhotos({
   feed, testMode:true,
-  createPortrait:async () => (await import('./portrait.js?v=8')).createPortrait(),
+  createPortrait:async () => (await import('./portrait.js?v=9')).createPortrait(),
   prepareMatte:new URLSearchParams(location.search).get('photo') === 'standard' ? null : prepareMatte,
   shutterIcon:byId('takePhoto').querySelector('img')
 });
@@ -17,7 +17,7 @@ const entryStatus=byId('entryStatus');
 const models = byId('models');
 const noseWave = byId('noseWave');
 const wave = noseWave.querySelector('img');
-const waveURL = './scan/nose/wave-ui.webp';
+const waveURL = './scan/nose/wave-ui.png';
 const playNose = byId('playNose');
 const clips = [
   ['進入隧道','entry'], ['波向前傳','travel'], ['隧道出口','exit']
@@ -58,7 +58,7 @@ function makeGuide(title, folder, count, videos = []) {
     card.alt = title + ' 第 ' + (i+1) + ' 頁';
     card.draggable = false;
     card.decoding = 'async';
-    card.dataset.src = './scan/' + folder + '/cards/' + String(i+1).padStart(2,'0') + '.webp';
+    card.dataset.src = './scan/' + folder + '/cards/' + String(i+1).padStart(2,'0') + '.png';
     const leaf = document.createElement('div');
     leaf.className = 'leaf';
     leaf.append(card);
@@ -366,7 +366,7 @@ async function prepareArtwork(property, path) {
 }
 
 const trainArt = [
-  prepareArtwork('--case-art','./scan/train-case-ui.webp'),
+  prepareArtwork('--case-art','./scan/train-case.png'),
   prepareArtwork('--button-art','./scan/train-button.png?v=c68201600d9c')
 ];
 window.addEventListener('pagehide', () => {
@@ -433,7 +433,7 @@ function enter(index) {
     experience=document.createElement('iframe');
     experience.id='experience';
     experience.title='高鐵小小工程師 · '+engineeringIds[index-3];
-    experience.src='./scan/engineering/'+engineeringIds[index-3]+'/index.html?v=24';
+    experience.src='./scan/engineering/'+engineeringIds[index-3]+'/index.html?v=25';
     document.body.append(experience);
   }
   models.hidden = true; // Show only after the first valid projection.

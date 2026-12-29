@@ -1,6 +1,6 @@
 import {armShutter,playShutter} from '../scan/shutter.js?v=1';
 import {bindPhotoSave} from '../scan/save-photo.js?v=1';
-import { createZoneFace, createForeground } from './zone-face.js?v=13';
+import { createZoneFace, createForeground } from './zone-face.js?v=14';
 
 export function setupZonePhotos({ feed, getLiveVideo, testMode, shutterIcon, createPortrait, prepareMatte }) {
   const ui = id => document.getElementById(id);

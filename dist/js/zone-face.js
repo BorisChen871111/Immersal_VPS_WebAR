@@ -10,7 +10,7 @@ async function loadImage(name) {
 }
 
 export async function createForeground() {
-  const [shovel,mound] = await Promise.all([loadImage('shovel.webp'),loadImage('mound.webp')]);
+  const [shovel,mound] = await Promise.all([loadImage('shovel.png'),loadImage('mound.png')]);
   const draw = (ctx,clearance,reserveFullGap = false) => {
     const {width:w,height:h} = ctx.canvas;
     const moundWidth = Math.min(w*1.04,h*.58);
